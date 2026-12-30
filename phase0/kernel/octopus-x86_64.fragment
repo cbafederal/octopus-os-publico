@@ -1,0 +1,34 @@
+# OCTOPUS OS - kernel x86_64 (HP con UEFI). Se aplica después de octopus-i686.fragment
+# (sin las líneas de CPU de 32 bits), octopus-net.fragment (con =m pasado a =y) y octopus-fs.fragment.
+CONFIG_64BIT=y
+CONFIG_X86_64=y
+CONFIG_GENERIC_CPU=y
+CONFIG_CPU_SUP_INTEL=y
+CONFIG_CPU_SUP_AMD=y
+CONFIG_NR_CPUS=32
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
+CONFIG_FB_EFI=y
+CONFIG_ADVISE_SYSCALLS=y
+CONFIG_MEMBARRIER=y
+CONFIG_RSEQ=y
+CONFIG_AIO=y
+CONFIG_USB_UAS=y
+CONFIG_HID_MULTITOUCH=y
+CONFIG_KEYBOARD_ATKBD=y
+CONFIG_MODULES=y
+CONFIG_IA32_EMULATION=y
+# Jaula de octo-py (v0.8.0): namespaces y seccomp. Sin USER_NS: nadie sin privilegios arma namespaces propios.
+CONFIG_NAMESPACES=y
+CONFIG_UTS_NS=y
+CONFIG_SYSVIPC=y
+CONFIG_IPC_NS=y
+CONFIG_PID_NS=y
+CONFIG_NET_NS=y
+# CONFIG_USER_NS is not set
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+# Límite de RAM y procesos para TODA la jaula de octo-py (v0.8.1): cgroup v2 con memoria y pids.
+CONFIG_CGROUPS=y
+CONFIG_MEMCG=y
+CONFIG_CGROUP_PIDS=y

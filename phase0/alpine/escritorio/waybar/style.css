@@ -1,0 +1,38 @@
+/* barra de tareas de vidrio: flota sobre el fondo, con el mismo aspecto que el panel lateral (octo-lado) */
+* { font-family: "Inter Variable", "DejaVu Sans", sans-serif; font-size: 13px; border: none; border-radius: 0; min-height: 0; }
+window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border: 1px solid alpha(#ffffff, 0.24); border-radius: 20px; }
+#custom-inicio { padding: 0 14px 0 36px; margin: 3px 6px 3px 5px; border-radius: 16px; font-weight: bold;
+  background-image: url("/usr/share/octopus/iconos/inicio.png"); background-repeat: no-repeat; background-position: 7px center; background-size: 22px 22px; }
+#custom-ia, #custom-web, #custom-archivos, #custom-terminal { min-width: 38px; margin: 3px 1px; border-radius: 16px;
+  background-repeat: no-repeat; background-position: center; background-size: 24px 24px; }
+#custom-ia { background-image: url("/usr/share/octopus/iconos/octopus-barra.png"); }
+/* luz de OCTO (octo-luz): violeta = trabaja, verde = aprende en un rato libre, ámbar = espera tu permiso, rojo = le faltan brazos */
+@keyframes late { from { box-shadow: inset 0 0 0 1px alpha(currentColor, 0.35); background-color: alpha(currentColor, 0.06); } to { box-shadow: inset 0 0 0 2px currentColor; background-color: alpha(currentColor, 0.34); } }
+#custom-ia.trabaja { color: #b79bff; } #custom-ia.aprende { color: #5fe0a0; } #custom-ia.pide { color: #e8b45a; } #custom-ia.falta { color: #ff7d70; }
+#custom-ia.trabaja, #custom-ia.aprende, #custom-ia.pide, #custom-ia.falta { box-shadow: inset 0 0 0 2px currentColor; background-color: alpha(currentColor, 0.22); }
+#custom-ia.mueve { animation: late 1.4s steps(7) infinite alternate; }
+#custom-web { background-image: url("/usr/share/octopus/iconos/navegador.png"); }
+#custom-archivos { background-image: url("/usr/share/octopus/iconos/carpeta.png"); }
+#custom-terminal { background-image: url("/usr/share/octopus/iconos/consola.png"); }
+#custom-inicio:hover, #custom-ia:hover, #custom-web:hover, #custom-archivos:hover, #custom-terminal:hover { background-color: alpha(#ffffff, 0.14); }
+#custom-escritorio { min-width: 14px; margin: 0; border-left: 1px solid alpha(#ffffff, 0.24); border-radius: 0 19px 19px 0; }
+#custom-escritorio:hover { background-color: alpha(#ffffff, 0.14); }
+#taskbar button { color: #b8c8d2; padding: 0 10px; margin: 4px 2px; border-radius: 16px; background: transparent; }
+#taskbar button.active { background: alpha(#ffffff, 0.20); color: #e8f0f5; box-shadow: inset 0 0 0 1px alpha(#ffffff, 0.42); }
+#taskbar button.minimized { color: #7f93a2; }
+#taskbar button:hover { background: alpha(#ffffff, 0.14); }
+#network, #battery, #custom-volumen { padding: 0 10px 0 30px; margin: 3px 1px; border-radius: 16px; color: #e8f0f5; background-repeat: no-repeat; background-position: 9px center; background-size: 16px 16px; }
+#network { background-image: url("/usr/share/octopus/iconos/l-wifi.png"); }
+#custom-volumen { background-image: url("/usr/share/octopus/iconos/l-volumen.png"); }
+#custom-volumen.mudo { opacity: 0.5; }
+#battery { background-image: url("/usr/share/octopus/iconos/l-bateria.png"); }
+#network:hover, #custom-volumen:hover { background-color: alpha(#ffffff, 0.14); }
+#clock { padding: 0 14px; color: #e8f0f5; }
+#network.disconnected { color: #e8b45a; }
+#custom-guardar { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #1b1420; background: #e8b45a; }
+#custom-guardar.nada { padding: 0; margin: 0; background: transparent; }
+#custom-cuida { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #0f1f1a; background: #6fd3a8; }
+#custom-cuida.no { background: #f06d78; }
+#custom-cuida.nada { padding: 0; margin: 0; background: transparent; }
+#battery.baja { color: #f06d78; }
+#clock { font-weight: bold; }

@@ -1,0 +1,77 @@
+#!/bin/sh
+# octo-instalar-gui: instalador con ventanas (yad, dentro de cage). Muestra qué tiene cada disco, deja elegir con el mouse,
+# resume qué se borra y qué se crea, pide confirmar y muestra el avance. El trabajo lo hace octo-instalar.
+# Lo lanza arranque.sh solo desde el menú de arranque; si no puede abrir ventanas, queda el instalador de texto.
+export GTK_THEME=Adwaita:dark PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+: > /run/octopus/instalar-gui.ok
+V=$(cat /etc/octopus/version 2>/dev/null)
+OCTO=/usr/share/octopus/iconos/octo-mascota.png       # OCTO acompaña todas las pantallas, de la primera a la última
+[ -f $OCTO ] || OCTO=drive-harddisk
+Y() { yad --title="Instalar OCTOPUS $V" --window-icon=/usr/share/octopus/iconos/octopus.png --image=$OCTO --center --width=860 "$@"; }
+salir() { sync; [ "$1" = apagar ] && exec poweroff -f; exec reboot -f; }
+
+contenido() {   # "sda1 NTFS «Windows» 100G · sda2 …" (o "vacío")
+    lsblk -nPpo NAME,FSTYPE,LABEL,SIZE "/dev/$1" | tail -n +2 | sed -n 's/^NAME="\([^"]*\)" FSTYPE="\([^"]*\)" LABEL="\(.*\)" SIZE="\([^"]*\)"$/\1|\2|\3|\4/p' |
+    while IFS='|' read -r n f l t; do
+        l=$(echo "$l" | sed 's/\\x20/ /g; s/\\x[0-9a-f][0-9a-f]//g' | tr -d '<>&'); printf '%s %s%s %s\n' "${n#/dev/}" "${f:-sin formato}" "${l:+ «$l»}" "$t"
+    done
+}
+
+DISCOS=$(octo-instalar --discos)
+[ -n "$DISCOS" ] || { Y --text="<b>⚠ No encontré un disco interno de 8 GB o más.</b>\nNo se instaló nada." --button="Reiniciar:0"; salir; }
+
+UNICO=FALSE; [ "$(echo $DISCOS | wc -w)" = 1 ] && UNICO=TRUE      # con un solo disco ya viene marcado
+while :; do
+    set --
+    for d in $DISCOS; do
+        c=$(contenido "$d" | paste -sd'·' - | sed 's/·/  ·  /g')
+        set -- "$@" $UNICO "$d" "$(lsblk -dno SIZE "/dev/$d" | tr -d ' ')" "$(lsblk -dno MODEL "/dev/$d")" "${c:-vacío}"
+    done
+    GP=; command -v gparted >/dev/null && GP="--button=Ver en detalle (GParted):2"
+    D=$(Y --list --radiolist --height=500 --text="<b>¿En qué disco instalo OCTOPUS?</b>\nAbajo está lo que tiene cada uno hoy." \
+        --column=" " --column=Disco --column=Tamaño --column=Modelo --column="Qué tiene" --print-column=2 --separator= \
+        ${GP:+"$GP"} --button="Cancelar:1" --button="Siguiente:0" "$@"); r=$?
+    [ $r = 2 ] && { gparted >/dev/null 2>&1; continue; }
+    [ $r = 0 ] || { Y --text="No se instaló nada." --button="Reiniciar:0"; salir; }
+    [ -n "$D" ] || { Y --text="<b>⚠ Marcá un disco.</b>" --button="Volver:0"; continue; }
+
+    MODO=instalar
+    if contenido "$D" | grep -q '«OCTOSISTEMA»'; then
+        M=$(Y --list --radiolist --height=420 --text="<b>En $D ya hay un OCTOPUS.</b> ¿Qué hago?" --column=" " --column=modo --column=Opción \
+            --hide-column=2 --print-column=2 --separator= --button="Volver:1" --button="Siguiente:0" \
+            TRUE actualizar "Actualizar: conserva tus archivos, programas y configuración" FALSE instalar "Borrar todo y empezar de cero") || continue
+        MODO=${M:-actualizar}
+    fi
+
+    TAM="$(lsblk -dno SIZE "/dev/$D" | tr -d ' ') $(lsblk -dno MODEL "/dev/$D")"
+    if [ $MODO = actualizar ]; then
+        T="<b>Resumen: actualizar OCTOPUS en $D ($TAM)</b>\n\n<b>Se conserva:</b> tus archivos, programas y configuración.\n<b>Se renueva:</b> el sistema, con la versión de este pendrive.\n\nLos paquetes instalados con apk hay que volver a instalarlos."
+        B="Actualizar"
+    else
+        BORRA=$(contenido "$D" | sed 's/^/   •  /')
+        T="<b>Resumen: instalar OCTOPUS en $D ($TAM)</b>\n\n<span foreground='#ff8a94'><b>Se borra TODO lo que tiene el disco:</b></span>\n${BORRA:-   •  (está vacío)}\n\n<b>Se crea:</b>\n   •  El sistema OCTOPUS (arranca por BIOS y UEFI)\n   •  OCTOSISTEMA: tus archivos, programas y configuración\n\n<span foreground='#ff8a94'>No se puede deshacer.</span> Si hay algo que quieras guardar, cancelá y copialo antes."
+        B="Borrar e instalar"
+    fi
+    Y --text="$T" --button="$B:0" --button="Volver:1" && break      # Enter = el último botón: que nunca sea el que borra
+done
+
+FIN=/run/octopus/instalar.fin
+# avance: OCTO se come los paquetes a medida que el disco los recibe (octo-come). Si no abre, queda la barra común.
+motor() { ( trap '' PIPE; OCTO_GUI=1 OCTO_DISCO=$D OCTO_MODO=$MODO octo-instalar 2>&1 ) | tee /run/octopus/instalar.log | awk -v f="$FIN" -v come="$1" '
+    /^AV /{ if (come) print; else { split("0 5 45 75", b, " "); split("5 40 30 20", p, " "); print int(b[$2] + $3 * p[$2] / 100) } fflush(); next }
+    /^[123]\/3 /{ if (!come) print "# " substr($0,5); fflush(); next }
+    /^FIN:/{ print $0 > f; close(f); if (come) print ($0 ~ /LISTO/ ? "FIN bien" : "FIN mal"); else print 100; fflush() }'; }
+DIB=/usr/share/octopus/octo-come.dat
+if [ -x /octopus/bin/octo-come ] && [ -s $DIB ] && SDL_VIDEODRIVER=wayland octo-come --probar $DIB; then
+    mkfifo /run/octopus/come 2>/dev/null
+    motor 1 > /run/octopus/come & M=$!
+    SDL_VIDEODRIVER=wayland octo-come $DIB < /run/octopus/come 2>/run/octopus/come.log
+    wait $M                                       # aunque la pantalla se cierre, la copia termina
+else
+    motor "" | Y --progress --auto-close --no-buttons --text="<b>Instalando en $D</b>\nNo apagues la computadora."
+fi
+R=$(cat "$FIN" 2>/dev/null); ACC=${R#FIN:}; ACC=${ACC%%:*}; MSG=${R#FIN:*:}
+[ -n "$R" ] || { ACC=reiniciar; MSG="El instalador se cortó. No sé si terminó: revisá /run/octopus/instalar.log antes de reiniciar."; }
+case "$MSG" in LISTO*) I="✓" ;; *) I="⚠" ;; esac
+Y --text="$I $MSG" --button="$( [ "$ACC" = apagar ] && echo Apagar || echo Reiniciar):0"
+salir "$ACC"

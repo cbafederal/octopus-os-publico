@@ -1,0 +1,3 @@
+#!/bin/sh
+# octo-wifi-ventana: abre el panel lateral con la lista de redes Wi-Fi (si ya estaba abierto, lo cierra).
+exec /octopus/bin/octo-lado wifi

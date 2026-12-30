@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Mis programas
+Comment=Los programas que te hizo OCTOPUS
+Exec=/octopus/bin/octo-ventana programas
+Icon=/usr/share/octopus/iconos/programas.png

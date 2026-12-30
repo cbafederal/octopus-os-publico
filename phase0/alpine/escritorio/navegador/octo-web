@@ -1,0 +1,9 @@
+#!/bin/sh
+# octo-web [dirección]: el navegador de OCTOPUS (Firefox con perfil propio: sin cookies, con su pantalla y el botón de OCTO).
+# Las ventanas del sistema (octo-ventana) usan otro perfil y no cambian.
+u=${1:-}; case "$u" in "") ;; -*) u="" ;; *://*|about:*) ;; *) u="https://$u" ;; esac
+P=$HOME/.octopus-web; D=/usr/share/octopus/navegador; export MOZ_ENABLE_WAYLAND=1
+mkdir -p "$P/chrome" && chmod 700 "$P" || exit 1
+if ! pgrep -u "$(id -u)" -f -- "--profile $P" >/dev/null; then cp $D/user.js "$P/user.js"; cp $D/userChrome.css "$P/chrome/userChrome.css"
+else exec firefox --name octopus-web --profile "$P" ${u:+--new-tab "$u"}; fi
+exec firefox --name octopus-web --profile "$P" ${u:+"$u"}

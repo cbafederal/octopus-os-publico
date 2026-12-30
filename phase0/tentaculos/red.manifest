@@ -1,0 +1,5 @@
+nombre=red
+version=0.2.0
+estado=activo
+fase=C
+descripcion=Ethernet y anclaje USB con DHCP propio

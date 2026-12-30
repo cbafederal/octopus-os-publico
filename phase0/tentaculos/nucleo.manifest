@@ -1,0 +1,5 @@
+nombre=nucleo
+version=0.1.0
+estado=activo
+fase=0
+descripcion=interpreta instrucciones (comandos)

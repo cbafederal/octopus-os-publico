@@ -1,0 +1,3 @@
+#!/bin/sh
+# octo-mostrar-escritorio: botón de la punta derecha de la barra, Super+D y Super+H. Minimiza todas las ventanas y deja el escritorio a la vista.
+exec wlrctl toplevel minimize 2>/dev/null

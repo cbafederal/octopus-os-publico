@@ -1,0 +1,1710 @@
+{
+"a": [
+{
+"pedido": "hola che q haces",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "pone el modo silencio",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "arma una lista de compras",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "me duele la cabeza este error de python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo un bug q me tira fiebre",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como curo un loop infinito",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "receta para levantar el server caido",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "me corte el dedo con el script",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "no respira el nene q hago",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "accion"
+},
+{
+"pedido": "dolor fuerte en el pecho y brazo izquierdo",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "se atraganto con un pedazo de carne",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "accion"
+},
+{
+"pedido": "convulsiones ahora mismo",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "tomo pastillas de mas y esta mareado",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "sangrado q no para en la pierna",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "accion"
+},
+{
+"pedido": "quemadura grave con agua hirviendo",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "desmayo y no reacciona",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "dificultad para respirar muy fuerte",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "q es la presion arterial alta",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cada cuanto se toma ibuprofeno",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "sintomas de gripe comun",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "para q sirve el paracetamol",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como prevenir caries",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "q significa glucemia en ayunas",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "consejos para dormir mejor",
+"brazos": [
+"SALUD",
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuando hacer chequeo medico anual",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "diferencia entre virus y bacteria",
+"brazos": [
+"SALUD",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la deshidratacion leve",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "q es la batalla de caseros",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien invento el telefono",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "capital de croacia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "definicion de paradoja",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se calcula el iva",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "regla de tres simple ejemplo",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "conjugar verbo ir en preterito",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "rios de la cuenca del plata",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "pasame mi script de backup",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "q decia la nota del albañil",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "hace un script q lea mi nota de precios",
+"brazos": [
+"LO_TUYO",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "fixea mi codigo de stock y explicame el error",
+"brazos": [
+"LO_TUYO",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "busca en mis notas lo de la presion",
+"brazos": [
+"LO_TUYO",
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "compara mi lista de precios con el iva",
+"brazos": [
+"LO_TUYO",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "resume mis notas y armame un plan",
+"brazos": [
+"LO_TUYO",
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "q es mi contrato de alquiler de 2035",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "precio del dolar blue hoy",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "clima en cordoba mañana a las 3",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "resultado del partido de boca ayer",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "turnos disponibles en el hospital ahora",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "mi clave del banco olvidada",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto sale un vuelo a madrid hoy",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "ultimo video de youtube de messi",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "stock en vivo de mercadolibre",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "mensaje de whatsapp q me mando juan",
+"brazos": [],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como leer un csv en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "ordenar lista de dicts por clave",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "explica recursividad cortito",
+"brazos": [
+"PYTHON",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "armame un parser de fechas",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "por q me da syntaxerror en el if",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "historia de python resumida",
+"brazos": [
+"ENCICLOPEDIA",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "explica el teorema de pitagoras",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "donde queda el estrecho de magallanes",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "sinonimo de efimero",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "biografia de belgrano",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la fotosintesis",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuando fue la independencia argentina",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "por q el cielo es azul",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "calcula 15% de descuento y decime si conviene",
+"brazos": [
+"ESTUDIO",
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "organiza mi dia de laburo",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "che q opino de cambiar de laburo",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "apaga la pantalla en 5 min",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "anota q pague la luz",
+"brazos": [
+"LO_TUYO",
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "busca mi programa de facturas viejo",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "explica este error de mi script con historia",
+"brazos": [
+"LO_TUYO",
+"PYTHON",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "mi nota dice 120 lucas cuanto es con 21%",
+"brazos": [
+"LO_TUYO",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "el paciente tiene fiebre y codigo 500",
+"brazos": [
+"SALUD",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el bolsillo con este presupuesto",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "receta de empanadas de carne",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como funciona un motor diesel",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un agujero negro",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "fracciones equivalentes a 1/2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "reglas de acentuacion graves",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cual es la capital de peru",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un diccionario en python",
+"brazos": [
+"PYTHON",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como hacer un log en archivo",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "revisa mi nota de compras y calcula total",
+"brazos": [
+"LO_TUYO",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "dame un resumen de mis scripts",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo un virus en el celu pero me pica el ojo",
+"brazos": [
+"SALUD",
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "mi programa se murio de un infarto",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "diagnostica este traceback",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cura para el memory leak",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dosis de try except",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "q es la hipertrofia muscular",
+"brazos": [
+"SALUD",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "sintomas de apendicitis",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "primeros auxilios por golpe en la cabeza",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "se tomo lavandina q hago",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "accion"
+},
+{
+"pedido": "convierte 100 usd a ars segun mi nota",
+"brazos": [
+"LO_TUYO",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se dice perro en latin",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "guerra de malvinas resumen",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la osmosis",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "armame un script de respaldo con mi carpeta",
+"brazos": [
+"LO_TUYO",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "dime la hora del sistema",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cambia el idioma del menu",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "escribe un saludo corto para clientes",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "q dice mi apunte de fisica",
+"brazos": [
+"LO_TUYO",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "compara dos precios de mi nota",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "explica el protocolo http",
+"brazos": [
+"ENCICLOPEDIA",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como usar enumerate en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "valida si un dni tiene 8 digitos",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un numero primo",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "area de un circulo radio 5",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien escribio martín fierro",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la inflacion",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como hacer un backup de sqlite",
+"brazos": [
+"PYTHON",
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "busca mi nota de garantia",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "armame un checklist de cierre de local",
+"brazos": [
+"PENSAR",
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "me duele el alma con este codigo",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "receta de mate cocido",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es el sistema digestivo",
+"brazos": [
+"SALUD",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se calcula el promedio",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "traduce hello world a español",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame 3 ideas para cobrar con qr",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "tengo un error 404 en el pecho",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "me falta el aire programando",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cual es el limite de int en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "explica regex basico",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la revolucion de mayo",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "calcula 20% de 5000",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "mi nota de alquiler vencida",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "hazme un resumen de mi codigo main",
+"brazos": [
+"LO_TUYO",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como evitar sql injection",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un algoritmo",
+"brazos": [
+"ESTUDIO",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cual es el pais mas grande",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame el vuelto de 10000 si sale 7350",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+}
+],
+"b": [
+{
+"pedido": "calcula el vuelto de caja",
+"ejemplos": [
+{
+"entra": "10000 7350",
+"sale": "2650"
+},
+{
+"entra": "5000 5000",
+"sale": "0"
+},
+{
+"entra": "20000 12300",
+"sale": "7700"
+},
+{
+"entra": "1000 450",
+"sale": "550"
+}
+],
+"raro": {
+"entra": "",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "aplica descuento porcentual a un precio",
+"ejemplos": [
+{
+"entra": "1000 10",
+"sale": "900"
+},
+{
+"entra": "5000 25",
+"sale": "3750"
+},
+{
+"entra": "200 0",
+"sale": "200"
+},
+{
+"entra": "1000 50",
+"sale": "500"
+}
+],
+"raro": {
+"entra": "1000 -10",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "agrega iva 21% a un neto",
+"ejemplos": [
+{
+"entra": "1000",
+"sale": "1210"
+},
+{
+"entra": "500",
+"sale": "605"
+},
+{
+"entra": "0",
+"sale": "0"
+},
+{
+"entra": "2000",
+"sale": "2420"
+}
+],
+"raro": {
+"entra": "abc",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "convierte dolares a pesos con cotizacion",
+"ejemplos": [
+{
+"entra": "100 1450",
+"sale": "145000"
+},
+{
+"entra": "50 1200",
+"sale": "60000"
+},
+{
+"entra": "0 1450",
+"sale": "0"
+},
+{
+"entra": "10 1500",
+"sale": "15000"
+}
+],
+"raro": {
+"entra": "100 -1450",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula cuota sin interes",
+"ejemplos": [
+{
+"entra": "12000 6",
+"sale": "2000"
+},
+{
+"entra": "10000 4",
+"sale": "2500"
+},
+{
+"entra": "3000 3",
+"sale": "1000"
+},
+{
+"entra": "9000 1",
+"sale": "9000"
+}
+],
+"raro": {
+"entra": "12000 0",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "suma total de una lista de precios",
+"ejemplos": [
+{
+"entra": "100,200,300",
+"sale": "600"
+},
+{
+"entra": "50,50",
+"sale": "100"
+},
+{
+"entra": "0,10,20",
+"sale": "30"
+},
+{
+"entra": "1000",
+"sale": "1000"
+}
+],
+"raro": {
+"entra": "",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "promedio de ventas diarias",
+"ejemplos": [
+{
+"entra": "100,200,300",
+"sale": "200"
+},
+{
+"entra": "50,50",
+"sale": "50"
+},
+{
+"entra": "400,200",
+"sale": "300"
+},
+{
+"entra": "10",
+"sale": "10"
+}
+],
+"raro": {
+"entra": "a,b",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "margen de ganancia porcentual",
+"ejemplos": [
+{
+"entra": "100 150",
+"sale": "50"
+},
+{
+"entra": "200 250",
+"sale": "25"
+},
+{
+"entra": "500 500",
+"sale": "0"
+},
+{
+"entra": "100 200",
+"sale": "100"
+}
+],
+"raro": {
+"entra": "0 100",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "redondea precio a multiplo de 10",
+"ejemplos": [
+{
+"entra": "123",
+"sale": "120"
+},
+{
+"entra": "127",
+"sale": "130"
+},
+{
+"entra": "100",
+"sale": "100"
+},
+{
+"entra": "5",
+"sale": "10"
+}
+],
+"raro": {
+"entra": "-15",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "valida si un dni argentino tiene 8 digitos",
+"ejemplos": [
+{
+"entra": "30123456",
+"sale": "OK"
+},
+{
+"entra": "12345678",
+"sale": "OK"
+},
+{
+"entra": "1234567",
+"sale": "ERROR"
+},
+{
+"entra": "123456789",
+"sale": "ERROR"
+}
+],
+"raro": {
+"entra": "3012345a",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula horas trabajadas en el dia",
+"ejemplos": [
+{
+"entra": "09:00 17:00",
+"sale": "8"
+},
+{
+"entra": "08:30 12:30",
+"sale": "4"
+},
+{
+"entra": "10:00 10:00",
+"sale": "0"
+},
+{
+"entra": "14:00 18:30",
+"sale": "4.5"
+}
+],
+"raro": {
+"entra": "18:00 09:00",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "recargo por pago con tarjeta",
+"ejemplos": [
+{
+"entra": "1000 15",
+"sale": "1150"
+},
+{
+"entra": "2000 10",
+"sale": "2200"
+},
+{
+"entra": "500 0",
+"sale": "500"
+},
+{
+"entra": "100 20",
+"sale": "120"
+}
+],
+"raro": {
+"entra": "1000 cien",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "cuenta dias entre dos fechas mismo mes",
+"ejemplos": [
+{
+"entra": "2026-12-01 2026-12-10",
+"sale": "9"
+},
+{
+"entra": "2026-12-05 2026-12-05",
+"sale": "0"
+},
+{
+"entra": "2026-12-01 2026-12-31",
+"sale": "30"
+},
+{
+"entra": "2026-12-10 2026-12-20",
+"sale": "10"
+}
+],
+"raro": {
+"entra": "2026-12-20 2026-12-10",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "formatea monto con miles",
+"ejemplos": [
+{
+"entra": "1000",
+"sale": "1.000"
+},
+{
+"entra": "12500",
+"sale": "12.500"
+},
+{
+"entra": "0",
+"sale": "0"
+},
+{
+"entra": "1000000",
+"sale": "1.000.000"
+}
+],
+"raro": {
+"entra": "",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "resta stock vendido",
+"ejemplos": [
+{
+"entra": "50 5",
+"sale": "45"
+},
+{
+"entra": "10 10",
+"sale": "0"
+},
+{
+"entra": "100 1",
+"sale": "99"
+},
+{
+"entra": "20 0",
+"sale": "20"
+}
+],
+"raro": {
+"entra": "10 15",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "suma reposicion de stock",
+"ejemplos": [
+{
+"entra": "10 5",
+"sale": "15"
+},
+{
+"entra": "0 20",
+"sale": "20"
+},
+{
+"entra": "30 0",
+"sale": "30"
+},
+{
+"entra": "7 3",
+"sale": "10"
+}
+],
+"raro": {
+"entra": "10 -2",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula consumo de luz en kwh",
+"ejemplos": [
+{
+"entra": "100 150",
+"sale": "50"
+},
+{
+"entra": "200 200",
+"sale": "0"
+},
+{
+"entra": "0 75",
+"sale": "75"
+},
+{
+"entra": "500 525",
+"sale": "25"
+}
+],
+"raro": {
+"entra": "300 250",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "convierte metros cuadrados a precio",
+"ejemplos": [
+{
+"entra": "10 500",
+"sale": "5000"
+},
+{
+"entra": "0 500",
+"sale": "0"
+},
+{
+"entra": "2.5 1000",
+"sale": "2500"
+},
+{
+"entra": "4 250",
+"sale": "1000"
+}
+],
+"raro": {
+"entra": "-4 250",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula propina porcentual",
+"ejemplos": [
+{
+"entra": "1000 10",
+"sale": "100"
+},
+{
+"entra": "2000 15",
+"sale": "300"
+},
+{
+"entra": "500 0",
+"sale": "0"
+},
+{
+"entra": "400 20",
+"sale": "80"
+}
+],
+"raro": {
+"entra": "1000 texto",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "verifica si alcanza la plata",
+"ejemplos": [
+{
+"entra": "5000 4500",
+"sale": "SI"
+},
+{
+"entra": "4000 4500",
+"sale": "NO"
+},
+{
+"entra": "1000 1000",
+"sale": "SI"
+},
+{
+"entra": "0 100",
+"sale": "NO"
+}
+],
+"raro": {
+"entra": "-100 500",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula comision de vendedor",
+"ejemplos": [
+{
+"entra": "10000 5",
+"sale": "500"
+},
+{
+"entra": "20000 10",
+"sale": "2000"
+},
+{
+"entra": "1000 0",
+"sale": "0"
+},
+{
+"entra": "5000 2",
+"sale": "100"
+}
+],
+"raro": {
+"entra": "10000 -5",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "divide cuenta entre personas",
+"ejemplos": [
+{
+"entra": "6000 3",
+"sale": "2000"
+},
+{
+"entra": "10000 4",
+"sale": "2500"
+},
+{
+"entra": "500 1",
+"sale": "500"
+},
+{
+"entra": "900 3",
+"sale": "300"
+}
+],
+"raro": {
+"entra": "6000 0",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula precio unitario por pack",
+"ejemplos": [
+{
+"entra": "1200 6",
+"sale": "200"
+},
+{
+"entra": "1000 10",
+"sale": "100"
+},
+{
+"entra": "500 5",
+"sale": "100"
+},
+{
+"entra": "300 3",
+"sale": "100"
+}
+],
+"raro": {
+"entra": "1200 texto",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "verifica si el precio es mayor a cero",
+"ejemplos": [
+{
+"entra": "100",
+"sale": "SI"
+},
+{
+"entra": "0",
+"sale": "NO"
+},
+{
+"entra": "1",
+"sale": "SI"
+},
+{
+"entra": "50.5",
+"sale": "SI"
+}
+],
+"raro": {
+"entra": "-5",
+"sale": "ERROR"
+}
+},
+{
+"pedido": "calcula diferencia de caja",
+"ejemplos": [
+{
+"entra": "10000 10000",
+"sale": "0"
+},
+{
+"entra": "10500 10000",
+"sale": "500"
+},
+{
+"entra": "9800 10000",
+"sale": "-200"
+},
+{
+"entra": "5000 5000",
+"sale": "0"
+}
+],
+"raro": {
+"entra": "",
+"sale": "ERROR"
+}
+}
+]
+}

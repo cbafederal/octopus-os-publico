@@ -1,0 +1,30 @@
+"use strict";
+/* Ejercicios de cuentas para practicar en el celular y en la PC. [palabras que la nombran, enunciado, casos: [[datos…], resultado]]. El cerebro ve SOLO el enunciado: los casos quedan escondidos. Autor: Nicolás Bergese. */
+const EJERCICIOS=[
+[["pulgadas","centimetros"],"pasar pulgadas a centímetros",[[[10],25.4],[[3],7.62]]],
+[["centimetros","pulgadas"],"pasar centímetros a pulgadas",[[[25.4],10],[[100],39.37]]],
+[["celsius","fahrenheit"],"pasar grados Celsius a Fahrenheit",[[[100],212],[[20],68]]],
+[["fahrenheit","celsius"],"pasar grados Fahrenheit a Celsius",[[[212],100],[[50],10]]],
+[["hectareas"],"pasar hectáreas a metros cuadrados",[[[2],20000],[[.5],5000]]],
+[["millas"],"pasar millas a kilómetros",[[[10],16.09],[[62],99.78]]],
+[["libras"],"pasar libras a kilos",[[[10],4.536],[[220],99.79]]],
+[["galones"],"pasar galones de Estados Unidos a litros",[[[1],3.785],[[20],75.71]]],
+[["velocidad"],"velocidad promedio en km/h: kilómetros recorridos y horas",[[[100,2],50],[[450,5],90]]],
+[["triangulo"],"área de un triángulo: base y altura",[[[10,4],20],[[7,3],10.5]]],
+[["circulo"],"área de un círculo a partir del radio",[[[2],12.566],[[10],314.16]]],
+[["cilindro"],"litros que entran en un tanque cilíndrico: radio en metros y altura en metros",[[[1,1],3141.59],[[.5,2],1570.8]]],
+[["pileta"],"litros que entran en una pileta rectangular: largo, ancho y profundidad en metros",[[[8,4,1.5],48000],[[3,2,1],6000]]],
+[["ladrillos"],"cantidad de ladrillos: metros cuadrados de pared y ladrillos por metro cuadrado",[[[10,60],600],[[7.5,36],270]]],
+[["interes","simple"],"interés simple ganado: capital, tasa anual en por ciento y años",[[[1000,10,2],200],[[50000,45,1],22500]]],
+[["interes","compuesto"],"monto final con interés compuesto: capital, tasa por período en por ciento y cantidad de períodos",[[[1000,10,2],1210],[[500,5,3],578.81]]],
+[["amperes"],"corriente en amperes: potencia en watts y tensión en volts",[[[2200,220],10],[[100,12],8.333]]],
+[["descarga"],"segundos que tarda una descarga: tamaño en megabytes y velocidad en megabits por segundo (un byte son 8 bits)",[[[100,50],16],[[1000,100],80]]],
+[["autonomia","bateria"],"horas que dura una batería: capacidad en mAh y consumo en mA",[[[4000,500],8],[[2600,130],20]]],
+[["promedio","notas"],"promedio de tres notas",[[[6,8,10],8],[[4,5,9],6]]],
+[["comision"],"comisión a cobrar: ventas del mes y porcentaje de comisión",[[[100000,5],5000],[[80000,2.5],2000]]],
+[["punto","equilibrio"],"unidades que hay que vender para no perder: costo fijo, precio de venta por unidad y costo por unidad",[[[10000,50,30],500],[[900,10,7],300]]],
+[["aumento"],"porcentaje de aumento entre un precio viejo y uno nuevo",[[[100,150],50],[[80,100],25]]],
+[["rinde"],"litros de pintura: ancho y alto de la pared en metros, manos de pintura y metros cuadrados que rinde un litro",[[[4,3,2,10],2.4],[[5,2,1,8],1.25]]],
+[["ritmo"],"minutos por kilómetro: minutos totales y kilómetros corridos",[[[50,10],5],[[33,6],5.5]]],
+[["escala"],"medida real en metros: centímetros en el plano y escala (por ejemplo 50 para 1:50)",[[[10,50],5],[[4,100],4]]]];
+if(typeof module!=="undefined")module.exports=EJERCICIOS;

@@ -1,0 +1,14 @@
+no imprime nada, arreglalo
+si
+formateá el disco
+bajá el brillo
+no
+windows servicios
+windows servicio detener Spooler
+si
+cambios
+deshacer
+si
+escanear red
+si
+salir

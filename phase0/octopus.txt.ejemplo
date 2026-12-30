@@ -1,0 +1,12 @@
+# OCTOPUS OS - configuración para importar
+# Poné este archivo como octopus.txt en la raíz de un pendrive (FAT32, exFAT o NTFS)
+# o dentro de la partición OCTODATA. Se importa al arrancar.
+#
+# Opción corta: una sola línea con la clave de Groq (empieza con gsk_):
+#gsk_tu_clave_de_groq
+#
+# Opción completa (borrá el # de cada línea que uses):
+#ia_clave=gsk_tu_clave_de_groq
+#ia_proveedor=groq
+#teclado=us
+#ntfy_tema=octopus-nicolas-7f3k9

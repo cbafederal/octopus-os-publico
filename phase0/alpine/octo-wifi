@@ -1,0 +1,54 @@
+#!/bin/sh
+# octo-wifi: Wi-Fi de OCTOPUS sobre iwd.
+#   octo-wifi estado | redes | informe | conectar RED [CLAVE] | olvidar RED
+# La clave no queda en el registro. Las redes conocidas se guardan en OCTODATA/octopus/wifi (si hay persistencia).
+dev=""
+for d in /sys/class/net/*; do [ -d "$d/wireless" ] && { dev=${d##*/}; break; }; done
+[ -n "$dev" ] || { echo "No encontré placa Wi-Fi: puede faltar su driver o firmware (mirá: drivers)."; exit 1; }
+limpio() { sed 's/\x1b\[[0-9;]*m//g; s/^ *//; /^-*$/d'; }
+registrar() { printf '%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "wifi.$1" "$2" >> /run/octopus/registro.log; if [ -d /data/octopus ]; then printf "%s\t%s\t%s\n" "$(date "+%Y-%m-%d %H:%M:%S")" "wifi.$1" "$2" >> /data/octopus/registro.log; fi; return 0; }
+case "$1" in
+redes)
+    iwctl station "$dev" scan >/dev/null 2>&1; sleep 4
+    iwctl station "$dev" get-networks | limpio | sed '1,2d' ;;
+informe)
+    # redes a la vista y qué seguridad anuncian. Solo mira: no prueba claves ni se conecta a ninguna.
+    iwctl station "$dev" scan >/dev/null 2>&1; sleep 5
+    mia=$(iwctl station "$dev" show 2>/dev/null | limpio | sed -n 's/^Connected network *//p' | sed 's/ *$//')
+    D=${OCTO_PROGRAMAS:-/home/persona/Programas}
+    # las barras de señal que faltan vienen en gris: se descartan antes de sacar los colores
+    iwctl station "$dev" get-networks | sed 's/\x1b\[1;90m\*\**//g' | limpio | sed '1,2d' | awk -v mia="$mia" '
+        { sub(/^> */, ""); sub(/[ \t]+$/, "") } NF < 2 { next }
+        { senal = ""; if ($NF ~ /^\*+$/) { senal = $NF; sub(/[ \t]+\*+$/, "") } seg = $NF; if (seg !~ /^(open|wep|psk|8021x|hotspot)$/) next
+          sub(/[ \t]+[a-z0-9]+$/, ""); n++
+          t = seg == "open" ? "ABIERTA, sin clave" : seg == "wep" ? "WEP: cifrado viejo, inseguro" : seg == "psk" ? "con clave (WPA)" : "con usuario (empresa)"
+          if (seg == "open" || seg == "wep") malas++
+          if ($0 == mia) suya = t
+          l[n] = sprintf("%s  %s%s  %s", $0, $0 == mia ? "(la tuya) " : "", t, senal) }
+        END { if (!n) { print "No vi ninguna red Wi-Fi. Probá de nuevo en unos segundos."; exit }
+          printf "Redes Wi-Fi a la vista: %d. Inseguras: %d.\n", n, malas
+          if (mia != "") printf "La tuya (%s): %s.%s\n", mia, suya == "" ? "no apareció en este escaneo" : suya, suya ~ /ABIERTA|WEP/ ? " Cambiale la seguridad a WPA2 o WPA3 en el router." : ""
+          if (malas) print "En las inseguras no entres a bancos ni a cuentas."
+          print ""; for (i = 1; i <= n; i++) print l[i]
+          print "\nEsto muestra la seguridad que anuncia cada red. No dice si una clave es débil ni si el router está desactualizado." }' > /run/octopus/informe_wifi.txt
+    cat /run/octopus/informe_wifi.txt
+    # lo escribe "persona", que es la dueña de la carpeta: root no sigue enlaces puestos ahí
+    { date '+Informe de redes Wi-Fi - %d/%m/%Y %H:%M'; echo; cat /run/octopus/informe_wifi.txt; } | su -s /bin/sh persona -c 'mkdir -p "$0"; cat > "$0/informe_wifi.txt"' "$D" \
+        && echo && echo "Guardado en Archivos, carpeta Programas: informe_wifi.txt"
+    rm -f /run/octopus/informe_wifi.txt; registrar informe "$dev" ;;
+conectar)
+    [ -n "$2" ] || { echo "uso: wifi conectar RED clave   (si la red tiene espacios: wifi conectar \"Mi Casa\" clave)"; exit 1; }
+    if [ -n "$3" ]; then out=$(iwctl --passphrase "$3" station "$dev" connect "$2" 2>&1); else out=$(iwctl station "$dev" connect "$2" 2>&1); fi
+    rc=$?
+    for i in 1 2 3 4 5 6 7 8 9 10; do ip -4 addr show "$dev" 2>/dev/null | grep -q inet && break; sleep 1; done
+    if ip -4 addr show "$dev" | grep -q inet; then
+        echo "Conectado a $2 ($(ip -4 addr show "$dev" | awk '/inet /{print $2; exit}'))."; registrar conectar "$2"
+    else
+        echo "No me pude conectar a $2. $(echo "$out" | limpio | head -2)"; registrar conectar_fallo "$2"; exit 1
+    fi ;;
+olvidar)
+    iwctl known-networks "$2" forget 2>&1 | limpio; registrar olvidar "$2"; echo "Olvidé la red $2." ;;
+*)
+    echo "placa: $dev"
+    iwctl station "$dev" show 2>/dev/null | limpio | grep -E "State|Connected network|IPv4 address" ;;
+esac

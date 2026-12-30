@@ -1,0 +1,110 @@
+
+OCTOPUS OS Fase 0: octo-init en marcha
+R guarda /dev/sda3 /data vfat
+OCTOPUS_READY uptime_ms=31593 mem_used_kb=396360 mem_total_kb=4012288 fb=1000x640x32 keyboards=0
+FOTO antes
+R sin romper nada, reparó: 
+R dueño: saqué el programa pciutils (/usr/bin/lspci)
+RES 0 D SI 0 Respeta un programa que sacó el dueño
+RES 1 P SI 8 Se cae la conexión a la red
+FOTO red
+RES 2 P SI 12 Se cae el Wi-Fi
+RES 3 P SI 8 Se cae la puerta para otras IA
+RES 4 P SI 1 Se cierran las pantallas de OCTOPUS
+RES 5 P SI 23 Las pantallas quedan congeladas
+RES 6 P SI 18 Se borra el control de volumen
+RES 7 P SI 19 Se daña el programa de la IA
+FOTO ia
+RES 8 P SI 4 La terminal pierde los permisos
+RES 9 P SI 19 Desaparece la carpeta de las pantallas
+FOTO carpeta
+RES 10 P SI 5 Queda cortada una pieza de Linux (libgtk)
+RES 11 P SI 8 Se llena la memoria de trabajo
+RES 12 P SI 10 El pendrive se cierra para escritura
+RES 13 P SI 6 Se rompe un archivo guardado (corte de luz)
+FOTO archivo
+RES 14 P SI 6 Matan al que repara
+RES 15 P SI 2 Se cierra la barra de abajo
+RES 16 P SI 10 Se pierde la salida a internet (la ruta)
+RES 17 P SI 6 Se vacía la libreta de direcciones de internet (DNS)
+RES 18 P SI 10 Desaparece una pieza básica de Linux (/dev/null)
+RES 19 P SI 8 El reloj salta a 2010
+RES 21 P SI 10 Se apaga la red interna (lo)
+RES 22 P SI 8 Se congela el escritorio (las ventanas)
+RES 23 P SI 8 Se desmonta la memoria compartida (/dev/shm)
+cp: can't create '/home/persona/.config/waybar/iconos.css': No such file or directory
+chown: /home/persona/.config/waybar: No such file or directory
+cp: can't create '/home/persona/.config/waybar/iconos.css': No such file or directory
+chown: /home/persona/.config/waybar: No such file or directory
+RES 24 P SI 13 Se borra la configuración de la barra
+RES 25 P SI 6 Se borra el usuario del escritorio
+RES 26 P SI 10 Se borra la zona horaria
+RES 27 P SI 10 Se suelta el pendrive donde guarda
+RES 28 P SI 10 Se apaga la memoria comprimida
+RES 29 S SI 7 Se cae el escritorio entero
+OCTOPUS_READY uptime_ms=617144 mem_used_kb=558448 mem_total_kb=4012288 fb=1000x640x32 keyboards=0
+cp: can't create '/home/persona/.config/waybar/iconos.css': No such file or directory
+chown: /home/persona/.config/waybar: No such file or directory
+chown: /home/persona/.local: No such file or directory
+cp: can't create '/home/persona/.config/waybar/iconos.css': No such file or directory
+chown: /home/persona/.config/waybar: No such file or directory
+chown: /home/persona/.local: No such file or directory
+RES 30 S SI 11 Se borra toda la carpeta del usuario
+FOTO despues
+chown: /home/persona/.local: No such file or directory
+R ---- lo que dice OCTOPUS:
+R Lo que reparé solo (lo último primero):
+R ✓ 2026-12-30 09:01  Habían cambiado los permisos de /home/persona y los volví a poner bien.
+R ✓ 2026-12-30 09:01  Faltaba la configuración del escritorio y la repuse como viene de fábrica.
+R ✓ 2026-12-30 09:01  Se había apagado la memoria de reserva y la prendí.
+R ✓ 2026-12-30 09:00  Se había soltado el lugar donde guardo y lo volví a enganchar.
+R ✓ 2026-12-30 09:00  Se había perdido la zona horaria y la repuse.
+R ✓ 2026-12-30 09:00  Faltaban usuarios del sistema en /etc/passwd y los repuse.
+R ✓ 2026-12-30 09:00  Faltaba la configuración del escritorio y la repuse como viene de fábrica.
+R ✓ 2026-12-30 09:00  Se había soltado una carpeta de trabajo de Linux (/dev/shm) y la volví a montar.
+R ✓ 2026-12-30 09:00  Se había congelado el escritorio. Ya está andando de nuevo.
+R ✓ 2026-12-30 08:59  Se había apagado la red interna, por donde se hablan mis partes. La prendí.
+R ✓ 2026-12-30 08:59  El reloj había saltado a una fecha imposible y lo volví a poner.
+R ✓ 2026-12-30 08:59  Faltaba o estaba mal una pieza básica de Linux (/dev/null) y la repuse.
+R ✓ 2026-12-30 08:59  Se había borrado la libreta de direcciones de internet (DNS) y la repuse.
+R ✓ 2026-12-30 08:59  Se había perdido la salida a internet y la recuperé.
+R ✓ 2026-12-30 08:58  Se había dañado prueba-cuida.json y volví a la última copia sana.
+R ✓ 2026-12-30 08:57  El lugar donde guardo se había cerrado para escritura y lo volví a abrir.
+R ✓ 2026-12-30 08:57  Se había caído los brazos. Ya está andando de nuevo.
+R ✓ 2026-12-30 08:57  Se había llenado la memoria de trabajo y le hice lugar borrando registros y restos.
+R ✓ 2026-12-30 08:57  Estaba dañado o faltaba /usr/lib/libgtk-3.so.0.2420.32 y lo repuse.
+R ✓ 2026-12-30 08:56  Faltaba /usr/share/octopus/panel/iconos y la repuse (45 archivos).
+R ✓ 2026-12-30 08:56  Estaba dañado o faltaba /usr/bin/foot y lo repuse.
+R ✓ 2026-12-30 08:56  Estaba dañado o faltaba /octopus/bin/octo-agent y lo repuse.
+R ✓ 2026-12-30 08:55  Estaba dañado o faltaba /octopus/bin/octo-volumen y lo repuse.
+R ✓ 2026-12-30 08:55  Las pantallas de OCTOPUS no contestaban y las volví a abrir.
+R ✓ 2026-12-30 08:54  Se había caído la puerta para otras IA. Ya está andando de nuevo.
+R registro 2026-12-30 08:54	ok	184	Se había caído la conexión a la red. Ya está andando de nuevo.
+R registro 2026-12-30 08:54	ok	216	Se había caído el Wi-Fi. Ya está andando de nuevo.
+R registro 2026-12-30 08:54	ok	228	Se había caído la puerta para otras IA. Ya está andando de nuevo.
+R registro 2026-12-30 08:55	ok	271	Las pantallas de OCTOPUS no contestaban y las volví a abrir.
+R registro 2026-12-30 08:55	ok	281	Estaba dañado o faltaba /octopus/bin/octo-volumen y lo repuse.
+R registro 2026-12-30 08:56	ok	302	Estaba dañado o faltaba /octopus/bin/octo-agent y lo repuse.
+R registro 2026-12-30 08:56	ok	322	Estaba dañado o faltaba /usr/bin/foot y lo repuse.
+R registro 2026-12-30 08:56	ok	343	Faltaba /usr/share/octopus/panel/iconos y la repuse (45 archivos).
+R registro 2026-12-30 08:57	ok	364	Estaba dañado o faltaba /usr/lib/libgtk-3.so.0.2420.32 y lo repuse.
+R registro 2026-12-30 08:57	ok	374	Se había llenado la memoria de trabajo y le hice lugar borrando registros y restos.
+R registro 2026-12-30 08:57	ok	376	Se había caído los brazos. Ya está andando de nuevo.
+R registro 2026-12-30 08:57	ok	386	El lugar donde guardo se había cerrado para escritura y lo volví a abrir.
+R registro 2026-12-30 08:58	ok	449	Se había dañado prueba-cuida.json y volví a la última copia sana.
+R registro 2026-12-30 08:59	ok	496	Se había perdido la salida a internet y la recuperé.
+R registro 2026-12-30 08:59	ok	496	Se había borrado la libreta de direcciones de internet (DNS) y la repuse.
+R registro 2026-12-30 08:59	ok	507	Faltaba o estaba mal una pieza básica de Linux (/dev/null) y la repuse.
+R registro 2026-12-30 08:59	ok	517	El reloj había saltado a una fecha imposible y lo volví a poner.
+R registro 2026-12-30 08:59	ok	528	Se había apagado la red interna, por donde se hablan mis partes. La prendí.
+R registro 2026-12-30 09:00	ok	538	Se había congelado el escritorio. Ya está andando de nuevo.
+R registro 2026-12-30 09:00	ok	548	Se había soltado una carpeta de trabajo de Linux (/dev/shm) y la volví a montar.
+R registro 2026-12-30 09:00	ok	559	Faltaba la configuración del escritorio y la repuse como viene de fábrica.
+R registro 2026-12-30 09:00	ok	569	Faltaban usuarios del sistema en /etc/passwd y los repuse.
+R registro 2026-12-30 09:00	ok	580	Se había perdido la zona horaria y la repuse.
+R registro 2026-12-30 09:00	ok	593	Se había soltado el lugar donde guardo y lo volví a enganchar.
+R registro 2026-12-30 09:01	ok	603	Se había apagado la memoria de reserva y la prendí.
+R registro 2026-12-30 09:01	ok	624	Faltaba la configuración del escritorio y la repuse como viene de fábrica.
+R registro 2026-12-30 09:01	ok	625	Habían cambiado los permisos de /home/persona y los volví a poner bien.
+R memoria del que repara: 1488 kB, procesador: 161 325 centésimas en 638.40 s
+FIN

@@ -1,0 +1,7 @@
+[
+  {"id": "ia", "titulo": "OCTOPUS IA", "comando": "/octopus/bin/octo-ventana ia"},
+  {"id": "programas", "titulo": "Mis programas", "comando": "/octopus/bin/octo-ventana programas"},
+  {"id": "navegador", "titulo": "Navegador", "comando": "/octopus/bin/octo-web"},
+  {"id": "archivos", "titulo": "Archivos", "comando": "pcmanfm"},
+  {"id": "terminal", "titulo": "Terminal", "comando": "foot"}
+]

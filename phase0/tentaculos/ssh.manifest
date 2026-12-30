@@ -1,0 +1,5 @@
+nombre=ssh
+version=0.1.0
+estado=planificado
+fase=E
+descripcion=puerta SSH (solo imagen de 64 bits): una IA de otra PC, como Claude Desktop, usa la puerta MCP con llave

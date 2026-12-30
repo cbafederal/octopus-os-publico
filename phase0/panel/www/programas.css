@@ -1,0 +1,40 @@
+/* Mis programas: diseño de ChatGPT (aportes/mis-programas) con los colores de la pantalla de inicio. Sin blur ni animaciones. */
+[hidden]{display:none!important}
+.nav-item.destacado{background:#14303c;border-color:#2c5a68;font-weight:700}
+.prog-vista{position:fixed;inset:0;height:var(--alto,100vh);z-index:5;padding:26px 30px;overflow:auto;background:linear-gradient(145deg,var(--bg),#0b2033 60%,#10283a)}
+.prog-cab{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px}.prog-cab>div{flex:1}.prog-cab h1{margin:0;font-size:26px;font-weight:500}
+.prog-vista input,.prog-vista select,.prog-fondo input,.prog-fondo select,.prog-fondo textarea{font:inherit;color:var(--text);background:#071a2b;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;min-width:0}
+.prog-buscar{width:220px}.prog-fondo input:focus,.prog-fondo select:focus,.prog-fondo textarea:focus,.prog-buscar:focus{outline:2px solid var(--cyan);outline-offset:0}
+.prog-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.prog-tarjeta{display:flex;flex-direction:column;gap:10px;text-align:left;padding:16px;min-height:132px;border:1px solid var(--line2);border-radius:14px;background:rgba(16,38,54,.94);cursor:pointer}
+.prog-tarjeta:hover,.prog-tarjeta:focus-visible{border-color:var(--cyan);outline:none}
+.prog-tarjeta strong{display:block;font-size:15px}.prog-tarjeta small{color:var(--muted);font-size:11px}.prog-tarjeta p{margin:0;color:#c3d3dd;font-size:12px;line-height:1.45}
+.prog-tarjeta>span{display:flex;align-items:center;gap:12px}
+.prog-icono{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);background:#0d293b;font-size:21px;overflow:hidden}
+.prog-vacio{grid-column:1/-1;padding:40px;text-align:center;border:1px dashed var(--line2);border-radius:14px;color:#c3d3dd;line-height:1.6}
+.prog-fondo{position:fixed;inset:0;height:var(--alto,100vh);z-index:8;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,9,15,.8)}
+.prog-ventana{width:min(600px,100%);max-height:100%;overflow:auto;border:1px solid var(--cyan);border-radius:14px;background:#0d2232}
+.prog-ventana header{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line2);background:#102c40}.prog-ventana header div{flex:1;min-width:0}
+.prog-ventana h2{margin:0;font-size:17px}.prog-ventana header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.prog-ventana form{padding:16px 18px 0}.prog-campos{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.prog-campo{display:flex;flex-direction:column;gap:5px;min-width:0}.prog-campo.ancho{grid-column:1/-1}.prog-campo label{font-size:12px;font-weight:600}
+.prog-campo.tilde{flex-direction:row;align-items:center;gap:9px}.prog-campo.tilde input{width:18px;height:18px}
+.prog-botones{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:16px}.prog-botones span{flex:1;font-size:12px;color:var(--amber)}
+.prog-salida{margin:16px 18px 0;padding:13px;border:1px solid var(--line2);border-left:3px solid var(--green);border-radius:8px;background:#071a2b;color:var(--text);font:15px/1.6 "Noto Sans","DejaVu Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.prog-salida.mal{border-left-color:var(--red)}.prog-salida.codigo{font:12px/1.5 "DejaVu Sans Mono",monospace;border-left-color:var(--violet)}
+.prog-mejorar{display:grid;gap:8px}.prog-mejorar label{font-size:12px;font-weight:600}.prog-mejorar button{justify-self:end}
+.prog-ventana footer{display:flex;gap:8px;flex-wrap:wrap;padding:16px 18px}.prog-ventana footer .danger{margin-left:auto}
+:root[data-tema=verde]{--bg:#04100b;--panel:#0a2219;--line:#1f4737;--line2:#2a5a46;--cyan:#5fe3b1;--violet:#42d6a0}
+:root[data-tema=violeta]{--bg:#0b0716;--panel:#1a1230;--line:#3a2b5e;--line2:#4a3877;--cyan:#c3a6ff;--violet:#b18cff}
+:root[data-tema=rojo]{--bg:#120608;--panel:#2a1015;--line:#55232b;--line2:#6b2e38;--cyan:#ff9aa3;--violet:#f06d78}
+:root[data-tema=verde] .desktop{background:url("fondo.svg") center/cover no-repeat,#04100b}:root[data-tema=verde] .card,:root[data-tema=verde] .widget,:root[data-tema=verde] .sidebar{background:rgba(8,30,22,.95)}
+:root[data-tema=violeta] .card,:root[data-tema=violeta] .widget,:root[data-tema=violeta] .sidebar{background:rgba(24,16,44,.95)}
+:root[data-tema=rojo] .card,:root[data-tema=rojo] .widget,:root[data-tema=rojo] .sidebar{background:rgba(38,14,19,.95)}
+:root[data-fondo=laboratorio] .desktop{background:url("fondo-laboratorio.svg") center/cover no-repeat,var(--bg)}
+:root[data-fondo=oscuro] .desktop{background:url("fondo-oscuro.svg") center/cover no-repeat,var(--bg)}
+@media(max-width:560px){.prog-campos{grid-template-columns:1fr}}
+.prog-tarjeta>span>div{min-width:0}.prog-tarjeta strong{overflow-wrap:anywhere}.prog-icono{font-style:normal}
+.con-datos{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0;padding:16px 18px 0;font-size:14px}.con-datos dt{color:var(--muted)}.con-datos dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.con-ayuda{margin:14px 18px 0;color:#c3d3dd;font-size:13px;line-height:1.55;white-space:pre-line}
+.con-codigo{margin:16px 18px 0;padding:14px;border:1px solid #2fc6dd;border-radius:10px;text-align:center;font:700 34px/1.2 monospace;letter-spacing:.12em;color:#fff}.con-codigo[hidden]{display:none}
+a.nav-item.enlace{text-decoration:none;color:inherit;display:flex;align-items:center}

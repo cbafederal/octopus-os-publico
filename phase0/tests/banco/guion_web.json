@@ -1,0 +1,75 @@
+{
+ "plan": [
+  {
+   "entendi": "Miro la memoria.",
+   "pasos": [
+    {
+     "accion": "ver_memoria",
+     "dato": ""
+    }
+   ]
+  },
+  {
+   "entendi": "Creo el programa.",
+   "pasos": [
+    {
+     "accion": "crear_programa",
+     "dato": "un programa que sume el IVA a un precio"
+    }
+   ]
+  }
+ ],
+ "verif": [
+  {
+   "cumplido": true,
+   "respuesta": "Tenés RAM de sobra."
+  }
+ ],
+ "prog": [
+  {
+   "posible": true,
+   "explicacion": "Suma el IVA.",
+   "nombre": "sumar_iva",
+   "descripcion": "suma el IVA a un precio",
+   "ventana": {
+    "titulo": "Sumar IVA",
+    "icono": "$",
+    "categoria": "Cálculos",
+    "texto_boton": "Calcular",
+    "campos": [
+     {
+      "id": "precio",
+      "tipo": "plata",
+      "etiqueta": "Precio",
+      "ejemplo": "15.000",
+      "obligatorio": true
+     },
+     {
+      "id": "iva",
+      "tipo": "porcentaje",
+      "etiqueta": "IVA",
+      "ejemplo": "21",
+      "obligatorio": true
+     }
+    ]
+   },
+   "pruebas": [
+    {
+     "precio": "15.000",
+     "iva": "21"
+    },
+    {
+     "precio": "1.234,56",
+     "iva": "10,5"
+    }
+   ],
+   "codigo": "from octo_ar import entrada, plata, sumar_iva\nd = entrada()\nneto, iva, total = sumar_iva(d['precio'], d['iva'])\nprint(f'Total: {plata(total)}')\n"
+  }
+ ],
+ "rev": [
+  {
+   "cumplido": true,
+   "respuesta": "Bien."
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+{
+ "plan": [
+  {
+   "entendi": "Creo el programa largo.",
+   "pasos": [
+    {
+     "accion": "crear_programa",
+     "dato": "un programa en partes que calcule el precio con ganancia e IVA"
+    }
+   ]
+  }
+ ],
+ "plano": [
+  {
+   "posible": true,
+   "explicacion": "Calcula el precio final en dos archivos.",
+   "nombre": "presupuesto",
+   "descripcion": "precio con ganancia e IVA",
+   "ventana": {
+    "titulo": "Presupuesto",
+    "icono": "$",
+    "categoria": "Cálculos",
+    "texto_boton": "Calcular",
+    "campos": [
+     {
+      "id": "costo",
+      "tipo": "plata",
+      "etiqueta": "Costo",
+      "ejemplo": "10.000",
+      "obligatorio": true
+     },
+     {
+      "id": "ganancia",
+      "tipo": "porcentaje",
+      "etiqueta": "Ganancia",
+      "ejemplo": "30",
+      "obligatorio": true
+     },
+     {
+      "id": "iva",
+      "tipo": "porcentaje",
+      "etiqueta": "IVA",
+      "ejemplo": "21",
+      "obligatorio": true
+     }
+    ]
+   },
+   "pruebas": [
+    {
+     "costo": "10.000",
+     "ganancia": "30",
+     "iva": "21"
+    },
+    {
+     "costo": "1.234,56",
+     "ganancia": "10",
+     "iva": "10,5"
+    }
+   ],
+   "archivos": [
+    {
+     "nombre": "calculos.py",
+     "que_hace": "precio(costo, ganancia, iva) -> (venta, iva, total) en Decimal"
+    },
+    {
+     "nombre": "programa.py",
+     "que_hace": "lee la ventana, llama a precio y muestra"
+    }
+   ]
+  },
+  {
+   "posible": true,
+   "explicacion": "Calcula el precio final en dos archivos.",
+   "nombre": "presupuesto",
+   "descripcion": "precio con ganancia e IVA",
+   "ventana": {
+    "titulo": "Presupuesto",
+    "icono": "$",
+    "categoria": "Cálculos",
+    "texto_boton": "Calcular",
+    "campos": [
+     {
+      "id": "costo",
+      "tipo": "plata",
+      "etiqueta": "Costo",
+      "ejemplo": "10.000",
+      "obligatorio": true
+     },
+     {
+      "id": "ganancia",
+      "tipo": "porcentaje",
+      "etiqueta": "Ganancia",
+      "ejemplo": "30",
+      "obligatorio": true
+     },
+     {
+      "id": "iva",
+      "tipo": "porcentaje",
+      "etiqueta": "IVA",
+      "ejemplo": "21",
+      "obligatorio": true
+     }
+    ]
+   },
+   "pruebas": [
+    {
+     "costo": "10.000",
+     "ganancia": "30",
+     "iva": "21"
+    },
+    {
+     "costo": "1.234,56",
+     "ganancia": "10",
+     "iva": "10,5"
+    }
+   ],
+   "archivos": [
+    {
+     "nombre": "calculos.py",
+     "que_hace": "precio(costo, ganancia, iva) -> (venta, iva, total) en Decimal"
+    },
+    {
+     "nombre": "programa.py",
+     "que_hace": "lee la ventana, llama a precio y muestra"
+    }
+   ]
+  }
+ ],
+ "parte": [
+  {
+   "codigo": "from octo_ar import con_ganancia, sumar_iva\ndef precio(costo, ganancia, iva):\n    venta = con_ganancia(costo, ganancia)\n    return venta, venta - costo, venta\n"
+  },
+  {
+   "codigo": "from octo_ar import entrada, plata\nfrom calculos import precio\nd = entrada()\nventa, iva, total = precio(d['costo'], d['ganancia'], d['iva'])\nprint(f'IVA: {plata(iva)}')\nprint(f'Precio final: {plata(total)}')\n"
+  },
+  {
+   "codigo": "from octo_ar import con_ganancia, sumar_iva\ndef precio(costo, ganancia, iva):\n    venta = con_ganancia(costo, ganancia)\n    neto, iv, total = sumar_iva(venta, iva)\n    return venta, iv, total\n"
+  },
+  {
+   "codigo": "from octo_ar import entrada, plata\nfrom calculos import precio\nd = entrada()\nventa, iva, total = precio(d['costo'], d['ganancia'], d['iva'])\nprint(f'Ganancia: {plata(venta - d[\"costo\"])}')\nprint(f'IVA: {plata(iva)}')\nprint(f'Precio final: {plata(total)}')\n"
+  }
+ ],
+ "lectura": [
+  {
+   "cumplido": false,
+   "respuesta": "precio() no suma el IVA: devuelve la venta como total.",
+   "archivo": "calculos.py"
+  },
+  {
+   "cumplido": true,
+   "respuesta": "Los imports y las cuentas cierran.",
+   "archivo": ""
+  }
+ ],
+ "arreglo": [
+  {
+   "archivo": "calculos.py",
+   "codigo": "from octo_ar import con_ganancia, sumar_iva\ndef precio(costo, ganancia, iva):\n    venta = con_ganancia(costo, ganancia)\n    neto, iv, total = sumar_iva(venta, iva)\n    return venta, iv, total\n"
+  }
+ ],
+ "rev": [
+  {
+   "cumplido": true,
+   "respuesta": "10.000 + 30% = 13.000; + 21% = 15.730. Bien."
+  }
+ ],
+ "verif": [
+  {
+   "cumplido": true,
+   "respuesta": "Listo."
+  }
+ ]
+}

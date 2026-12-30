@@ -1,0 +1,5 @@
+nombre=avisos
+version=0.3.0
+estado=activo
+fase=E
+descripcion=notificaciones al celular con ntfy

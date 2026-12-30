@@ -1,0 +1,103 @@
+#!/bin/sh
+# octo-instalar: instala OCTOPUS en un disco interno BORRANDO TODO, o actualiza uno ya instalado sin perder los datos.
+# Solo se llega desde el menú de arranque, con una persona delante. Para la IA está PROHIBIDO (octo-linux).
+# Disco: copia exacta de la ISO (arranca por BIOS y UEFI) + partición 3 ext4 OCTOSISTEMA desde los 4 GB con todo lo que cambia.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+INICIO=8388608                                   # sector donde empieza OCTOSISTEMA: fijo, para poder actualizar la ISO sin tocarla
+MEDIO=$(cat /mnt/medio.dev)
+# Con OCTO_GUI=1 lo maneja octo-instalar-gui: disco y modo llegan en OCTO_DISCO y OCTO_MODO, ya confirmados en pantalla.
+may() { echo "$1" | tr a-z A-Z; }
+fin() { [ -n "$OCTO_GUI" ] && { sync; echo "FIN:$2:$1"; exit 0; }; echo; echo "$1"; printf 'Enter para %s. ' "$2"; read -r _; sync; [ "$2" = apagar ] && poweroff -f; reboot -f; }
+no() { fin "$1 No se instaló." reiniciar; }
+# avance real para la pantalla: sectores leídos (campo 3) o escritos (campo 7) por el disco desde que empezó el paso. "AV PASO % MB TOTAL"
+V=
+cuenta() { awk -v c="$2" '{print $c}' "/sys/class/block/$1/stat" 2>/dev/null || echo 0; }
+mirar() {   # PASO DISCO CAMPO MB_TOTAL
+    [ -n "$OCTO_GUI" ] || return 0
+    ( a=$(cuenta "$2" "$3"); while :; do m=$(( ($(cuenta "$2" "$3") - a) / 2048 )); [ $m -gt "$4" ] && m=$4; echo "AV $1 $((m * 100 / $4)) $m $4"; sleep 0.4 2>/dev/null || sleep 1; done ) & V=$!
+}
+visto() { [ -n "$V" ] && { kill $V 2>/dev/null; wait $V 2>/dev/null; V=; echo "AV $1 100 $2 $2"; }; }   # el paso terminó de verdad
+[ "$(id -u)" = 0 ] && grep -q octopus.instalar /proc/cmdline || { echo "Se instala desde el menú de arranque del pendrive (Esc al prender)."; exit 1; }
+[ -z "$OCTO_GUI$1" ] && clear 2>/dev/null
+[ -z "$OCTO_GUI$1" ] && { echo "=== INSTALAR OCTOPUS $(cat /etc/octopus/version) EN EL DISCO ==="; echo; }
+[ -z "$OCTO_GUI$1" ] && { echo "Discos internos de esta PC:"; echo; }
+DISCOS=
+for s in /sys/block/*; do
+    d=${s##*/}
+    case "$d" in sd*|vd*|nvme*|mmcblk*) ;; *) continue ;; esac
+    case "$d" in *boot*|*rpmb*) continue ;; esac
+    case "$(readlink -f "$s")" in */usb*) continue ;; esac
+    [ "/dev/$d" = "$MEDIO" ] && continue
+    [ "$(cat "$s/ro")" = 0 ] && [ "$(cat "$s/size")" -ge $((INICIO + 8388608)) ] || continue
+    DISCOS="$DISCOS $d"
+    [ -z "$OCTO_GUI$1" ] && { lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL "/dev/$d"; echo; }
+done
+[ "$1" = --discos ] && { echo $DISCOS; exit 0; }
+[ -n "$DISCOS" ] || no "No encontré un disco interno de 8 GB o más."
+if [ -n "$OCTO_GUI" ]; then D=$OCTO_DISCO; else printf 'Escribí el nombre del disco (%s) o Enter para cancelar: ' "${DISCOS# }"; read -r D; D=$(echo "$D" | tr A-Z a-z); fi
+case " $DISCOS " in *" $D "*) [ -n "$D" ] || no "Cancelado." ;; *) no "\"$D\" no está en la lista." ;; esac
+case "$D" in *[0-9]) P=/dev/${D}p3 ;; *) P=/dev/${D}3 ;; esac
+DEV=/dev/$D; MODO=instalar
+PN=${P#/dev/}
+if [ "$(cat "/sys/class/block/$PN/start" 2>/dev/null)" = $INICIO ] && [ "$(lsblk -dno LABEL "$P" | tr -d " ")" = OCTOSISTEMA ]; then
+    if [ -n "$OCTO_GUI" ]; then r=$(may "$OCTO_MODO"); [ "$r" = INSTALAR ] && r=BORRAR
+    else echo; echo "En $D ya hay un OCTOPUS instalado."
+        printf 'Escribí ACTUALIZAR (conserva tus datos) o BORRAR (empieza de cero): '; read -r r; r=$(may "$r"); fi
+    case "$r" in ACTUALIZAR) MODO=actualizar ;; BORRAR) ;; *) no "Cancelado." ;; esac
+fi
+[ "$OCTO_MODO" = actualizar ] && [ $MODO = instalar ] && no "En $D no hay un OCTOPUS para actualizar."
+if [ $MODO = instalar ] && [ -z "$OCTO_GUI" ]; then
+    echo; echo "ATENCIÓN: se borra TODO el disco $D ($(lsblk -dno SIZE,MODEL "$DEV")): Windows, programas, fotos y documentos."
+    echo "No se puede deshacer."
+    printf 'Para confirmar, escribí BORRAR %s: ' "$D"; read -r r
+    [ "$(may "$r")" = "$(may "BORRAR $D")" ] || no "Cancelado."
+fi
+# tamaño de la copia: hasta el final de la partición 2 (EFI) de la ISO
+FIN=$(sfdisk -d "$MEDIO" 2>/dev/null | sed -n 's/.*start= *\([0-9]*\), size= *\([0-9]*\), type=ef.*/\1 \2/p' | awk '{print $1+$2}')
+[ -n "$FIN" ] && [ "$FIN" -lt $INICIO ] || no "No pude leer el tamaño del sistema en el pendrive (¿arrancaste desde Ventoy o CD? grabalo con Rufus en modo DD)."
+MB=$(( (FIN + 2047) / 2048 ))
+echo; echo "1/3 Copiando el sistema ($MB MB; puede tardar varios minutos)..."
+mirar 1 "${MEDIO#/dev/}" 3 $MB
+SUMA=$(dd if="$MEDIO" bs=1M count=$MB 2>/dev/null | head -c $((FIN * 512)) | tail -c +513 | sha256sum)
+visto 1 $MB
+TOTAL=$(cat "/sys/block/$D/size")
+mirar 2 "$D" 7 $MB
+[ $MODO = instalar ] && dd if=/dev/zero of="$DEV" bs=512 seek=$((TOTAL - 34)) count=34 2>/dev/null   # resto de una tabla GPT vieja
+dd if="$MEDIO" bs=1M count=$MB 2>/dev/null | head -c $((FIN * 512)) | dd of="$DEV" bs=1M conv=fsync 2>/dev/null
+visto 2 $MB
+dd if=/dev/zero of="$DEV" bs=1 seek=478 count=32 conv=notrunc,fsync 2>/dev/null   # particiones 3 y 4 del pendrive (OCTODATA): no van al disco
+LARGO=$((TOTAL - INICIO - 2048)); [ $LARGO -gt 4286578688 ] && LARGO=4286578688
+echo "$P : start=$INICIO, size=$LARGO, type=83" | sfdisk --append --force --wipe never "$DEV" >/tmp/sfdisk.log 2>&1 || { cat /tmp/sfdisk.log; fin "FALLÓ la tabla de particiones." reiniciar; }
+echo 3 > /proc/sys/vm/drop_caches
+echo "2/3 Comprobando la copia..."
+mirar 3 "$D" 3 $MB
+OTRA=$(dd if="$DEV" bs=1M count=$MB 2>/dev/null | head -c $((FIN * 512)) | tail -c +513 | sha256sum)
+visto 3 $MB
+[ "$OTRA" = "$SUMA" ] || fin "FALLÓ: lo copiado no coincide con el pendrive (¿disco dañado?)." reiniciar
+blockdev --rereadpt "$DEV" 2>/dev/null; udevadm settle --timeout=10
+i=0; while [ ! -b "$P" ] && [ $i -lt 20 ]; do sleep 1; i=$((i + 1)); done
+echo "3/3 Preparando el espacio para tus datos..."
+mkdir -p /mnt/nuevo
+[ $MODO = instalar ] && [ "$LARGO" -gt 33554432 ] && mirar 4 "$D" 7 2048
+if [ $MODO = instalar ]; then
+    mkfs.ext4 -F -q -L OCTOSISTEMA "$P" || fin "FALLÓ el formateo." reiniciar
+    mount -t ext4 "$P" /mnt/nuevo || fin "FALLÓ: no pude abrir la partición nueva." reiniciar
+    mkdir -p /mnt/nuevo/arriba /mnt/nuevo/trabajo
+    if [ "$LARGO" -gt 33554432 ]; then               # más de 16 GB: 2 GB de memoria de intercambio para PCs con poca RAM
+        ( umask 077; dd if=/dev/zero of=/mnt/nuevo/swap bs=1M count=2048 2>/dev/null ); mkswap /mnt/nuevo/swap >/dev/null
+    fi
+    # clave de IA, Wi-Fi y recuerdos que ya tenías en el pendrive
+    case "$MEDIO" in *[0-9]) O=${MEDIO}p3 ;; *) O=${MEDIO}3 ;; esac
+    mkdir -p /mnt/octodata
+    if [ -b "$O" ] && mount -t vfat -o ro "$O" /mnt/octodata 2>/dev/null; then
+        if [ -d /mnt/octodata/octopus ]; then
+            mkdir -p /mnt/nuevo/arriba/data; chmod 700 /mnt/nuevo/arriba/data
+            cp -r /mnt/octodata/octopus /mnt/nuevo/arriba/data/ && echo "    Traje tu configuración del pendrive."
+        fi
+        umount /mnt/octodata
+    fi
+    umount /mnt/nuevo
+elif mount -t ext4 "$P" /mnt/nuevo; then rm -rf /mnt/nuevo/octopus-sistema; umount /mnt/nuevo   # manda la versión recién copiada
+fi
+visto 4 2048
+fin "LISTO: OCTOPUS quedó en el disco $D. Sacá el pendrive cuando se apague y prendé la PC." apagar

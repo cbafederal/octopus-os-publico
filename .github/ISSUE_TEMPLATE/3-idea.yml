@@ -1,0 +1,12 @@
+name: Tengo una idea
+description: Una función nueva o una mejora
+labels: [idea]
+body:
+  - type: textarea
+    attributes: {label: Qué te gustaría que hiciera OCTOPUS}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Para qué te serviría}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: "¿Querés hacerlo vos?", options: [Es solo la idea, Puedo ayudar a probar, Puedo mandar un aporte]}

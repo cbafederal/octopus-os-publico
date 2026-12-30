@@ -1,0 +1,2 @@
+/* pantalla de inicio de OCTOPUS: sin pestañas, sin barra de direcciones, sin barra lateral */
+#navigator-toolbox, #TabsToolbar, #nav-bar, #titlebar, #sidebar-main, #sidebar-box { visibility: collapse !important; }

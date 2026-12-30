@@ -1,0 +1,21 @@
+# OCTOPUS (oscuro) — colores de la interfaz de vidrio (0.17.0), claves de labwc
+border.width: 1
+padding.height: 6
+window.active.border.color: #8f7fc4
+window.inactive.border.color: #4a3f6e
+window.active.title.bg.color: #2b2148
+window.inactive.title.bg.color: #211a38
+window.active.label.text.color: #e8f0f5
+window.inactive.label.text.color: #b9b0d2
+window.label.text.justify: center
+window.active.button.unpressed.image.color: #e8f0f5
+window.inactive.button.unpressed.image.color: #b9b0d2
+menu.border.color: #4a3f6e
+menu.items.bg.color: #231b3c
+menu.items.text.color: #e8f0f5
+menu.items.active.bg.color: #4b3d78
+menu.items.active.text.color: #e8f0f5
+menu.separator.color: #4a3f6e
+osd.bg.color: #231b3c
+osd.border.color: #4a3f6e
+osd.label.text.color: #e8f0f5

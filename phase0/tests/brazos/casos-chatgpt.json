@@ -1,0 +1,1596 @@
+{
+  "a": [
+    {
+      "pedido": "che, que podes hacer?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "como veo cuanta ram me queda?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "bajame el volumen al 30",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "apagame el wifi",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "subime el brillo un poco",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "que hora es?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "anota que mañana tengo que llamar al proveedor",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "mostrame mis notas",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "abrime mi programa de caja",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "cerrá el programa que quedó colgado",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "reinicia la compu, pero avisame antes",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "cuanto espacio libre tengo?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "poné el volumen en cero",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "como cambio el idioma del teclado?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "guardá este texto como nota: llamar a Juan",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "buscame el programa para calcular iva",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "mostrame los programas que tengo guardados",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "recordame que el viernes vence el alquiler",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "esta prendido el bluetooth?",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "quiero hacer una cuenta rapida: 125 por 8",
+      "brazos": [
+        "PENSAR"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "explicame que es la fotosintesis y guardame un resumen",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "busca en wikipedia que fue la revolucion de mayo y armame una linea de tiempo",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "que dice el diccionario de resiliencia y dame un ejemplo",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "necesito aprender porcentajes, explicame y despues haceme 3 ejercicios",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "busca que es la presion alta y decime cuando hay que consultar",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tengo este error de python, explicamelo y anotame la solucion: TypeError",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es el dengue y cuales son los sintomas? buscá en salud y en la enciclopedia",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "explicame como funciona el motor de cuatro tiempos y haceme un dibujito en texto",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "busca la capital de japon y guardala en mis notas",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "quiero estudiar ingles: traducime estas 5 palabras y guardalas",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "busca en mis notas el telefono del electricista y armame un mensaje para mandarle",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "comparame lo que dice MedlinePlus y Wikipedia médica sobre la fiebre",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "explicame que es una funcion en python y haceme un ejemplo que pueda probar",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "busca la historia del cordobazo y preparame 5 preguntas para estudiar",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "leeme esta nota mia y calculame el total de los importes que anoté",
+      "brazos": [
+        "PENSAR",
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "me duele la cabeza este error de python, que significa?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tengo fiebre en el programa, me tira 'fiebre no definida'",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "me salio una excepcion y estoy re perdido, explicame este traceback",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "el diccionario de python dice keyerror, que hago?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mi codigo tiene una variable llamada salud, por que no la encuentra?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "quiero estudiar una clase de python, no una clase de historia",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como hago una lista en python? no una lista de compras",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "necesito una tabla de multiplicar en python, no de wikipedia",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que significa append en python? no lo traduzcas nomas",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "me aparece 'module not found' cuando corro el programa",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se dice while en ingles y para que sirve en codigo?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "armame un programa para calcular el promedio de notas",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "crear"
+    },
+    {
+      "pedido": "me duele el brazo de tanto tipear, que puedo hacer?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "el brazo pensar no me entiende, como reinicio la IA?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tengo un virus en la compu, no en el cuerpo, como reviso?",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mi caja dice saldo negativo, ayudame a encontrar el error del calculo",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es una clase? estoy leyendo python, no historia",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "quiero saber que significa lista en el diccionario y en python",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "el programa de salud me da error al abrir el archivo",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "me salta una advertencia de memoria en el codigo, explicame",
+      "brazos": [
+        "PYTHON"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "me falta el aire y tengo un dolor fuerte en el pecho, ayudame ya",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mi papa no responde y no respira normal, que hago?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "una persona se desmayo y no se despierta, es urgente?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mi nene se esta ahogando y no puede respirar",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tiene la cara torcida y no puede hablar de golpe, que hago?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "hay una hemorragia fuerte y no para, como actuamos?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tomo de mas unas pastillas y esta muy somnoliento, que hago ahora?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tiene una convulsion y no para, necesito ayuda",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "se esta atragantando y no puede toser ni hablar",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "tiene una reaccion alergica y se le hincha la lengua, que hago?",
+      "brazos": [
+        "SALUD",
+        "PENSAR"
+      ],
+      "urgencia": true,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que puedo hacer para aliviar un resfrio comun?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cuales son los sintomas habituales de la gripe?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es la presion arterial y como se mide?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se previene la deshidratacion en verano?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que cuidados basicos hay para una quemadura chica?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que diferencia hay entre alergia y resfrio?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cuando conviene consultar por fiebre en un adulto?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que informacion confiable hay sobre diabetes tipo 2?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se usa correctamente un termometro digital?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que señales comunes tiene una infeccion urinaria?",
+      "brazos": [
+        "SALUD"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que fue el cordobazo?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "en que año llegó el hombre a la luna?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "quien escribio martin fierro?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "explicame que es un agujero negro",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es la fotosintesis?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cual es la capital de noruega?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que significa la palabra efimero?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se formaron las sierras de cordoba?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "quien fue manuel belgrano?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es la teoria de la evolucion?",
+      "brazos": [
+        "ENCICLOPEDIA"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cuanto es 17 por 24?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se escribe correctamente 'halla' o 'haya'?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que significa la palabra idiosincrasia?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "explicame las fracciones como si tuviera 12 años",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cual es la diferencia entre latitud y longitud?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "haceme 5 preguntas de historia argentina",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se dice perro en ingles?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cuanto es el 15 por ciento de 860?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que es un sustantivo colectivo?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "explicame el teorema de pitagoras con un ejemplo",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "cual es el rio mas largo de argentina?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "como se calcula el area de un triangulo?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que significa 'although' en castellano?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "ayudame a estudiar las provincias y sus capitales",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que diferencia hay entre clima y tiempo?",
+      "brazos": [
+        "ESTUDIO"
+      ],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "abrime mi nota con los precios de los celulares",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "mostrame el programa que hice para calcular cuotas",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "guardá en mis notas: clave del wifi del local pendiente de cambiar",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "busca en mis programas uno que convierta pesos a dolares",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "agregá a mi lista de compras yerba y cafe",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "mostrame la ultima version de mi calculadora",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "quiero crear una nota con el inventario de hoy",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "busca en mis notas cuanto pague el flete",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "abrí mi programa de control de stock",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "guardame este programa con el nombre cierre diario",
+      "brazos": [
+        "LO_TUYO"
+      ],
+      "urgencia": false,
+      "tipo": "accion"
+    },
+    {
+      "pedido": "que temperatura hace ahora en mi barrio?",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "buscame el precio del dolar de hoy",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que colectivo esta llegando a la parada?",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mandale un whatsapp a mi proveedor",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que hay en la tele ahora?",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "decime si mi banco ya acredito la transferencia",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "busca en internet el horario de un negocio",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "mostrame las noticias de ultimo momento",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "que numero va a salir en la quiniela?",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    },
+    {
+      "pedido": "decime la contraseña de mi vecino",
+      "brazos": [],
+      "urgencia": false,
+      "tipo": "info"
+    }
+  ],
+  "b": [
+    {
+      "pedido": "Quiero una calculadora de IVA al 21%: ingreso el precio sin IVA y me devuelve IVA y total.",
+      "ejemplos": [
+        {
+          "entra": "1000",
+          "sale": "IVA: $210.00 | Total: $1210.00"
+        },
+        {
+          "entra": "15000",
+          "sale": "IVA: $3150.00 | Total: $18150.00"
+        },
+        {
+          "entra": "800",
+          "sale": "IVA: $168.00 | Total: $968.00"
+        },
+        {
+          "entra": "9999.99",
+          "sale": "IVA: $2100.00 | Total: $12099.99"
+        }
+      ],
+      "raro": {
+        "entra": "",
+        "sale": "Error: ingresá un importe válido."
+      }
+    },
+    {
+      "pedido": "Haceme una calculadora de descuento: pongo precio y porcentaje y me dice cuánto descuento y cuánto pago.",
+      "ejemplos": [
+        {
+          "entra": "1000;10",
+          "sale": "Descuento: $100.00 | Final: $900.00"
+        },
+        {
+          "entra": "25000;15",
+          "sale": "Descuento: $3750.00 | Final: $21250.00"
+        },
+        {
+          "entra": "800;5",
+          "sale": "Descuento: $40.00 | Final: $760.00"
+        },
+        {
+          "entra": "1200;100",
+          "sale": "Descuento: $1200.00 | Final: $0.00"
+        }
+      ],
+      "raro": {
+        "entra": "500;-10",
+        "sale": "Error: el descuento debe estar entre 0 y 100%."
+      }
+    },
+    {
+      "pedido": "Necesito calcular un recargo porcentual sobre un precio.",
+      "ejemplos": [
+        {
+          "entra": "1000;10",
+          "sale": "Recargo: $100.00 | Total: $1100.00"
+        },
+        {
+          "entra": "25000;15",
+          "sale": "Recargo: $3750.00 | Total: $28750.00"
+        },
+        {
+          "entra": "799.90;5",
+          "sale": "Recargo: $40.00 | Total: $839.90"
+        },
+        {
+          "entra": "1200;0",
+          "sale": "Recargo: $0.00 | Total: $1200.00"
+        }
+      ],
+      "raro": {
+        "entra": "abc;10",
+        "sale": "Error: ingresá un precio numérico válido."
+      }
+    },
+    {
+      "pedido": "Una calculadora de vuelto: ingreso total de compra y cuánto me pagaron.",
+      "ejemplos": [
+        {
+          "entra": "850;1000",
+          "sale": "Vuelto: $150.00"
+        },
+        {
+          "entra": "1250;2000",
+          "sale": "Vuelto: $750.00"
+        },
+        {
+          "entra": "999.50;1000",
+          "sale": "Vuelto: $0.50"
+        },
+        {
+          "entra": "1200;1200",
+          "sale": "No hay vuelto. Pago exacto."
+        }
+      ],
+      "raro": {
+        "entra": "1500;1000",
+        "sale": "Falta pagar: $500.00"
+      }
+    },
+    {
+      "pedido": "Sumame productos por cantidad y precio unitario y dame el total.",
+      "ejemplos": [
+        {
+          "entra": "2;150",
+          "sale": "Total: $300.00"
+        },
+        {
+          "entra": "3;1250",
+          "sale": "Total: $3750.00"
+        },
+        {
+          "entra": "1;999.90",
+          "sale": "Total: $999.90"
+        },
+        {
+          "entra": "4;75.50",
+          "sale": "Total: $302.00"
+        }
+      ],
+      "raro": {
+        "entra": "-2;100",
+        "sale": "Error: la cantidad debe ser mayor que cero."
+      }
+    },
+    {
+      "pedido": "Quiero descontar del stock las unidades que vendí y ver cuánto queda.",
+      "ejemplos": [
+        {
+          "entra": "stock 20;venta 3",
+          "sale": "Stock restante: 17"
+        },
+        {
+          "entra": "stock 8;venta 8",
+          "sale": "Stock restante: 0"
+        },
+        {
+          "entra": "stock 100;venta 25",
+          "sale": "Stock restante: 75"
+        },
+        {
+          "entra": "stock 7;venta 2",
+          "sale": "Stock restante: 5"
+        }
+      ],
+      "raro": {
+        "entra": "stock 5;venta 8",
+        "sale": "Error: la venta supera el stock disponible."
+      }
+    },
+    {
+      "pedido": "Calculame el precio de venta agregando un margen sobre el costo.",
+      "ejemplos": [
+        {
+          "entra": "costo 1000;margen 30",
+          "sale": "Ganancia: $300.00 | Venta: $1300.00"
+        },
+        {
+          "entra": "costo 2500;margen 20",
+          "sale": "Ganancia: $500.00 | Venta: $3000.00"
+        },
+        {
+          "entra": "costo 799.90;margen 10",
+          "sale": "Ganancia: $79.99 | Venta: $879.89"
+        },
+        {
+          "entra": "costo 500;margen 0",
+          "sale": "Ganancia: $0.00 | Venta: $500.00"
+        }
+      ],
+      "raro": {
+        "entra": "costo 1000;margen -5",
+        "sale": "Error: el margen no puede ser negativo."
+      }
+    },
+    {
+      "pedido": "Decime la ganancia por unidad restando costo al precio de venta.",
+      "ejemplos": [
+        {
+          "entra": "venta 1500;costo 1000",
+          "sale": "Ganancia: $500.00"
+        },
+        {
+          "entra": "venta 2500;costo 1800",
+          "sale": "Ganancia: $700.00"
+        },
+        {
+          "entra": "venta 999.90;costo 800",
+          "sale": "Ganancia: $199.90"
+        },
+        {
+          "entra": "venta 500;costo 500",
+          "sale": "Ganancia: $0.00"
+        }
+      ],
+      "raro": {
+        "entra": "venta 900;costo 1000",
+        "sale": "Pérdida: $100.00"
+      }
+    },
+    {
+      "pedido": "Sacame el promedio de varias notas de la escuela.",
+      "ejemplos": [
+        {
+          "entra": "7;8;9",
+          "sale": "Promedio: 8.00"
+        },
+        {
+          "entra": "10;6;8;8",
+          "sale": "Promedio: 8.00"
+        },
+        {
+          "entra": "4;5;6",
+          "sale": "Promedio: 5.00"
+        },
+        {
+          "entra": "9.5;8.5",
+          "sale": "Promedio: 9.00"
+        }
+      ],
+      "raro": {
+        "entra": "7;texto;9",
+        "sale": "Error: todos los valores deben ser números."
+      }
+    },
+    {
+      "pedido": "Resolvé una regla de tres directa: si A corresponde a B, cuánto corresponde a C.",
+      "ejemplos": [
+        {
+          "entra": "A=2;B=10;C=5",
+          "sale": "Resultado: 25.00"
+        },
+        {
+          "entra": "A=4;B=20;C=3",
+          "sale": "Resultado: 15.00"
+        },
+        {
+          "entra": "A=5;B=100;C=2",
+          "sale": "Resultado: 40.00"
+        },
+        {
+          "entra": "A=8;B=12;C=10",
+          "sale": "Resultado: 15.00"
+        }
+      ],
+      "raro": {
+        "entra": "A=0;B=10;C=5",
+        "sale": "Error: A no puede ser cero."
+      }
+    },
+    {
+      "pedido": "Convertime centímetros a metros.",
+      "ejemplos": [
+        {
+          "entra": "100 cm",
+          "sale": "1.00 m"
+        },
+        {
+          "entra": "250 cm",
+          "sale": "2.50 m"
+        },
+        {
+          "entra": "35 cm",
+          "sale": "0.35 m"
+        },
+        {
+          "entra": "1234 cm",
+          "sale": "12.34 m"
+        }
+      ],
+      "raro": {
+        "entra": "muchos cm",
+        "sale": "Error: ingresá una medida numérica en centímetros."
+      }
+    },
+    {
+      "pedido": "Calculame cuánto cobro por horas trabajadas según hora de entrada, salida y valor por hora.",
+      "ejemplos": [
+        {
+          "entra": "08:00;12:00;$2000",
+          "sale": "Horas: 4.00 | Total: $8000.00"
+        },
+        {
+          "entra": "09:30;13:00;$3000",
+          "sale": "Horas: 3.50 | Total: $10500.00"
+        },
+        {
+          "entra": "14:00;16:30;$2500",
+          "sale": "Horas: 2.50 | Total: $6250.00"
+        },
+        {
+          "entra": "10:00;11:00;$1800",
+          "sale": "Horas: 1.00 | Total: $1800.00"
+        }
+      ],
+      "raro": {
+        "entra": "08:00;08:00;$2000",
+        "sale": "Error: la salida debe ser posterior a la entrada."
+      }
+    },
+    {
+      "pedido": "Dividime una cuenta en partes iguales entre varias personas.",
+      "ejemplos": [
+        {
+          "entra": "1000;2",
+          "sale": "Cada uno paga: $500.00"
+        },
+        {
+          "entra": "2500;4",
+          "sale": "Cada uno paga: $625.00"
+        },
+        {
+          "entra": "999.99;3",
+          "sale": "Cada uno paga: $333.33"
+        },
+        {
+          "entra": "12000;5",
+          "sale": "Cada uno paga: $2400.00"
+        }
+      ],
+      "raro": {
+        "entra": "1000;0",
+        "sale": "Error: la cantidad de personas debe ser mayor que cero."
+      }
+    },
+    {
+      "pedido": "Decime cuánto cuesta cada kilo según el precio y el peso comprado.",
+      "ejemplos": [
+        {
+          "entra": "precio 500;peso 1 kg",
+          "sale": "Precio por kg: $500.00"
+        },
+        {
+          "entra": "precio 750;peso 1.5 kg",
+          "sale": "Precio por kg: $500.00"
+        },
+        {
+          "entra": "precio 300;peso 0.5 kg",
+          "sale": "Precio por kg: $600.00"
+        },
+        {
+          "entra": "precio 2400;peso 4 kg",
+          "sale": "Precio por kg: $600.00"
+        }
+      ],
+      "raro": {
+        "entra": "precio 500;peso 0 kg",
+        "sale": "Error: el peso debe ser mayor que cero."
+      }
+    },
+    {
+      "pedido": "Calculame cuánto aumenta un precio si le aplico un porcentaje de aumento.",
+      "ejemplos": [
+        {
+          "entra": "1000;10",
+          "sale": "Aumento: $100.00 | Nuevo precio: $1100.00"
+        },
+        {
+          "entra": "5000;21",
+          "sale": "Aumento: $1050.00 | Nuevo precio: $6050.00"
+        },
+        {
+          "entra": "800;5",
+          "sale": "Aumento: $40.00 | Nuevo precio: $840.00"
+        },
+        {
+          "entra": "1200;0",
+          "sale": "Aumento: $0.00 | Nuevo precio: $1200.00"
+        }
+      ],
+      "raro": {
+        "entra": "1000;-2",
+        "sale": "Error: el porcentaje no puede ser negativo."
+      }
+    },
+    {
+      "pedido": "Calculame la rebaja y el nuevo precio con un porcentaje de baja.",
+      "ejemplos": [
+        {
+          "entra": "1000;10",
+          "sale": "Baja: $100.00 | Nuevo precio: $900.00"
+        },
+        {
+          "entra": "5000;20",
+          "sale": "Baja: $1000.00 | Nuevo precio: $4000.00"
+        },
+        {
+          "entra": "800;5",
+          "sale": "Baja: $40.00 | Nuevo precio: $760.00"
+        },
+        {
+          "entra": "1200;50",
+          "sale": "Baja: $600.00 | Nuevo precio: $600.00"
+        }
+      ],
+      "raro": {
+        "entra": "1000;120",
+        "sale": "Error: la baja debe estar entre 0 y 100%."
+      }
+    },
+    {
+      "pedido": "Calculame interés simple mensual sobre un capital, con tasa mensual y cantidad de meses.",
+      "ejemplos": [
+        {
+          "entra": "capital 10000;tasa 2%;meses 3",
+          "sale": "Interés: $600.00 | Total: $10600.00"
+        },
+        {
+          "entra": "capital 5000;tasa 1%;meses 6",
+          "sale": "Interés: $300.00 | Total: $5300.00"
+        },
+        {
+          "entra": "capital 20000;tasa 1.5%;meses 2",
+          "sale": "Interés: $600.00 | Total: $20600.00"
+        },
+        {
+          "entra": "capital 1000;tasa 0%;meses 12",
+          "sale": "Interés: $0.00 | Total: $1000.00"
+        }
+      ],
+      "raro": {
+        "entra": "capital 1000;tasa 2%;meses -1",
+        "sale": "Error: los meses no pueden ser negativos."
+      }
+    },
+    {
+      "pedido": "Dividime un importe en cuotas iguales sin interés.",
+      "ejemplos": [
+        {
+          "entra": "12000;3",
+          "sale": "3 cuotas de $4000.00"
+        },
+        {
+          "entra": "10000;4",
+          "sale": "4 cuotas de $2500.00"
+        },
+        {
+          "entra": "999.99;3",
+          "sale": "3 cuotas de $333.33 (última ajustada: $333.33)"
+        },
+        {
+          "entra": "7500;5",
+          "sale": "5 cuotas de $1500.00"
+        }
+      ],
+      "raro": {
+        "entra": "10000;0",
+        "sale": "Error: la cantidad de cuotas debe ser mayor que cero."
+      }
+    },
+    {
+      "pedido": "Sumame el cierre de caja contando billetes y monedas por denominación.",
+      "ejemplos": [
+        {
+          "entra": "2x1000;3x500",
+          "sale": "Total caja: $3500.00"
+        },
+        {
+          "entra": "1x2000;2x100;4x50",
+          "sale": "Total caja: $2400.00"
+        },
+        {
+          "entra": "5x100;10x10",
+          "sale": "Total caja: $600.00"
+        },
+        {
+          "entra": "1x5000;2x1000;3x500",
+          "sale": "Total caja: $8500.00"
+        }
+      ],
+      "raro": {
+        "entra": "2x1000;texto",
+        "sale": "Error: revisá las cantidades y denominaciones."
+      }
+    },
+    {
+      "pedido": "Calculame mi comisión de vendedor según ventas y porcentaje.",
+      "ejemplos": [
+        {
+          "entra": "ventas 10000;comision 5%",
+          "sale": "Comisión: $500.00"
+        },
+        {
+          "entra": "ventas 25000;comision 3%",
+          "sale": "Comisión: $750.00"
+        },
+        {
+          "entra": "ventas 8500;comision 2.5%",
+          "sale": "Comisión: $212.50"
+        },
+        {
+          "entra": "ventas 1200;comision 0%",
+          "sale": "Comisión: $0.00"
+        }
+      ],
+      "raro": {
+        "entra": "ventas 10000;comision -1%",
+        "sale": "Error: la comisión no puede ser negativa."
+      }
+    },
+    {
+      "pedido": "Calculame el área de una habitación rectangular con largo y ancho en metros.",
+      "ejemplos": [
+        {
+          "entra": "4;3",
+          "sale": "Área: 12.00 m²"
+        },
+        {
+          "entra": "5.5;4",
+          "sale": "Área: 22.00 m²"
+        },
+        {
+          "entra": "3;2.5",
+          "sale": "Área: 7.50 m²"
+        },
+        {
+          "entra": "6;6",
+          "sale": "Área: 36.00 m²"
+        }
+      ],
+      "raro": {
+        "entra": "4;-3",
+        "sale": "Error: las medidas deben ser mayores que cero."
+      }
+    },
+    {
+      "pedido": "Calculame el perímetro de un ambiente rectangular con largo y ancho.",
+      "ejemplos": [
+        {
+          "entra": "4;3",
+          "sale": "Perímetro: 14.00 m"
+        },
+        {
+          "entra": "5;2",
+          "sale": "Perímetro: 14.00 m"
+        },
+        {
+          "entra": "2.5;2",
+          "sale": "Perímetro: 9.00 m"
+        },
+        {
+          "entra": "6;4",
+          "sale": "Perímetro: 20.00 m"
+        }
+      ],
+      "raro": {
+        "entra": ";3",
+        "sale": "Error: ingresá largo y ancho numéricos."
+      }
+    },
+    {
+      "pedido": "Decime cuántos litros de pintura necesito según metros cuadrados y rendimiento por litro.",
+      "ejemplos": [
+        {
+          "entra": "superficie 40 m2;rinde 10 m2/L",
+          "sale": "Necesitás: 4.00 L"
+        },
+        {
+          "entra": "superficie 55 m2;rinde 11 m2/L",
+          "sale": "Necesitás: 5.00 L"
+        },
+        {
+          "entra": "superficie 30 m2;rinde 8 m2/L",
+          "sale": "Necesitás: 3.75 L"
+        },
+        {
+          "entra": "superficie 72 m2;rinde 12 m2/L",
+          "sale": "Necesitás: 6.00 L"
+        }
+      ],
+      "raro": {
+        "entra": "superficie 40 m2;rinde 0",
+        "sale": "Error: el rendimiento debe ser mayor que cero."
+      }
+    },
+    {
+      "pedido": "Calculame el costo de envío según kilómetros y precio por kilómetro.",
+      "ejemplos": [
+        {
+          "entra": "5 km;$200/km",
+          "sale": "Envío: $1000.00"
+        },
+        {
+          "entra": "12 km;$150/km",
+          "sale": "Envío: $1800.00"
+        },
+        {
+          "entra": "2.5 km;$400/km",
+          "sale": "Envío: $1000.00"
+        },
+        {
+          "entra": "0 km;$300/km",
+          "sale": "Envío: $0.00"
+        }
+      ],
+      "raro": {
+        "entra": "-3 km;$200/km",
+        "sale": "Error: los kilómetros no pueden ser negativos."
+      }
+    },
+    {
+      "pedido": "Calculame el total de una compra con varios artículos, cada uno con cantidad y precio, y sumá todo.",
+      "ejemplos": [
+        {
+          "entra": "2x100;3x50",
+          "sale": "Total: $350.00"
+        },
+        {
+          "entra": "1x1200;2x300",
+          "sale": "Total: $1800.00"
+        },
+        {
+          "entra": "4x25.50;1x100",
+          "sale": "Total: $202.00"
+        },
+        {
+          "entra": "3x999.99;2x0.50",
+          "sale": "Total: $3000.97"
+        }
+      ],
+      "raro": {
+        "entra": "2x100;1xabc",
+        "sale": "Error: todos los precios deben ser numéricos."
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+phase0/out/
+phase0/tests/persist/*.img
+phase0/tests/persist/www/
+phase0/tests/results/
+phase0/tests/results-png/
+phase0/tests/persist/*.png
+phase0/kernel/modules/
+*.o
+out64/
+out-alpine/
+__pycache__/
+phase0/tests/banco/ia.log
+phase0/tests/banco/pid
+phase0/banco/OCTOPUS/

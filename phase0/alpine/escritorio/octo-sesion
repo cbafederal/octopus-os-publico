@@ -1,0 +1,13 @@
+#!/bin/sh
+# octo-sesion apagar|reiniciar|asistente: lo usa el menú del escritorio (usuario sin privilegios). Apagar y reiniciar piden
+# confirmación; octo-escritorio (root) cierra la sesión y le pide a octo-init apagar o reiniciar, o muestra el asistente.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+case "$1" in
+apagar) txt="Sí, apagar" ;; reiniciar) txt="Sí, reiniciar" ;;
+asistente) echo asistente > /run/octopus/sesion/pedido; exit 0 ;;
+*) exit 1 ;;
+esac
+pkill -x fuzzel 2>/dev/null; sleep 0.2
+r=$(printf 'No\n%s\n' "$txt" | fuzzel --dmenu -p "¿$1? " 2>/dev/null)
+[ "$r" = "$txt" ] && echo "$1" > /run/octopus/sesion/pedido
+exit 0

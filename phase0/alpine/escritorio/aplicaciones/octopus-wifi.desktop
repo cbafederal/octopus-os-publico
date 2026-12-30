@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi
+Comment=Conectarse a una red Wi-Fi
+Exec=/octopus/bin/octo-wifi-ventana
+Icon=/usr/share/octopus/iconos/wifi.svg
+Categories=Network;Settings;

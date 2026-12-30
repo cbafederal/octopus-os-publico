@@ -1,0 +1,69 @@
+# Paquetes de Alpine para la imagen x86_64 de OCTOPUS (tools/armar-alpine.sh). Uno por renglón; # = comentario.
+alpine-base
+alpine-keys
+busybox-static
+linux-lts
+# firmwares: Wi-Fi, red y video de las marcas más comunes
+linux-firmware-intel
+linux-firmware-i915
+linux-firmware-rtlwifi
+linux-firmware-rtw88
+linux-firmware-rtw89
+linux-firmware-realtek
+linux-firmware-ath9k_htc
+linux-firmware-ath10k
+linux-firmware-ath11k
+linux-firmware-mediatek
+linux-firmware-brcm
+linux-firmware-amdgpu
+linux-firmware-radeon
+# dispositivos y Wi-Fi
+eudev
+dbus
+iwd
+openresolv
+# navegador gráfico a pantalla completa
+seatd
+cage
+firefox
+mesa-dri-gallium
+font-dejavu
+# escritorio (etapa 2): ventanas, barra, menú, fondo, terminal, archivos, Wi-Fi gráfico
+labwc
+waybar
+fuzzel
+swaybg
+foot
+pcmanfm
+# panel lateral (octo-lado): vidrio con lo que hay atrás, letra y panel. El Wi-Fi ya no usa iwgtk (traía gtk4, 26 MB)
+gtk-layer-shell
+grim
+font-inter
+sdl2
+# pantalla de inicio (opción A): traer al frente y minimizar ventanas (~60 KB)
+wlrctl
+lswt
+# diagnóstico y mantenimiento por la IA (octo-linux, aporte 12): placas, USB, sonido, radios, discos (solo mirar)
+pciutils
+usbutils
+alsa-utils
+util-linux-misc
+lsblk
+alsa-ucm-conf
+# instalador en disco (octo-instalar) y revisión del disco al arrancar
+e2fsprogs
+sfdisk
+# instalador con ventanas (octo-instalar-gui): ventanas, mapa de particiones y lectura de discos con Windows
+# yad (las ventanas del instalador) se compila en tools/armar-alpine.sh: el de Alpine arrastra un navegador entero (WebKit, 165 MB)
+gparted
+ntfs-3g-progs
+# firma de las actualizaciones (octo-actualizar)
+openssl
+# jaula de Python (octo-py)
+bubblewrap
+# IA local sin internet (0.19): motor con una variante por procesador (desde x86-64 básico) y con Vulkan para la placa NVIDIA (nouveau + NVK). El modelo va aparte: tools/sumar-cerebro.sh
+llama-server
+libggml-cpu
+libggml-vulkan
+mesa-vulkan-nouveau
+linux-firmware-nvidia

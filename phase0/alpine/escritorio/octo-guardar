@@ -1,0 +1,11 @@
+#!/bin/sh
+# octo-guardar ver: aviso para la barra («Sin guardar») cuando se arrancó del pendrive y todavía no hay OCTODATA.
+# octo-guardar: pregunta en una ventana y, si el dueño dice que sí, octo-escritorio (root) prepara el pendrive. Es un botón del dueño: la IA no lo puede apretar.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+falta() { grep -q '^estado=sin_particion' /run/octopus/persist.txt 2>/dev/null; }
+if [ "$1" = ver ]; then falta && echo '{"text":"Sin guardar","tooltip":"Lo que hagas se pierde al apagar. Tocá para guardar en el pendrive."}' || echo '{"text":"","class":"nada"}'; exit 0; fi
+falta || exit 0; R=/run/octopus/guardado.txt
+yad --center --width=460 --title="Guardar en el pendrive" --button="Ahora no:1" --button="Sí, guardar:0" --text="Para que tus programas, el Wi-Fi, las notas y la configuración queden al apagar, preparo el espacio libre de este pendrive.\n\nSolo escribo en el pendrive de OCTOPUS, nunca en el disco de la computadora. Si en ese espacio libre había algo viejo, se pierde." || exit 0
+v=$(stat -c %Y $R 2>/dev/null); echo guardar > /run/octopus/sesion/pedido
+i=0; while [ $i -lt 90 ]; do sleep 1; [ -s $R ] && [ "$(stat -c %Y $R)" != "$v" ] && break; i=$((i+1)); done
+yad --center --width=460 --title="Guardar en el pendrive" --button="Listo:0" --text="$(cat $R 2>/dev/null || echo 'No tuve respuesta. Probá de nuevo.')"

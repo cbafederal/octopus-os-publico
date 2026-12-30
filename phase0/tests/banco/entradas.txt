@@ -1,0 +1,15 @@
+cuánta memoria tengo
+apagá la computadora
+anotá comprar cables y prendé el wifi
+si
+hacé algo para sumar iva
+si
+usar sumar_iva 15.000; 21
+mejorá sumar_iva: que muestre también el neto y el IVA. ejemplo: 15.000; 21 => $ 18.150,00
+si
+ejemplos sumar_iva
+version anterior sumar_iva
+version anterior sumar_iva
+cerebro groq
+estado
+salir

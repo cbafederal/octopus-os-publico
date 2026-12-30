@@ -1,0 +1,86 @@
+#!/bin/sh
+# octo-escritorio: sesión gráfica de OCTOPUS (base Alpine). La lanza octo-init en lugar de octo-shell.
+#   labwc (ventanas) + waybar (barra abajo e íconos del escritorio) + fuzzel (menú Inicio) corren como el usuario sin privilegios "persona".
+#   Arranca al escritorio limpio: OCTOPUS IA, el panel y los programas se abren desde sus íconos (octo-ventana), servidos por octo-panel
+#   (root, solo 127.0.0.1). Los programas nuevos aparecen solos en el escritorio y en Inicio (octo-agent iconos).
+#   El asistente (octo-shell-gui) corre como root con el broker de siempre; con panel arranca oculto y se muestra solo si una IA
+#   pide permiso y el panel no está abierto. Cerrar su ventana la oculta (no se termina); el menú "Asistente OCTOPUS" la vuelve a mostrar.
+# Si el escritorio no arranca (sin aceleración/DRM), cae a octo-shell en pantalla directa.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+U=persona; R=/run/persona; S=/run/octopus/sesion; H=/home/persona; LOG=/run/octopus/escritorio.log
+mkdir -p $R $S $H/.config; chown $U:$U $R $S $H; chmod 700 $R $H; chmod 755 $S
+cp -r /etc/octopus/escritorio/config/. $H/.config/; chown -R $U:$U $H/.config
+z=$(cat /data/octopus/zona.txt 2>/dev/null); [ -f "/usr/share/zoneinfo/${z:-no}" ] && ln -sf "/usr/share/zoneinfo/$z" /etc/localtime
+/octopus/bin/octo-aspecto preparar
+# íconos del escritorio: los fijos y los programas del dueño; se rehacen cuando cambia la biblioteca
+W=$H/.config/waybar; AP=$H/.local/share/applications; mkdir -p $AP
+ALTO=$(cat /sys/class/drm/*/modes 2>/dev/null | sed -n '1s/.*x\([0-9]*\).*/\1/p'); ALTO=${ALTO:-768}
+biblio() { [ -d /data/octopus ] && echo /data/octopus/biblioteca || echo /run/octopus/biblioteca; }
+firma_biblio() { b=$(biblio); stat -c '%n %Y' $b $b/*/ventana.json 2>/dev/null | cksum; }
+iconos() { OCTO_ICONOS_FILAS=$(( (ALTO - 56) / 92 )) /octopus/bin/octo-agent iconos /etc/octopus/escritorio/iconos.json $W/iconos.json $AP >>$LOG 2>&1
+    cp /etc/octopus/escritorio/config/waybar/iconos.css $W/iconos.css; chown -R $U:$U $W $H/.local; }
+FB=$(firma_biblio); iconos
+tec=$(sed -n 's/^teclado=//p' /data/octopus/config.txt /run/octopus/config.txt 2>/dev/null | tail -1)
+case "$tec" in latam) L=latam ;; es) L=es ;; *) L=us ;; esac
+printf 'XKB_DEFAULT_LAYOUT=%s\nLANG=es_AR.UTF-8\nMOZ_ENABLE_WAYLAND=1\n' $L > $H/.config/labwc/environment; chown $U:$U $H/.config/labwc/environment
+# con placa de video real (Intel, AMD, NVIDIA) se dibuja acelerado; si no (VM, simpledrm), con pixman, que es más liviano
+REND=pixman
+for d in /sys/class/drm/card*/device/driver; do case "$(readlink "$d")" in *i915*|*amdgpu*|*radeon*|*nouveau*|*xe) REND=auto ;; esac; done
+for b in /sys/class/backlight/*/brightness; do [ -f "$b" ] && chown $U "$b"; done      # brillo: el usuario solo puede tocar ese archivo
+# potencia: en máquinas potentes la interfaz lleva más efectos; en las viejas queda liviana. Se puede forzar: octo-aspecto poner efectos altos|livianos
+MB=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo); NU=$(grep -c ^processor /proc/cpuinfo); POT=media
+[ "$MB" -ge 5500 ] && [ "$NU" -ge 4 ] && [ $REND = auto ] && POT=alta
+{ [ "$MB" -lt 3500 ] || [ "$NU" -lt 2 ] || [ $REND = pixman ]; } && POT=liviana
+case "$(/octopus/bin/octo-aspecto ver efectos)" in altos) POT=alta ;; livianos) POT=liviana ;; esac
+echo $POT > /run/octopus/potencia; chmod 644 /run/octopus/potencia
+[ $POT = alta ] && sed -i 's|<cornerRadius>|<dropShadows>yes</dropShadows><cornerRadius>|' $H/.config/labwc/rc.xml
+rm -f $S/pedido $R/wayland-* $R/panel.token
+# pantallas web (IA, panel, programas) solo con 2 GB o más (Firefox); con menos queda la ventana del asistente
+MEM=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo)
+PANEL=""
+if [ "${MEM:-0}" -ge 1900 ] && [ -x /octopus/bin/octo-panel ] && [ -x /usr/bin/firefox ]; then
+    T=$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')
+    ( umask 077; printf '%s' "$T" > $R/panel.token ); chown $U:$U $R/panel.token
+    OCTO_PANEL_TOKEN=$T /octopus/bin/octo-panel >>$LOG 2>&1 & PANEL=$!
+    T=""
+fi
+su -s /bin/sh $U -c "cd; ${WLR_BACKENDS:+WLR_BACKENDS=$WLR_BACKENDS WLR_LIBINPUT_NO_DEVICES=1 }XDG_RUNTIME_DIR=$R LIBSEAT_BACKEND=seatd WLR_RENDERER=$REND WLR_RENDERER_ALLOW_SOFTWARE=1 exec dbus-run-session labwc" >$LOG 2>&1 &
+LW=$!
+for i in $(seq 600); do [ -S $R/wayland-0 ] && break; kill -0 $LW 2>/dev/null || break; sleep 0.2; done
+if [ ! -S $R/wayland-0 ]; then
+    echo "escritorio: labwc no arrancó, sigo con la pantalla directa" >> $LOG
+    kill $LW $PANEL 2>/dev/null; exec /octopus/bin/octo-shell
+fi
+OCULTO=""; [ -n "$PANEL" ] && OCULTO=1
+asistente() { WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=$R SDL_VIDEODRIVER=wayland SDL_VIDEO_WAYLAND_WMCLASS=octopus OCTO_OCULTO=$OCULTO \
+    /octopus/bin/octo-shell-gui >>$LOG 2>&1 & SH=$!; echo $SH > /run/octopus/asistente.pid; }
+asistente
+fin() { kill $SH $PANEL $LW 2>/dev/null; rm -f $R/panel.token /run/octopus/asistente.pid; exit $1; }
+NV=0; EA=""
+while :; do
+    if [ -f $S/pedido ]; then                     # pedidos del menú (el usuario no tiene privilegios)
+        p=$(head -c 20 $S/pedido); rm -f $S/pedido
+        case "$p" in apagar*) fin 10 ;; reiniciar*) fin 11 ;; asistente*) kill -USR1 $SH 2>/dev/null ;; guardar*) /octopus/bin/octo-equipo guardado crear > /run/octopus/guardado.n 2>&1; chmod 644 /run/octopus/guardado.n; mv /run/octopus/guardado.n /run/octopus/guardado.txt ;; esac
+    fi
+    NV=$((NV+1))
+    if [ $((NV % 4)) = 0 ]; then
+        f=$(firma_biblio); if [ "$f" != "$FB" ] || [ ! -s $W/iconos.json ]; then FB=$f; iconos; kill $(cat $R/iconos.pid 2>/dev/null) 2>/dev/null; fi
+    fi
+    E=""; [ -s /run/octopus/panel/espera ] && read -r E < /run/octopus/panel/espera
+    if [ -n "$E" ] && [ "$E" != "$EA" ] && [ -n "$PANEL" ]; then      # una IA pide permiso: que el dueño lo vea aunque no tenga el panel abierto
+        WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=$R lswt 2>/dev/null | grep -q 'OCTOPUS — Panel' || kill -USR1 $SH 2>/dev/null
+    fi
+    EA=$E
+    if ! kill -0 $SH 2>/dev/null; then
+        wait $SH; c=$?
+        { [ $c = 10 ] || [ $c = 11 ]; } && fin $c
+        echo "escritorio: el asistente terminó ($c), lo vuelvo a abrir" >> $LOG
+        sleep 1; asistente                          # solo si se cayó: cerrar la ventana ya no lo termina
+    fi
+    if [ -n "$PANEL" ] && ! kill -0 $PANEL 2>/dev/null; then
+        T=$(cat $R/panel.token 2>/dev/null)
+        OCTO_PANEL_TOKEN=$T /octopus/bin/octo-panel >>$LOG 2>&1 & PANEL=$!; T=""
+    fi
+    kill -0 $LW 2>/dev/null || { kill $SH $PANEL 2>/dev/null; exit 0; }   # cayó labwc: octo-init relanza la sesión
+    sleep 1
+done

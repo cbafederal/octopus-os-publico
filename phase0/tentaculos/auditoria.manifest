@@ -1,0 +1,5 @@
+nombre=auditoria
+version=0.4.1
+estado=activo
+fase=F
+descripcion=escaneo de tu red: equipos y puertos, con explicación por IA

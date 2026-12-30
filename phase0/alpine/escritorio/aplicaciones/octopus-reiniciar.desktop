@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Reiniciar
+Comment=Reiniciar la computadora (pide confirmación)
+Exec=/octopus/bin/octo-sesion reiniciar
+Icon=/usr/share/octopus/iconos/sistema.svg

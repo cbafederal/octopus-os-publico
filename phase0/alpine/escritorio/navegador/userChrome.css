@@ -1,0 +1,24 @@
+/* Navegador de OCTOPUS */
+:root { --octo-fondo:#0b1521; --octo-barra:#101f33; --octo-caja:#182b45; --octo-luz:#48d8f5; --octo-texto:#e8f3ff; --lwt-accent-color:var(--octo-fondo) !important; --toolbox-bgcolor:var(--octo-fondo) !important; --toolbox-bgcolor-inactive:var(--octo-fondo) !important; --toolbar-bgcolor:var(--octo-barra) !important; --toolbar-color:var(--octo-texto) !important; --toolbar-field-background-color:var(--octo-caja) !important; --toolbar-field-focus-background-color:var(--octo-caja) !important; --toolbar-field-color:var(--octo-texto) !important; --toolbar-field-focus-color:#fff !important; --tab-selected-bgcolor:var(--octo-caja) !important; --tab-selected-textcolor:#fff !important; --arrowpanel-background:var(--octo-barra) !important; --arrowpanel-color:var(--octo-texto) !important; --focus-outline-color:var(--octo-luz) !important; --tab-border-radius:10px !important; }
+#navigator-toolbox { background:var(--octo-fondo) !important; color:var(--octo-texto) !important; border-bottom:1px solid #24405f !important; }
+#nav-bar, #PersonalToolbar { background:var(--octo-barra) !important; color:var(--octo-texto) !important; }
+#navigator-toolbox, #nav-bar { border-color:#24405f !important; }
+#urlbar .urlbar-background, .urlbar-background { background:var(--octo-caja) !important; border-color:#35557a !important; }
+#urlbar-input, .urlbar-input { color:var(--octo-texto) !important; }
+.tabbrowser-tab[selected] .tab-background { background:var(--octo-caja) !important; box-shadow:inset 0 2px 0 var(--octo-luz) !important; }
+#urlbar-background, .urlbar-background { border-radius:12px !important; }
+#octo-cookies { background:var(--octo-caja) !important; border-radius:12px !important; margin-inline:4px !important; padding:0 6px !important; list-style-image:url("file:///usr/share/octopus/iconos/octopus.png") !important; }
+#octo-cookies .toolbarbutton-icon { width:26px !important; height:26px !important; padding:2px !important; border-radius:9px !important; }
+#octo-cookies .toolbarbutton-text { display:flex !important; background:none !important; box-shadow:none !important; padding-inline:4px 6px !important; font-size:13px !important; }
+#octo-cookies[octo="hoy"] .toolbarbutton-text, #octo-cookies[octo="no"] .toolbarbutton-text { color:#7ff0b8 !important; }
+#octo-cookies[octo="siempre"] .toolbarbutton-text { color:#ffd479 !important; }
+#octo-caja { width:300px; padding:16px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45; }
+#octo-caja h2 { margin:0; font-size:17px; overflow-wrap:anywhere; }
+#octo-caja p { margin:0 0 4px; color:#b8cbe0; }
+#octo-caja p.bien { color:#7ff0b8; }
+#octo-caja p.ojo { color:#ffd479; }
+#octo-caja button { appearance:none; border:1px solid #35557a; border-radius:10px; background:var(--octo-caja); color:var(--octo-texto); min-height:40px; font:inherit; margin:0; }
+#octo-caja button:hover { border-color:var(--octo-luz); }
+#octo-caja button:focus-visible { outline:2px solid var(--octo-luz); outline-offset:2px; }
+#octo-caja button.chico { background:none; border-color:transparent; color:#a9bfd6; font-size:13px; }
+#octo-caja button.si { background:var(--octo-luz); border-color:var(--octo-luz); color:#06202b; font-weight:600; }

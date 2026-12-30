@@ -1,0 +1,59 @@
+#!/bin/sh
+# octo-actualizar: pasa a una versión nueva de OCTOPUS sin regrabar el pendrive. Lo pide el dueño; para la IA está PROHIBIDO.
+# El sistema nuevo queda en la partición de datos (OCTODATA u OCTOSISTEMA), en octopus-sistema/actual, y GRUB arranca ese.
+# La versión que había queda en octopus-sistema/anterior y la ISO original no se toca: siempre se puede volver desde el menú.
+# Solo acepta archivos firmados con la llave de OCTOPUS.
+#   octo-actualizar buscar            muestra el archivo más nuevo que encuentre (.iso, o parte1.bin + parte2.bin)
+#   octo-actualizar aplicar ARCHIVO   lo comprueba y lo instala
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[ "$(id -u)" = 0 ] || { echo "Solo el dueño puede actualizar."; exit 1; }
+V=$(sed 's/-.*//' /etc/octopus/version)
+no() { echo "$1"; limpiar; exit 1; }
+limpiar() { umount /mnt/act-iso 2>/dev/null; [ -n "$D" ] && rm -rf "$D/octopus-sistema/nuevo" "$D/octopus-sistema/temporal.iso"; }
+case "$1" in
+buscar)
+    ls -t /data/OCTOPUS-PC-*.iso /home/*/Descargas/OCTOPUS-PC-*.iso /home/*/Downloads/OCTOPUS-PC-*.iso /data/octopus-[0-9]*.iso /data/octopus-[0-9]*parte1.bin /home/*/Descargas/octopus-[0-9]*.iso /home/*/Descargas/octopus-[0-9]*parte1.bin \
+          /home/*/Downloads/octopus-[0-9]*.iso /home/*/Downloads/octopus-[0-9]*parte1.bin 2>/dev/null | while read -r f; do
+        case "$f" in *parte1.bin) [ -f "${f%parte1.bin}parte2.bin" ] || continue ;; esac
+        echo "$f"; break
+    done ;;
+aplicar)
+    F=$2; [ -f "$F" ] || no "No encuentro ese archivo."
+    # ¿dónde se guarda?
+    if [ -f /run/octopus/instalado ]; then
+        M=$(cat /mnt/medio.dev); case "$M" in *[0-9]) P=${M}p3 ;; *) P=${M}3 ;; esac
+        mkdir -p /mnt/sistema; mountpoint -q /mnt/sistema || mount -t ext4 -o noatime "$P" /mnt/sistema || no "No pude abrir el disco."
+        D=/mnt/sistema
+    else mountpoint -q /data || no "Primero hay que poder guardar en el pendrive. Escribí: guardar en pendrive"; D=/data; fi
+    S=$D/octopus-sistema; mkdir -p "$S" /mnt/act-iso; limpiar
+    libre=$(df -Pk "$D" | awk 'NR==2 {print int($4/1024)}'); hace=1000; case "$F" in *parte1.bin) hace=1900 ;; esac
+    [ "$libre" -ge $hace ] || no "Hacen falta $hace MB libres y quedan $libre."
+    case "$F" in *parte1.bin) cat "$F" "${F%parte1.bin}parte2.bin" > "$S/temporal.iso" || no "No pude unir las dos partes."; I=$S/temporal.iso ;; *) I=$F ;; esac
+    mount -t iso9660 -o ro,loop "$I" /mnt/act-iso 2>/dev/null || no "El archivo está incompleto o no es de OCTOPUS. Copialo de nuevo."
+    # la lista se copia antes de comprobar la firma: lo que se revisa es lo que se usa
+    cp /mnt/act-iso/octopus.firma /mnt/act-iso/octopus.firma.sig /run/octopus/ 2>/dev/null || no "Esa versión es anterior a las actualizaciones: hay que grabarla con Rufus."
+    openssl dgst -sha256 -verify /etc/octopus/firma.pub -signature /run/octopus/octopus.firma.sig /run/octopus/octopus.firma >/dev/null 2>&1 || no "NO la instalo: la firma no es la de OCTOPUS."
+    N=$(sed -n 's/^version=\([0-9.]*\)$/\1/p' /run/octopus/octopus.firma); [ -n "$N" ] || no "La versión no se entiende."
+    [ "$N" = "$V" ] && no "Ya tenés la $V."
+    [ "$(printf '%s\n%s\n' "$V" "$N" | sort -V | tail -1)" = "$N" ] || no "Ese archivo es la $N, más vieja que la tuya ($V)."
+    mkdir -p "$S/nuevo"
+    cp /mnt/act-iso/boot/vmlinuz /mnt/act-iso/boot/initrd.xz /mnt/act-iso/octopus.sfs "$S/nuevo/" || no "No se pudo copiar (¿pendrive lleno o dañado?)."
+    sync; echo 3 > /proc/sys/vm/drop_caches
+    grep '^[0-9a-f]\{64\}  ' /run/octopus/octopus.firma | ( cd "$S/nuevo" && sha256sum -c >/dev/null 2>&1 ) && [ "$(grep -c '^[0-9a-f]\{64\}  ' /run/octopus/octopus.firma)" = 3 ] \
+        || no "La copia salió mal (¿pendrive dañado?). Seguís con la $V."
+    echo "$N" > "$S/nuevo/listo"; sync
+    # el cerebro que trae la ISO, si acá falta y hay lugar: con la huella de la lista (es un dato, no un programa; octopus.firma cubre el sistema)
+    for m in /mnt/act-iso/modelos/*.gguf; do
+        [ -f "$m" ] || continue; b=$(basename "$m"); [ -f "/data/modelos/$b" ] || [ -f "/mnt/medio/modelos/$b" ] && continue
+        h=$(awk -F'\t' -v b="$b" '$5==b {print $6}' /usr/share/octopus/cerebros.txt); [ -n "$h" ] && [ "$(df -Pm /data | awk 'NR==2 {print $4}')" -gt $(($(du -m "$m" | cut -f1) + 300)) ] || continue
+        mkdir -p /data/modelos; cp "$m" "/data/modelos/$b.parcial" && [ "$(sha256sum < "/data/modelos/$b.parcial" | cut -c1-64)" = "$h" ] && mv "/data/modelos/$b.parcial" "/data/modelos/$b" && : > /run/octopus/ia-cambiar || rm -f "/data/modelos/$b.parcial"
+    done
+    umount /mnt/act-iso; rm -f "$S/temporal.iso"
+    # nunca se borra el sistema que está andando ahora
+    if grep -q octopus.sistema=anterior /proc/cmdline; then rm -rf "$S/actual"
+    elif [ -d "$S/actual" ]; then rm -rf "$S/anterior"; mv "$S/actual" "$S/anterior"; fi
+    mv "$S/nuevo" "$S/actual"; sync
+    echo "Listo: quedó instalada la $N. Se usa al reiniciar; tus datos, llaves y programas siguen igual."
+    echo "Si algo anda mal, al prender elegí en el menú la versión anterior." ;;
+*) echo "uso: octo-actualizar buscar | aplicar ARCHIVO"; exit 1 ;;
+esac

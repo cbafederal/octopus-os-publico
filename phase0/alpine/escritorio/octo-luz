@@ -1,0 +1,9 @@
+#!/bin/sh
+# octo-luz: la luz del pulpo en la barra (JSON de waybar). Dice lo que está pasando de verdad: octo.txt lo escribe octo-agent mientras trabaja; "aprendiendo", la práctica de los ratos libres.
+R=/run/octopus; c=""; t="OCTOPUS IA"
+if [ -s $R/octo.txt ]; then IFS="$(printf '\t')" read -r f t < $R/octo.txt; case "$f" in alerta) c=pide ;; tinta) c="" ;; *) c=trabaja ;; esac
+elif [ -e $R/bajando ]; then c=trabaja; t="Bajando lo de tus brazos. Tocá Brazos para ver cuánto falta."
+elif [ -e $R/aprendiendo ]; then c=aprende; t="Aprendiendo en un rato libre. Si usás la compu, frena solo."; fi
+if [ -z "$c" ] && [ -e $R/brazos-falta ]; then c=falta; t="Me falta energía: tocá Brazos en Inicio y me cargo solo."; fi
+[ -n "$c" ] && [ "$(cat $R/potencia 2>/dev/null)" != liviana ] && m='", "mueve' || m=""
+printf '{"text":" ","class":["%s%s"],"tooltip":"%s"}\n' "$c" "$m" "$t"

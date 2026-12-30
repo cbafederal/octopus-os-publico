@@ -1,0 +1,217 @@
+#!/bin/sh
+# octo-equipo: lo que hace falta para que un cambio del sistema QUEDE (paquetes, servicios, impresoras, Bluetooth).
+# Lo usa octo-linux, que es quien pide permiso, guarda el punto de retorno y verifica. Suelto, solo root.
+#   paquetes guardar | reponer | lista       lo instalado con apk se guarda en OCTODATA y se repone solo al arrancar, sin internet
+#   servicio impresion|bluetooth prender|apagar|estado
+#   impresora buscar | nombre URI|auto | instalar URI|auto | quitar NOMBRE | existe NOMBRE | probar [NOMBRE] | lista
+#   reparar todo|hora|sonido|barra|wifi|guardado    mira, arregla y comprueba, sin internet. Es lo que usa la IA cuando le decís que algo anda mal
+#   guardado crear                            prepara OCTODATA en el pendrive y pasa lo hecho en esta sesión (solo lo pide el dueño)
+#   bluetooth prender | estado | buscar | conectar MAC | olvidar MAC | conectado MAC
+# Autor: Nicolás Bergese.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8
+D=/data/octopus; [ -d $D ] || D=/run/octopus
+P=$D/paquetes; IMP=$D/impresoras.txt; T="$(printf '\t')"
+di() { printf '%s\n' "$*"; }
+esta() { [ -s "$2" ] && grep -qxF "$1" "$2"; }
+btc() { timeout 40 bluetoothctl "$@" </dev/null; }      # nunca se queda colgado aunque la placa no conteste
+corre() { pidof "$1" >/dev/null 2>&1; }
+
+# ---------- paquetes ----------
+faltan() { for p in "$@"; do apk info -e "$p" >/dev/null 2>&1 || printf '%s ' "$p"; done; }
+guardar() { mkdir -p $P; grep -vxF -f /etc/octopus/world-base /etc/apk/world > $P/lista.nueva; mv $P/lista.nueva $P/lista.txt; cp /etc/apk/repositories $P/repositorios; cut -d. -f1,2 /etc/alpine-release > $P/alpine; sync; }
+traer() {      # instala lo que falte; con caché en OCTODATA no hace falta internet
+    f=$(faltan "$@"); [ -z "$f" ] && return 0
+    apk add --no-network $f >/tmp/apk-equipo.log 2>&1 || { apk update >/dev/null 2>&1; apk add $f >/tmp/apk-equipo.log 2>&1; } || {
+        di "No pude instalar: $f"; di "¿Hay internet? apk dijo: $(grep -E 'ERROR|no such|unable' /tmp/apk-equipo.log | head -3 | tr '\n' ' ')"; return 1; }
+    di "Instalé: $f"; guardar
+}
+reponer() {
+    [ -s $D/bibliotecas/bajadas.json ] && octo-agent bibliotecas-abrir
+    if [ -s $P/lista.txt ]; then
+        f=$(faltan $(cat $P/lista.txt))
+        if [ -n "$f" ]; then
+            [ -s $P/repositorios ] && [ "$(cat $P/alpine 2>/dev/null)" = "$(cut -d. -f1,2 /etc/alpine-release)" ] && rf="--repositories-file $P/repositorios" || rf=      # el índice guardado es el de esos repositorios
+            if apk add --no-network $rf $f >/run/octopus/reponer.log 2>&1; then di "Repuse sin internet: $f"
+            else i=0; while ! ip route | grep -q ^default && [ $i -lt 120 ]; do sleep 1; i=$((i+1)); done
+                 if apk add -U $f >>/run/octopus/reponer.log 2>&1; then di "Repuse bajando de nuevo: $f"; else di "No pude reponer: $f"; fi
+            fi
+        fi
+    fi
+    [ -s $P/servicios.txt ] && for s in $(cat $P/servicios.txt); do servicio $s prender; done
+    [ -s $IMP ] && while IFS="$T" read -r n u m x; do [ -n "$n" ] && ! lpstat -p "$n" >/dev/null 2>&1 && { cola "$n" "$u" "$m" "$x" && di "Repuse la impresora $n"; }; done < $IMP
+    return 0
+}
+
+# ---------- servicios (sin pasar por OpenRC: OCTOPUS arranca con octo-init) ----------
+recordar() { mkdir -p $P; esta $1 $P/servicios.txt || echo $1 >> $P/servicios.txt; }
+olvidar() { [ -f $P/servicios.txt ] && { grep -vxF $1 $P/servicios.txt > $P/s.nuevo; mv $P/s.nuevo $P/servicios.txt; }; }
+servicio() {
+    case "$1" in
+    impresion) d=cupsd;; bluetooth) d=bluetoothd;; *) di "servicio desconocido: $1"; return 2;; esac
+    case "$2" in
+    estado) corre $d && di "$1: prendido" || { di "$1: apagado"; return 1; };;
+    apagar) killall $d 2>/dev/null; i=0; while corre $d && [ $i -lt 20 ]; do sleep .3; i=$((i+1)); done; olvidar $1; ! corre $d;;
+    prender)
+        if ! corre $d; then
+            if [ $1 = impresion ]; then
+                command -v cupsd >/dev/null || { di "falta instalar la impresión (paquete cups)"; return 1; }
+                mkdir -p /run/cups/certs /var/spool/cups/tmp /var/cache/cups /var/log/cups /etc/cups/ppd; chown -R root:lp /run/cups /var/spool/cups /var/cache/cups 2>/dev/null
+                chmod 710 /var/spool/cups; chmod 1770 /var/spool/cups/tmp
+                grep -q '^SystemGroup.*root' /etc/cups/cups-files.conf || sed -i 's/^SystemGroup.*/SystemGroup lpadmin root/' /etc/cups/cups-files.conf      # si no, ni root puede agregar impresoras
+                cupsd
+                i=0; while [ ! -S /run/cups/cups.sock ] && [ $i -lt 30 ]; do sleep .5; i=$((i+1)); done
+            else
+                b=/usr/lib/bluetooth/bluetoothd; [ -x $b ] || { di "falta instalar Bluetooth (paquete bluez)"; return 1; }
+                rfkill unblock bluetooth 2>/dev/null; mkdir -p /var/lib/bluetooth
+                [ -d /data/octopus ] && ! mountpoint -q /var/lib/bluetooth && [ ! -f /run/octopus/instalado ] && { mkdir -p $D/bluetooth; copiar_bt $D/bluetooth /var/lib/bluetooth; }
+                setsid $b </dev/null >/run/octopus/bluetooth.log 2>&1 &
+                i=0; while ! btc show 2>/dev/null | grep -q Controller && [ $i -lt 20 ]; do sleep .5; i=$((i+1)); done
+                btc power on >/dev/null 2>&1
+            fi
+        fi
+        corre $d && recordar $1 && di "$1: prendido" || { di "$1: no arrancó"; return 1; };;
+    *) di "uso: servicio $1 prender|apagar|estado"; return 2;; esac
+}
+# los nombres de iwd entran en FAT32, los de BlueZ no (llevan ':'): van y vienen con '_'
+copiar_bt() { [ -d "$1" ] && ( cd "$1" && find . -type f ) | while read -r f; do case "$2" in $D/*) n=$(echo "$f" | tr : _);; *) n=$(echo "$f" | sed 's/\([0-9A-F][0-9A-F]\)_/\1:/g');; esac; mkdir -p "$2/$(dirname "$n")"; cp "$1/$f" "$2/$n"; done; }
+
+# ---------- impresoras ----------
+usb() {       # URI-aproximada <TAB> marca y modelo <TAB> identificación IEEE 1284
+    for i in /sys/bus/usb/devices/*:*; do
+        [ "$(cat $i/bInterfaceClass 2>/dev/null)" = 07 ] || continue
+        d=$(dirname "$(readlink -f $i)"); [ -d $i/usbmisc ] || modprobe -q usblp; sleep .2
+        id=$(cat $i/ieee1284_id 2>/dev/null); m=$(echo "$id" | tr ';' '\n' | sed -n 's/^\(MFG\|MANUFACTURER\)://p' | head -1); o=$(echo "$id" | tr ';' '\n' | sed -n 's/^\(MDL\|MODEL\)://p' | head -1)
+        [ -n "$m" ] || m=$(cat $d/manufacturer 2>/dev/null); [ -n "$o" ] || o=$(cat $d/product 2>/dev/null)
+        s=$(cat $d/serial 2>/dev/null); case "$o" in "$m"*) n=$o;; *) n="$m $o";; esac
+        n=$(printf %s "$n" | tr -cd '[:alnum:] ._()/+-' | cut -c1-80)
+        printf 'usb:%s:%s:%s\t%s\t%s\n' "$(cat $d/idVendor)" "$(cat $d/idProduct)" "$(printf %s "$s" | tr -cd '[:alnum:]' | cut -c1-40)" "$n" "$(printf %s "$id" | tr -d '\t\n' | tr -cd '[:print:]' | cut -c1-400)"
+    done | sort -u
+}
+todas() { usb; octo-scan impresoras 2>/dev/null; }
+buscar() {
+    todas > /tmp/impresoras.$$; n=$(grep -c . /tmp/impresoras.$$)
+    if [ "$n" = 0 ]; then di "No encuentro ninguna impresora."; di "Fijate que esté prendida y con el cable USB puesto, o en el mismo Wi-Fi que esta computadora."; rm -f /tmp/impresoras.$$; return 1; fi
+    di "Impresoras encontradas: $n"; while IFS="$T" read -r u m x; do case "$u" in usb:*) c="por cable USB";; *) c="por la red";; esac; di "  $m — $c — $u"; done < /tmp/impresoras.$$; rm -f /tmp/impresoras.$$
+}
+elegir() {     # deja U (dirección), M (modelo) e ID
+    todas > /tmp/imp.$$
+    if [ "$1" = auto ]; then
+        n=$(grep -c . /tmp/imp.$$)
+        [ "$n" = 0 ] && { rm -f /tmp/imp.$$; di "No encuentro ninguna impresora: fijate que esté prendida y con el cable USB puesto, o en el mismo Wi-Fi que esta computadora."; return 1; }
+        [ "$n" -gt 1 ] && { di "Hay $n impresoras. Decime cuál (impresora instalar DIRECCIÓN):"; awk -F"$T" '{print "  " $2 " — " $1}' /tmp/imp.$$; rm -f /tmp/imp.$$; return 1; }
+        l=$(cat /tmp/imp.$$)
+    else l=$(awk -F"$T" -v u="$1" '$1==u' /tmp/imp.$$ | head -1); [ -n "$l" ] || { rm -f /tmp/imp.$$; di "No veo ninguna impresora en $1."; return 1; }; fi
+    rm -f /tmp/imp.$$; U=$(printf %s "$l" | cut -f1); M=$(printf %s "$l" | cut -f2); ID=$(printf %s "$l" | cut -f3)
+}
+nombre() { printf %s "$1" | tr -c 'A-Za-z0-9\n' '_' | sed 's/__*/_/g; s/^_//; s/_$//' | cut -c1-40; }
+cola() {       # nombre dirección modelo descripción
+    lpadmin -p "$1" -E -v "$2" -m "$3" -D "$4" -o PageSize=A4 -o printer-error-policy=retry-job 2>/tmp/lpadmin.log || { di "CUPS no la aceptó: $(grep -v -i deprecated /tmp/lpadmin.log | head -2 | tr '\n' ' ')"; return 1; }
+    cupsenable "$1" 2>/dev/null; cupsaccept "$1" 2>/dev/null; lpadmin -d "$1" 2>/dev/null; lpstat -p "$1" >/dev/null 2>&1
+}
+instalar() {
+    elegir "$1" || return 1; di "Encontré: $M ($U)"
+    case "$U" in
+    usb:*) case "$(printf %s "$M $ID" | tr a-z A-Z)" in
+        *HEWLETT*|HP*|*"MFG:HP"*) dr="hplip hplip-ppd";; *EPSON*) dr="epson-inkjet-printer-escpr";; *BROTHER*) dr=brlaser;;
+        *SAMSUNG*|*XEROX*|*LEXMARK*|*DELL*) dr=splix;; *CANON*) dr=gutenprint-cups;; *) dr=;; esac;;
+    *) dr=;; esac
+    traer cups cups-filters $dr || return 1; servicio impresion prender || return 1
+    case "$U" in
+    ipp:*) MOD=everywhere; URI=$U;;
+    *)  if [ "${U#usb:}" != "$U" ]; then
+            i=0; URI=; s=${U##*:}
+            while [ -z "$URI" ] && [ $i -lt 8 ]; do lpinfo --include-schemes usb,hp -v 2>/dev/null | sed -n 's/^direct //p' > /tmp/uris.$$
+                URI=$({ [ -n "$s" ] && grep '^usb://' /tmp/uris.$$ | grep -F "serial=$s"; grep '^usb://' /tmp/uris.$$; } | head -1); [ -n "$URI" ] || sleep 1; i=$((i+1)); done; rm -f /tmp/uris.$$
+            [ -n "$URI" ] || { di "La veo enchufada pero CUPS no la abre por USB. Desenchufala, volvela a enchufar y pedímelo de nuevo."; return 1; }
+        else URI=$U; fi
+        # controlador: el que diga ser para ese modelo; si no, los genéricos según el idioma que habla
+        modelos() { { [ -n "$ID" ] && lpinfo --device-id "$ID" -m; lpinfo --make-and-model "$M" -m; } 2>/dev/null; }
+        MOD=$(modelos | grep -i -v 'fax\|^raw\|^everywhere' | grep -iF "$(printf %s "$M" | awk '{print $NF}')" | sort -u | { grep -m1 -i 'recommended' || true; }); [ -n "$MOD" ] || MOD=$(modelos | grep -v -i 'fax\|^raw\|^everywhere' | grep -iF "$(printf %s "$M" | awk '{print $NF}')" | head -1)
+        MOD=${MOD%% *}
+        if [ -z "$MOD" ]; then case "$(printf %s "$ID" | tr a-z A-Z)" in
+            *POSTSCRIPT*|*",PS"*|*":PS"*) MOD=drv:///sample.drv/generic.ppd;; *PCLXL*|*PCL*) MOD=drv:///sample.drv/generpcl.ppd;; esac; [ -n "$MOD" ] && di "No hay un controlador exacto para $M: uso el genérico de su idioma."; fi
+        [ -n "$MOD" ] || { di "No encontré controlador libre para $M. No la dejo instalada a medias."; return 1; };;
+    esac
+    N=$(nombre "$M"); cola "$N" "$URI" "$MOD" "$M" || return 1
+    touch $IMP; { grep -v "^$N$T" $IMP; printf '%s\t%s\t%s\t%s\n' "$N" "$URI" "$MOD" "$M"; } > $IMP.nuevo; mv $IMP.nuevo $IMP; sync
+    guardar; di "Impresora lista: $M. Quedó como la predeterminada, en hoja A4 (nombre: $N, controlador: $MOD)."
+}
+quitar() { lpadmin -x "$1" 2>/dev/null; [ -f $IMP ] && { grep -v "^$1$T" $IMP > $IMP.nuevo; mv $IMP.nuevo $IMP; }; ! lpstat -p "$1" >/dev/null 2>&1; }
+probar() {
+    n=${1:-$(lpstat -d 2>/dev/null | sed -n 's/.*: //p')}; [ -n "$n" ] || { di "No hay ninguna impresora instalada."; return 1; }
+    j=$(printf 'OCTOPUS OS - hoja de prueba\n\nImpresora: %s\nFecha: %s\n\nSi lees esto, la impresora anda.\n\nabcdefghijklmnopqrstuvwxyz 0123456789\n' "$n" "$(date '+%d/%m/%Y %H:%M')" | lp -d "$n" -t 'Prueba de OCTOPUS' 2>&1 | sed -n 's/^request id is \([^ ]*\).*/\1/p')
+    [ -n "$j" ] || { di "No pude mandar la hoja a $n."; return 1; }
+    i=0; while lpstat -W not-completed -o "$n" 2>/dev/null | grep -q "^$j " && [ $i -lt 90 ]; do sleep 1; i=$((i+1)); done
+    if lpstat -W completed -o "$n" 2>/dev/null | grep -q "^$j "; then di "La hoja de prueba salió para $n sin errores. Mirá si se imprimió bien."; else di "La hoja quedó trabada: $(lpstat -p "$n" 2>/dev/null | tail -1)"; cancel "$j" 2>/dev/null; return 1; fi
+}
+lista() {
+    [ -s $IMP ] || { di "No hay ninguna impresora instalada."; return 1; }; r=1
+    while IFS="$T" read -r n u m x; do e=$(lpstat -p "$n" 2>/dev/null | head -1); if [ -n "$e" ]; then r=0; case "$e" in *idle*) e=lista;; *printing*) e=imprimiendo;; *) e="frenada";; esac; else e="sin cargar"; fi; di "  $x — $e — $n"; done < $IMP; return $r
+}
+
+# ---------- Bluetooth ----------
+bt() {
+    case "$1" in
+    prender) traer bluez || return 1; ls /sys/class/bluetooth 2>/dev/null | grep -q hci || modprobe -q btusb; i=0; while ! ls /sys/class/bluetooth 2>/dev/null | grep -q hci && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
+             ls /sys/class/bluetooth 2>/dev/null | grep -q hci || { di "Este equipo no tiene placa Bluetooth, o falta su driver (mirá el diagnóstico)."; return 1; }
+             servicio bluetooth prender || return 1; btc show | grep -q 'Powered: yes' || { di "La placa no se deja prender."; return 1; }; di "Bluetooth prendido: $(btc show | sed -n 's/^Controller \([^ ]*\).*/\1/p')";;
+    estado) corre bluetoothd || { di "Bluetooth apagado."; return 1; }; btc show | grep -E 'Name|Powered'; di "Emparejados:"; btc devices Paired;;
+    buscar) corre bluetoothd || { di "Primero hay que prenderlo (bluetooth prender)."; return 1; }; btc --timeout 12 scan on >/dev/null 2>&1; r=$(btc devices | sed 's/^Device /  /'); di "${r:-No vi ningún aparato cerca. Fijate que esté prendido y en modo de emparejar.}";;
+    conectar) corre bluetoothd || return 1; btc --timeout 8 scan on >/dev/null 2>&1; btc --timeout 25 pair "$2" 2>&1 | tail -1; btc trust "$2" >/dev/null; btc --timeout 15 connect "$2" 2>&1 | tail -1
+              [ $D = /data/octopus ] && [ ! -f /run/octopus/instalado ] && copiar_bt /var/lib/bluetooth $D/bluetooth; bt conectado "$2";;
+    olvidar) btc remove "$2" >/dev/null 2>&1; [ -d $D/bluetooth ] && find $D/bluetooth -depth -name "$(echo $2 | tr : _)" -exec rm -rf {} \; ; ! btc devices Paired | grep -q "$2";;
+    conectado) btc info "$2" 2>/dev/null | grep -q 'Paired: yes';;
+    *) return 2;; esac
+}
+
+# ---------- guardar en el pendrive ----------
+guardado() {
+    [ -f /run/octopus/instalado ] && { di "OCTOPUS está instalado en el disco: todo queda guardado solo."; return 0; }
+    [ -d /data/octopus ] && { di "Ya estoy guardando en el pendrive."; return 0; }
+    r=$(octo-persist crear 2>&1) || { di "No pude preparar el pendrive: $r"; di "Fijate que sea de 4 GB o más y que lo hayas grabado con Rufus en modo Imagen DD."; return 1; }
+    N=/data/octopus; mkdir -p $N/wifi $N/paquetes/cache
+    for x in biblioteca recetas bibliotecas papelera config.txt memoria.txt notas.txt historial.txt charla_ia.txt programa_actual.txt aspecto.txt zona.txt hp.txt reloj-local practica.json; do [ -e /run/octopus/$x ] && [ ! -e $N/$x ] && cp -r /run/octopus/$x $N/ 2>/dev/null; done
+    [ -d /var/lib/iwd ] && ! mountpoint -q /var/lib/iwd && { cp /var/lib/iwd/*.psk /var/lib/iwd/*.open /var/lib/iwd/*.8021x $N/wifi/ 2>/dev/null; mount --bind $N/wifi /var/lib/iwd; }
+    D=$N; P=$D/paquetes; [ -L /etc/apk/cache ] || { rm -rf /etc/apk/cache; ln -s $P/cache /etc/apk/cache; }; guardar
+    di "Listo: desde ahora todo queda guardado en el pendrive (programas, Wi-Fi, notas y configuración). Ya pasé lo que hiciste hoy."
+}
+
+# ---------- reparar: mirar, arreglar y comprobar ----------
+sesion() { XDG_RUNTIME_DIR=/run/persona WAYLAND_DISPLAY=wayland-0 "$@"; }
+r_hora() {
+    a=$(date +%s); if ip route | grep -q ^default; then octo-cloud hora auto >/dev/null 2>&1 || { di "✗ Hora: hay red, pero no pude consultarla. El reloj marca $(date +%H:%M)."; return 1; }
+        d=$(( $(date +%s) - a )); [ ${d#-} -gt 60 ] && di "✓ Hora: estaba corrida y la corregí. Son las $(date +%H:%M)." || di "✓ Hora: está bien ($(date +%H:%M))."
+    else di "• Hora: marca $(date +%H:%M). Sin internet no la puedo comparar."; fi
+}
+r_sonido() {
+    grep -q '\[' /proc/asound/cards 2>/dev/null || { di "✗ Sonido: no veo ninguna placa de sonido. Puede faltar su controlador."; return 1; }
+    v=$(octo-volumen numero); m=$(octo-volumen callado); [ -n "$v" ] && [ "$v" != 0 ] && [ "$m" != si ] && { octo-volumen parlantes; octo-volumen avisar; di "✓ Sonido: la placa responde y el volumen está en $v %."; return 0; }
+    octo-volumen encender; octo-volumen avisar; v=$(octo-volumen numero); [ -n "$v" ] && [ "$v" != 0 ] && [ "$(octo-volumen callado)" != si ] && di "✓ Sonido: estaba callado y lo prendí. Quedó en $v %." || { di "✗ Sonido: la placa no me deja manejar el volumen."; return 1; }
+}
+r_barra() {
+    [ -S /run/persona/wayland-0 ] || { di "• Barra: no hay escritorio abierto."; return 0; }
+    pkill -x waybar; i=0; while [ $i -lt 20 ]; do sleep .5; [ "$(pgrep -x waybar | wc -l)" -ge 2 ] && break; i=$((i+1)); done
+    [ "$(pgrep -x waybar | wc -l)" -ge 1 ] && di "✓ Barra: la reinicié y volvió a abrir." || { di "✗ Barra: la cerré y no volvió. Reiniciá la computadora."; return 1; }
+}
+r_wifi() {
+    w=$(ls -d /sys/class/net/*/wireless 2>/dev/null | head -1 | cut -d/ -f5); [ -n "$w" ] || { ip route | grep -q ^default && { di "✓ Internet: conectado por cable."; return 0; }; di "✗ Wi-Fi: no veo ninguna placa. Puede faltar su controlador."; return 1; }
+    ip route | grep -q ^default && { di "✓ Internet: conectado."; return 0; }
+    rfkill unblock wifi 2>/dev/null; ip link set "$w" up 2>/dev/null; corre iwd || { /usr/libexec/iwd >/run/octopus/iwd.log 2>&1 & sleep 2; }
+    timeout 10 iwctl station "$w" scan >/dev/null 2>&1; i=0; while [ $i -lt 20 ]; do ip route | grep -q ^default && { di "✓ Wi-Fi: lo desbloqueé y ya conectó."; return 0; }; sleep 1; i=$((i+1)); done
+    di "• Wi-Fi: la placa anda, pero no hay ninguna red conocida cerca. Elegí la tuya en Inicio → Wi-Fi."
+}
+r_guardado() { [ -f /run/octopus/instalado ] || [ -d /data/octopus ] && { di "✓ Guardar: todo queda guardado."; return 0; }; di "• Guardar: todavía no se guarda nada al apagar. Escribí «guardar en el pendrive»."; }
+reparar() {
+    x=0; case "$1" in todo) for q in hora wifi sonido guardado barra; do r_$q || x=1; done; octo-cuida una || x=1;; hora|sonido|barra|wifi|guardado) r_$1 || x=1; [ $1 = sonido ] && { r_barra || x=1; };; *) di "No sé reparar eso: todo, hora, sonido, barra, wifi o guardado."; return 2;; esac; return $x
+}
+
+[ "$(id -u)" = 0 ] || case "$1 $2" in "impresora lista") ;; *) di "Solo OCTOPUS (root) puede."; exit 2;; esac
+case "$1 $2" in
+"paquetes guardar") guardar;; "paquetes reponer") reponer;;
+"paquetes lista") [ -s $P/lista.txt ] && { di "Se reponen solos al arrancar:"; sed 's/^/  /' $P/lista.txt; } || di "No hay paquetes agregados.";;
+"servicio "*) servicio "$2" "$3";;
+"impresora buscar") buscar;; "impresora nombre") elegir "$3" >/dev/null && nombre "$M";; "impresora instalar") instalar "$3";; "impresora quitar") quitar "$3";;
+"impresora existe") lpstat -p "$3" >/dev/null 2>&1;; "impresora probar") probar "$3";; "impresora lista") lista;;
+"bluetooth "*) bt "$2" "$3";;
+"guardado crear") guardado;; "reparar "*) reparar "$2";;
+*) sed -n '2,9p' "$0"; exit 2;; esac

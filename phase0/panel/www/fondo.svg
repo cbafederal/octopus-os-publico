@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1366" height="768" viewBox="0 0 1366 768">
+<defs><linearGradient id="f" x2="1" y2="1"><stop stop-color="#03080e"/><stop offset=".58" stop-color="#071522"/><stop offset="1" stop-color="#100d20"/></linearGradient><linearGradient id="tent" x2="1"><stop stop-color="#45d8e8" stop-opacity=".18"/><stop offset="1" stop-color="#9277ff" stop-opacity=".12"/></linearGradient></defs>
+<rect width="1366" height="768" fill="url(#f)"/>
+<g fill="none" stroke="url(#tent)" stroke-width="7" stroke-linecap="round">
+<path d="M1090 120c-75 35-118 94-110 158 7 53 69 68 94 25 17-29-2-59-28-55-18 3-25 22-14 34"/>
+<path d="M1110 144c-16 95 14 153 71 170 49 14 79-30 53-62-17-21-46-16-52 5-4 16 8 28 23 26"/>
+<path d="M1138 158c51 75 105 90 150 61 39-25 25-76-14-76-25 0-38 23-25 40 9 12 27 11 34 0"/>
+<path d="M1084 171c-86 62-102 123-64 168 33 39 83 18 70-20-8-24-34-31-48-13-10 13-3 30 11 33"/>
+</g>
+<circle cx="1112" cy="135" r="32" fill="#0b2633" stroke="#45d8e8" stroke-opacity=".18" stroke-width="3"/>
+<circle cx="1102" cy="132" r="3" fill="#45d8e8" fill-opacity=".28"/><circle cx="1122" cy="132" r="3" fill="#45d8e8" fill-opacity=".28"/>
+<path d="M0 730 Q250 680 430 744 T850 728 T1366 720V768H0Z" fill="#221431" opacity=".18"/>
+</svg>

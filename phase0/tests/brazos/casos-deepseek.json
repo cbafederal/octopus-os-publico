@@ -1,0 +1,2422 @@
+{
+"a": [
+{
+"pedido": "qwen cual es mejor",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri la calculadora",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "cuanto es 15x8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se dice efimero",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue san martin",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es el rio de la plata",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuantos habitantes tiene españa",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la cabeza este error de python",
+"brazos": [
+"SALUD",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo fiebre y no se que tomar",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me corte el dedo y sale mucha sangre",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "como hago un bucle en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "escribime una funcion que sume dos numeros",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "busca mi nota de presupuesto",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri el archivo programa.py",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "que dice la wikipedia sobre albert einstein",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "sintomas de gripe",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hago si alguien se desmaya",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es la raiz de 144",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "definicion de democracia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "prende la luz del living",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "apaga todo",
+"brazos": [
+"PENSAR"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "que es una lista en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me arde el pecho y me falta el aire",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 7 por 9",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien escribio cien años de soledad",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se escribe efimero",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame el hash de mi archivo programa.py",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta notas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "revisa si tengo fiebre",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "haceme un script para ordenar numeros",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "cual es la capital de francia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que significa lambda en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la panza y tengo diarrea",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 100 dividido 4",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue manuel belgrano",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri wikipedia",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "busca en mis notas la palabra alquiler",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se hace una lista en python y que es",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo un dolor de cabeza fuerte y ademas un error en python",
+"brazos": [
+"SALUD",
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la fotosintesis",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 3 al cuadrado",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me queme la mano con agua caliente",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "dame un ejemplo de diccionario en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que dice mi nota presupuesto enero",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien descubrio america",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 12 mas 15",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "sintomas de diabetes",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se dice casa en ingles",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un ciclo for en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el pecho",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 9 por 9",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue jose de san martin y que hizo",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca en wikipedia la revolucion de mayo",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa range en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo tos y moco",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 25 por 4",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es el cambio climatico",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi archivo de notas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "haceme un programa que diga hola",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "crear"
+},
+{
+"pedido": "me duele la rodilla",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 100 menos 37",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la independencia argentina",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se declara una variable en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en el pendrive ocho",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo mareos y nauseas",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 8 por 7",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue domingo faustino sarmiento",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca la palabra libertad en el diccionario",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un string en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la cabeza y tengo fiebre alta",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 6 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que dice wikipedia sobre martin miguel de guemes",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se hace un if en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri el programa que hice ayer",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo una herida que no para de sangrar",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 14 por 3",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue julio argentino roca",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es una funcion en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca mi nota de recetas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la garganta",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 11 por 11",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la constitucion nacional",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se hace un diccionario en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me desmaye y me golpie la cabeza",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 5 por 6",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue eva peron",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un modulo en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame la lista de mis archivos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de oido",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 2 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la revolucion francesa",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa input en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca en mis notas la palabra turno",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la espalda baja",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 20 por 3",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue hipolito yrigoyen",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un archivo en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri la nota de pendientes",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo diarrea y vomito",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 10 por 10",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la guerra de malvinas",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se hace un while en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta programas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el estomago",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 13 por 7",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue carlos menem",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es una clase en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca la nota del medico",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el pecho y me cuesta respirar",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 4 por 9",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la bomba atomica",
+"brazos": [
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa print en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi nota de gastos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo fiebre de 39",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 15 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue rosas",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un operador en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en la carpeta salud",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la cabeza y quiero saber que es",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 3 por 7",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es el descubrimiento de america",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se hace una lista por comprension en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame el contenido de mi nota favoritos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la muñeca",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 18 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue alvear",
+"brazos": [
+"ESTUDIO",
+"ENCICLOPEDIA"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un error de sintaxis en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri el archivo de configuracion",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo un dolor de muela",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 7 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la edad media",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa len en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca en mis notas la palabra comida",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el cuello",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 12 por 12",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue napoleon",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un argumento en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi lista de compras",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "me queme con aceite",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 9 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la segunda guerra mundial",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa sorted en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de fotos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo acidez",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 16 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue aristoteles",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un bucle infinito en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame la fecha de mi ultima nota",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el tobillo",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 5 por 5",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la revolucion industrial",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa append en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi nota de tareas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo dolor de cabeza y vision borrosa",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 6 por 6",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue kennedy",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es una variable global en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de backups",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo nauseas",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 8 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la antigua grecia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa replace en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame la lista de pendrives",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el hombro",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 19 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue gandhi",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un decorador en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi nota de contactos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "tengo un ataque de panico",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 4 por 4",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la alquimia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa split en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de documentos",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de rodilla al caminar",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 17 por 3",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue hitler",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un generador en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca la nota de la direccion",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele la cabeza y tengo vision borrosa y vomito",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 3 por 3",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la religion",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa try except en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de musica",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo alergia y estornudo",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 2 por 9",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue messi",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es una tupla en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "abri mi nota de ideas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "accion"
+},
+{
+"pedido": "me duele el pecho y me desmaye",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 20 por 20",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la filosofia",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa json en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de salud",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de cabeza por el calor",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 14 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue cleopatra",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un set en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame el tamaño de mi carpeta notas",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "me duele el pecho al respirar profundo",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 6 por 9",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la literatura",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa datetime en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta de trabajo",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de cabeza y fiebre y rigidez de cuello",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 13 por 2",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue karl marx",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es un diccionario en python y para que sirve",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "busca en mis notas la palabra alquiler y decime la fecha",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de cabeza y quiero saber si es grave",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 2 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es la fisica",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "como se usa math en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que hay en mi carpeta personal",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de cabeza y me duele la luz",
+"brazos": [
+"SALUD"
+],
+"urgencia": true,
+"tipo": "info"
+},
+{
+"pedido": "cuanto es 3 por 8",
+"brazos": [
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "quien fue newton",
+"brazos": [
+"ENCICLOPEDIA",
+"ESTUDIO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "que es una excepcion en python",
+"brazos": [
+"PYTHON"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "dame el contenido de mi nota de pendientes",
+"brazos": [
+"LO_TUYO"
+],
+"urgencia": false,
+"tipo": "info"
+},
+{
+"pedido": "tengo dolor de cabeza y no se que es",
+"brazos": [
+"SALUD"
+],
+"urgencia": false,
+"tipo": "info"
+}
+],
+"b": [
+{
+"pedido": "haceme un programa que sume dos numeros",
+"ejemplos": [
+{
+"entra": "3 y 4",
+"sale": "7"
+},
+{
+"entra": "-2 y 5",
+"sale": "3"
+},
+{
+"entra": "0 y 0",
+"sale": "0"
+},
+{
+"entra": "10 y 20",
+"sale": "30"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: faltan datos"
+}
+},
+{
+"pedido": "haceme un programa que reste dos numeros",
+"ejemplos": [
+{
+"entra": "10 y 3",
+"sale": "7"
+},
+{
+"entra": "5 y 8",
+"sale": "-3"
+},
+{
+"entra": "0 y 0",
+"sale": "0"
+},
+{
+"entra": "100 y 50",
+"sale": "50"
+}
+],
+"raro": {
+"entra": "abc y 5",
+"sale": "error: no es numero"
+}
+},
+{
+"pedido": "haceme un programa que multiplique dos numeros",
+"ejemplos": [
+{
+"entra": "3 y 4",
+"sale": "12"
+},
+{
+"entra": "-2 y 5",
+"sale": "-10"
+},
+{
+"entra": "0 y 7",
+"sale": "0"
+},
+{
+"entra": "10 y 10",
+"sale": "100"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: faltan datos"
+}
+},
+{
+"pedido": "haceme un programa que divida dos numeros",
+"ejemplos": [
+{
+"entra": "10 y 2",
+"sale": "5"
+},
+{
+"entra": "9 y 3",
+"sale": "3"
+},
+{
+"entra": "7 y 2",
+"sale": "3.5"
+},
+{
+"entra": "100 y 4",
+"sale": "25"
+}
+],
+"raro": {
+"entra": "10 y 0",
+"sale": "error: no se puede dividir por cero"
+}
+},
+{
+"pedido": "haceme un programa que calcule el promedio de tres notas",
+"ejemplos": [
+{
+"entra": "8, 9, 10",
+"sale": "9"
+},
+{
+"entra": "5, 5, 5",
+"sale": "5"
+},
+{
+"entra": "10, 8, 6",
+"sale": "8"
+},
+{
+"entra": "7, 7, 8",
+"sale": "7.33"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: faltan datos"
+}
+},
+{
+"pedido": "haceme un programa que diga si un numero es par o impar",
+"ejemplos": [
+{
+"entra": "4",
+"sale": "par"
+},
+{
+"entra": "7",
+"sale": "impar"
+},
+{
+"entra": "0",
+"sale": "par"
+},
+{
+"entra": "-3",
+"sale": "impar"
+}
+],
+"raro": {
+"entra": "hola",
+"sale": "error: no es numero"
+}
+},
+{
+"pedido": "haceme un programa que calcule el iva de un precio",
+"ejemplos": [
+{
+"entra": "100",
+"sale": "121"
+},
+{
+"entra": "200",
+"sale": "242"
+},
+{
+"entra": "0",
+"sale": "0"
+},
+{
+"entra": "50",
+"sale": "60.5"
+}
+],
+"raro": {
+"entra": "-100",
+"sale": "error: precio negativo"
+}
+},
+{
+"pedido": "haceme un programa que convierta dolares a pesos",
+"ejemplos": [
+{
+"entra": "10 con cotizacion 1000",
+"sale": "10000"
+},
+{
+"entra": "5 con cotizacion 900",
+"sale": "4500"
+},
+{
+"entra": "0 con cotizacion 1000",
+"sale": "0"
+},
+{
+"entra": "2 con cotizacion 1200",
+"sale": "2400"
+}
+],
+"raro": {
+"entra": "10 con cotizacion 0",
+"sale": "error: cotizacion invalida"
+}
+},
+{
+"pedido": "haceme un programa que diga el mayor de tres numeros",
+"ejemplos": [
+{
+"entra": "3, 7, 5",
+"sale": "7"
+},
+{
+"entra": "10, 2, 8",
+"sale": "10"
+},
+{
+"entra": "1, 1, 1",
+"sale": "1"
+},
+{
+"entra": "-5, -2, -9",
+"sale": "-2"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: faltan datos"
+}
+},
+{
+"pedido": "haceme un programa que cuente las vocales de una palabra",
+"ejemplos": [
+{
+"entra": "casa",
+"sale": "2"
+},
+{
+"entra": "murcielago",
+"sale": "5"
+},
+{
+"entra": "xyz",
+"sale": "0"
+},
+{
+"entra": "argentina",
+"sale": "4"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: palabra vacia"
+}
+},
+{
+"pedido": "haceme un programa que invierta una palabra",
+"ejemplos": [
+{
+"entra": "hola",
+"sale": "aloh"
+},
+{
+"entra": "abc",
+"sale": "cba"
+},
+{
+"entra": "a",
+"sale": "a"
+},
+{
+"entra": "argentina",
+"sale": "anitnegra"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: palabra vacia"
+}
+},
+{
+"pedido": "haceme un programa que diga si una palabra es palindromo",
+"ejemplos": [
+{
+"entra": "oso",
+"sale": "si"
+},
+{
+"entra": "casa",
+"sale": "no"
+},
+{
+"entra": "radar",
+"sale": "si"
+},
+{
+"entra": "hola",
+"sale": "no"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: palabra vacia"
+}
+},
+{
+"pedido": "haceme un programa que cuente palabras de una frase",
+"ejemplos": [
+{
+"entra": "hola mundo",
+"sale": "2"
+},
+{
+"entra": "buenos dias argentina",
+"sale": "3"
+},
+{
+"entra": "una",
+"sale": "1"
+},
+{
+"entra": "a b c d",
+"sale": "4"
+}
+],
+"raro": {
+"entra": "",
+"sale": "0"
+}
+},
+{
+"pedido": "haceme un programa que pase de celsius a fahrenheit",
+"ejemplos": [
+{
+"entra": "0",
+"sale": "32"
+},
+{
+"entra": "100",
+"sale": "212"
+},
+{
+"entra": "-40",
+"sale": "-40"
+},
+{
+"entra": "25",
+"sale": "77"
+}
+],
+"raro": {
+"entra": "abc",
+"sale": "error: no es numero"
+}
+},
+{
+"pedido": "haceme un programa que calcule el area de un rectangulo",
+"ejemplos": [
+{
+"entra": "3 y 4",
+"sale": "12"
+},
+{
+"entra": "5 y 2",
+"sale": "10"
+},
+{
+"entra": "0 y 7",
+"sale": "0"
+},
+{
+"entra": "10 y 10",
+"sale": "100"
+}
+],
+"raro": {
+"entra": "-3 y 4",
+"sale": "error: medida negativa"
+}
+},
+{
+"pedido": "haceme un programa que calcule el perimetro de un cuadrado",
+"ejemplos": [
+{
+"entra": "4",
+"sale": "16"
+},
+{
+"entra": "2",
+"sale": "8"
+},
+{
+"entra": "0",
+"sale": "0"
+},
+{
+"entra": "10",
+"sale": "40"
+}
+],
+"raro": {
+"entra": "-2",
+"sale": "error: medida negativa"
+}
+},
+{
+"pedido": "haceme un programa que diga cuantos dias tiene un mes",
+"ejemplos": [
+{
+"entra": "1",
+"sale": "31"
+},
+{
+"entra": "2",
+"sale": "28"
+},
+{
+"entra": "4",
+"sale": "30"
+},
+{
+"entra": "12",
+"sale": "31"
+}
+],
+"raro": {
+"entra": "13",
+"sale": "error: mes invalido"
+}
+},
+{
+"pedido": "haceme un programa que calcule el descuento de un precio",
+"ejemplos": [
+{
+"entra": "100 con 10%",
+"sale": "90"
+},
+{
+"entra": "200 con 50%",
+"sale": "100"
+},
+{
+"entra": "50 con 0%",
+"sale": "50"
+},
+{
+"entra": "80 con 25%",
+"sale": "60"
+}
+],
+"raro": {
+"entra": "100 con 150%",
+"sale": "error: descuento invalido"
+}
+},
+{
+"pedido": "haceme un programa que sume los numeros del 1 al n",
+"ejemplos": [
+{
+"entra": "5",
+"sale": "15"
+},
+{
+"entra": "10",
+"sale": "55"
+},
+{
+"entra": "1",
+"sale": "1"
+},
+{
+"entra": "100",
+"sale": "5050"
+}
+],
+"raro": {
+"entra": "0",
+"sale": "0"
+}
+},
+{
+"pedido": "haceme un programa que diga si un numero es positivo, negativo o cero",
+"ejemplos": [
+{
+"entra": "5",
+"sale": "positivo"
+},
+{
+"entra": "-3",
+"sale": "negativo"
+},
+{
+"entra": "0",
+"sale": "cero"
+},
+{
+"entra": "100",
+"sale": "positivo"
+}
+],
+"raro": {
+"entra": "abc",
+"sale": "error: no es numero"
+}
+},
+{
+"pedido": "haceme un programa que calcule la tabla de multiplicar de un numero",
+"ejemplos": [
+{
+"entra": "2",
+"sale": "2,4,6,8,10,12,14,16,18,20"
+},
+{
+"entra": "1",
+"sale": "1,2,3,4,5,6,7,8,9,10"
+},
+{
+"entra": "5",
+"sale": "5,10,15,20,25,30,35,40,45,50"
+},
+{
+"entra": "10",
+"sale": "10,20,30,40,50,60,70,80,90,100"
+}
+],
+"raro": {
+"entra": "0",
+"sale": "0,0,0,0,0,0,0,0,0,0"
+}
+},
+{
+"pedido": "haceme un programa que cuente cuantos numeros pares hay del 1 al n",
+"ejemplos": [
+{
+"entra": "10",
+"sale": "5"
+},
+{
+"entra": "7",
+"sale": "3"
+},
+{
+"entra": "1",
+"sale": "0"
+},
+{
+"entra": "20",
+"sale": "10"
+}
+],
+"raro": {
+"entra": "0",
+"sale": "0"
+}
+},
+{
+"pedido": "haceme un programa que convierta minutos a horas y minutos",
+"ejemplos": [
+{
+"entra": "90",
+"sale": "1 hora y 30 minutos"
+},
+{
+"entra": "60",
+"sale": "1 hora y 0 minutos"
+},
+{
+"entra": "45",
+"sale": "0 horas y 45 minutos"
+},
+{
+"entra": "125",
+"sale": "2 horas y 5 minutos"
+}
+],
+"raro": {
+"entra": "-10",
+"sale": "error: minutos negativos"
+}
+},
+{
+"pedido": "haceme un programa que calcule el total de una compra con varios precios",
+"ejemplos": [
+{
+"entra": "10, 20, 30",
+"sale": "60"
+},
+{
+"entra": "5, 5",
+"sale": "10"
+},
+{
+"entra": "100",
+"sale": "100"
+},
+{
+"entra": "0, 0, 0",
+"sale": "0"
+}
+],
+"raro": {
+"entra": "",
+"sale": "error: faltan datos"
+}
+},
+{
+"pedido": "haceme un programa que diga cuantas veces aparece una letra en una palabra",
+"ejemplos": [
+{
+"entra": "casa con a",
+"sale": "2"
+},
+{
+"entra": "hola con o",
+"sale": "1"
+},
+{
+"entra": "banana con a",
+"sale": "3"
+},
+{
+"entra": "xyz con a",
+"sale": "0"
+}
+],
+"raro": {
+"entra": "casa con",
+"sale": "error: faltan datos"
+}
+}
+]
+}

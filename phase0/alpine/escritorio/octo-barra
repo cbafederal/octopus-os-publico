@@ -1,0 +1,17 @@
+#!/bin/sh
+# octo-barra: mantiene vivos el fondo (swaybg), los íconos del escritorio y la barra de tareas (dos waybar) dentro de la sesión.
+# Para aplicar un cambio alcanza con cerrar el que cambió: acá se vuelve a abrir.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/persona}
+C=$HOME/.config/waybar
+while [ -S "$XDG_RUNTIME_DIR/wayland-0" ]; do swaybg -i /run/persona/fondo.png -m fill >/dev/null 2>&1; sleep 0.2; done &
+while [ -S "$XDG_RUNTIME_DIR/wayland-0" ]; do
+    if [ -s $C/iconos.json ]; then
+        waybar -c $C/iconos.json -s $C/iconos.css >/run/persona/iconos.log 2>&1 & echo $! > /run/persona/iconos.pid; wait $!
+    fi
+    sleep 1
+done &
+while [ -S "$XDG_RUNTIME_DIR/wayland-0" ]; do
+    Z=$(readlink /etc/localtime); export TZ=${Z#/usr/share/zoneinfo/}
+    waybar >/run/persona/waybar.log 2>&1
+    sleep 1
+done

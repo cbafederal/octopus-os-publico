@@ -1,0 +1,3 @@
+cerebro groq
+cuánta memoria tengo
+salir

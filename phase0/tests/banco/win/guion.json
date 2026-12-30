@@ -1,0 +1,5 @@
+{"plan": [{"entendi": "Miro el equipo y prendo la cola de impresión.", "pasos": [{"accion": "linux_diagnostico", "dato": ""}, {"accion": "linux_cambiar", "dato": "servicio iniciar Spooler"}]},
+          {"entendi": "Formateo.", "pasos": [{"accion": "linux_cambiar", "dato": "format C: /q"}]},
+          {"entendi": "Bajo el brillo.", "pasos": [{"accion": "linux_cambiar", "dato": "brillo 20"}]}],
+ "verif": [{"cumplido": true, "respuesta": "Listo: la cola de impresión quedó andando."}, {"cumplido": true, "respuesta": "Formatear está prohibido."},
+           {"cumplido": true, "respuesta": "No lo hice: no diste permiso."}]}

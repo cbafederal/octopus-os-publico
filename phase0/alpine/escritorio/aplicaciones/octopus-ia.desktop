@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OCTOPUS IA
+Comment=Pedile a OCTOPUS lo que necesites
+Exec=/octopus/bin/octo-ventana ia
+Icon=/usr/share/octopus/iconos/octopus.png
+StartupWMClass=octopus-ia

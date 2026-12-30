@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self' about: data:; base-uri 'none'; form-action 'none'">
+<title>OCTOPUS</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-pase="__PASE__">
+<header>
+  <button class="redondo" id="abrirLado" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+  <div class="tt"><b>OCTOPUS</b><small id="estado">Tu sistema con IA</small></div>
+  <button class="redondo" id="nueva" aria-label="Charla nueva"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</header>
+<main id="feed" aria-live="polite"></main>
+<div id="abajo"><div id="barra">
+  <textarea id="texto" rows="1" placeholder="Pedile algo a OCTOPUS" aria-label="Pedile algo a OCTOPUS"></textarea>
+  <button class="redondo" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+  <button class="redondo lleno" id="enviar" aria-label="Enviar"><svg viewBox="0 0 24 24"><path class="ir" d="M12 19V5M6 11l6-6 6 6"/><path class="parar" d="M8 8h8v8H8z"/></svg></button>
+</div></div>
+<div id="velo" hidden></div>
+<aside id="lado" class="vidrio" aria-label="Menú" inert></aside>
+<section id="ventana" hidden aria-label="Programa"><div class="cab"><button class="redondo" id="volver" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="titulo"></b><button class="redondo" id="mas" aria-label="Opciones del programa"><svg viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3"/></svg></button></div><div id="marco"></div></section>
+<div id="aviso" role="status"></div>
+<script src="octo-fotos.js"></script><script src="octo-vivo.js"></script>
+<script src="excel.js"></script>
+<script src="bases.js"></script>
+<script src="cuentas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

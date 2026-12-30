@@ -1,0 +1,8 @@
+OCTOPUS: Estaba dañado el arranque (/octopus/bin/octo-init) y lo repuse antes de prender.
+
+OCTOPUS OS Fase 0: octo-init en marcha
+OCTOPUS_READY uptime_ms=36792 mem_used_kb=397976 mem_total_kb=4012288 fb=1000x640x32 keyboards=0
+FOTO escritorio
+R 2026-12-30 09:02	ok	23	Estaba dañado el arranque (/octopus/bin/octo-init) y lo repuse antes de prender.
+RES 20 P SI 0 No arranca: se dañó el programa que prende todo
+FIN

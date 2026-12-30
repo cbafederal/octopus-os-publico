@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1">
+<title>OCTOPUS IA</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="icon" href="logo.svg">
+</head>
+<body data-token="__TOKEN__">
+<div id="brillo"></div>
+<header>
+  <img src="logo.svg" alt="" width="28" height="28"><span class="logo">OCTOPUS</span><span class="chip" id="cerebro">…</span>
+  <span class="esp"></span>
+  <button class="boton" id="abrirProgs">Mis programas</button>
+</header>
+<main id="feed"><div class="vacio" id="bienvenida"><div id="octoGrande"></div>Pedime algo en criollo.<br><i>Ej.: creá un programa que calcule el precio con IVA y ganancia</i></div></main>
+<div id="abajo">
+  <div id="vivo"><div id="octo"></div><div id="dice">
+    <div id="trabajo" hidden><span id="ventosas" aria-hidden="true"></span><span id="cuenta" role="status"></span><button class="boton peq" id="frenar">Frenar</button></div>
+    <div id="fase"></div>
+  </div></div>
+  <div id="barra">
+    <textarea id="texto" rows="1" placeholder="Pedile algo a OCTOPUS…"></textarea>
+    <button class="redondo" id="mic" title="Hablar" hidden>●</button>
+    <button class="redondo" id="enviar" title="Enviar">↑</button>
+  </div>
+</div>
+<aside id="lado">
+  <div class="cab-lado"><b>Mis programas</b><button class="boton peq" id="cerrarProgs">Cerrar</button></div>
+  <div id="progs"></div>
+</aside>
+<script src="tabla.js"></script>
+<script src="octo-fotos.js"></script><script src="octo-vivo.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

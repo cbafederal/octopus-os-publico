@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Asistente OCTOPUS
+Comment=Muestra la ventana del asistente (la charla es la misma que en el panel)
+Exec=/octopus/bin/octo-sesion asistente
+Icon=/usr/share/octopus/iconos/ia.svg

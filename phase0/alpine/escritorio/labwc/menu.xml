@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="OCTOPUS">
+    <item label="OCTOPUS IA"><action name="Execute" command="/octopus/bin/octo-ventana ia" /></item>
+    <item label="Mis programas"><action name="Execute" command="/octopus/bin/octo-ventana programas" /></item>
+    <separator />
+    <item label="Navegador"><action name="Execute" command="/octopus/bin/octo-web" /></item>
+    <item label="Archivos"><action name="Execute" command="pcmanfm" /></item>
+    <item label="Terminal"><action name="Execute" command="foot" /></item>
+    <item label="Wi-Fi"><action name="Execute" command="/octopus/bin/octo-wifi-ventana" /></item>
+    <item label="Todas las aplicaciones"><action name="Execute" command="/octopus/bin/octo-menu" /></item>
+    <item label="Brazos (pendrives)"><action name="Execute" command="/octopus/bin/octo-ventana brazos" /></item>
+    <item label="Panel del equipo"><action name="Execute" command="/octopus/bin/octo-ventana panel" /></item>
+    <item label="Asistente OCTOPUS"><action name="Execute" command="/octopus/bin/octo-sesion asistente" /></item>
+    <separator />
+    <item label="Reiniciar"><action name="Execute" command="/octopus/bin/octo-sesion reiniciar" /></item>
+    <item label="Apagar"><action name="Execute" command="/octopus/bin/octo-sesion apagar" /></item>
+  </menu>
+</openbox_menu>

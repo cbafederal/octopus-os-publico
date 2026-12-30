@@ -1,0 +1,24 @@
+#!/bin/sh
+# octo-volumen: volumen para la barra (JSON de waybar). Usa la primera placa que tenga control; sin placa no muestra nada.
+# octo-volumen subir|bajar|mudo: lo usan la rueda del mouse sobre la barra y las teclas de volumen.
+# numero | callado | avisar | encender | parlantes: para octo-equipo (reparar) y el arranque.
+abrir() {                                        # Linux deja las placas mudas: destapa las salidas; con $1 = todo también pone Master en 65 %
+    for p in 0 1 2 3; do for c in Master PCM Speaker Headphone Front; do
+        amixer -c $p sget $c >/dev/null 2>&1 || continue
+        if [ $c = Master ]; then [ "$1" = todo ] && amixer -q -M -c $p sset $c 65% unmute 2>/dev/null; else amixer -q -M -c $p sset $c 100% unmute 2>/dev/null; fi
+    done; done
+}
+case "$1" in
+encender) alsactl init >/dev/null 2>&1; abrir todo; exit 0 ;; parlantes) abrir; exit 0 ;; avisar) pkill -RTMIN+8 -x waybar; exit 0 ;;
+esac
+for p in 0 1 2 3; do for c in Master PCM Speaker Headphone; do
+    o=$(amixer -M -c $p sget $c 2>/dev/null) && case "$o" in *%*) break 2 ;; esac; o=
+done; done
+[ -n "$o" ] || exit 0
+v=$(echo "$o" | sed -n 's/.*\[\([0-9]*\)%\].*/\1/p' | head -1)
+case "$1" in
+subir) amixer -q -M -c $p sset $c 5%+ unmute ;; bajar) amixer -q -M -c $p sset $c 5%- ;; mudo) amixer -q -c $p sset $c toggle ;;
+numero) echo "$v"; exit 0 ;; callado) case "$o" in *"[off]"*) echo si ;; esac; exit 0 ;;
+*) case "$o" in *"[off]"*) echo '{"text":"—","class":"mudo","tooltip":"Sin sonido: tocá para prenderlo"}' ;; *) echo "{\"text\":\"$v%\",\"tooltip\":\"Volumen $v% · tocá para cambiarlo\"}" ;; esac; exit 0 ;;
+esac
+pkill -RTMIN+8 -x waybar; exit 0

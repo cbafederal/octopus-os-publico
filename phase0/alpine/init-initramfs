@@ -1,0 +1,102 @@
+#!/bin/busybox sh
+# /init del initramfs de OCTOPUS (base Alpine). Busca el pendrive o CD de OCTOPUS, monta el sistema comprimido
+# (octopus.sfs) de solo lectura con una capa en RAM encima y le pasa el control a octo-init.
+# No toca los discos de la computadora, salvo la partición OCTOSISTEMA de un OCTOPUS ya instalado (octo-instalar).
+/bin/busybox --install -s /bin
+mkdir -p /proc /sys /dev /run /medio /base /capa /nuevo
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs devtmpfs /dev
+echo 0 > /proc/sys/kernel/printk 2>/dev/null
+grep -q octopus.diag /proc/cmdline && { echo 7 > /proc/sys/kernel/printk; set -x; }
+msg() { echo "OCTOPUS: $*" > /dev/console; }
+falla() { msg "$*"; msg "Te dejo una consola de rescate (exit reintenta)."; /bin/sh; }
+# controladores para encontrar el medio de arranque
+for m in $(cat /sys/bus/pci/devices/*/modalias /sys/bus/*/devices/*/modalias 2>/dev/null | sort -u); do modprobe -qb "$m" 2>/dev/null; done
+for m in usb-storage uas sd_mod sr_mod isofs squashfs overlay loop ext4 nls_utf8 nls_cp437 nls_ascii vfat; do modprobe -q $m; done
+es_usb() { case "$(readlink -f /sys/block/${1#/dev/})" in */usb*|*/sr[0-9]*) return 0;; esac; return 1; }
+medios() {   # primero pendrive y CD; después los discos (para instalar, solo pendrive o CD)
+    for d in /dev/sr* /dev/sd* /dev/vd* /dev/nvme*n* /dev/mmcblk*; do
+        [ -b "$d" ] || continue
+        case "$d" in *[0-9]p[0-9]*|/dev/[sv]d*[0-9]) continue;; esac
+        es_usb "$d" && echo "$d" || otros="$otros $d"
+    done
+    grep -q octopus.instalar /proc/cmdline || for d in $otros; do echo "$d"; done
+    otros=
+}
+# GRUB dice de qué pendrive arrancó: con dos de OCTOPUS se usa ese y no el primero que aparezca. Si en 15 intentos no está, sirve cualquiera.
+M=$(sed -n 's/.*octopus\.medio=\([-0-9]*\).*/\1/p' /proc/cmdline | tr -d -); DA=$(sed -n 's/.*octopus\.datos=\([-0-9A-Za-z]*\).*/\1/p' /proc/cmdline | tr A-F a-f)
+es_el() {
+    [ -z "$M" ] || [ "$i" -ge 15 ] && return 0
+    [ "$(dd if="$1" bs=1 skip=33598 count=16 2>/dev/null)" = "$M" ] || return 1
+    case "$1" in *[0-9]) q=${1}p3;; *) q=${1}3;; esac
+    n=$(blkid "$q" 2>/dev/null); u=$(echo "$n" | sed -n 's/.* UUID="\([^"]*\)".*/\1/p' | tr A-F a-f)
+    case "$n" in *OCTODATA*|*OCTOSISTEMA*) ;; *) u=;; esac
+    [ "$u" = "$DA" ]
+}
+buscar() {
+    for d in $(medios); do
+        # por un loop: montar el disco entero deja "ocupadas" sus particiones (OCTOSISTEMA, OCTODATA)
+        l=$(losetup -f) && losetup -r "$l" "$d" 2>/dev/null || continue
+        mount -t iso9660 -o ro "$l" /medio 2>/dev/null || { losetup -d "$l"; continue; }
+        [ -f /medio/.octopus-x64 ] && [ -f /medio/octopus.sfs ] && es_el "$d" && { echo "$d"; return 0; }
+        umount /medio; losetup -d "$l"
+    done
+    return 1
+}
+i=0; while ! dev=$(buscar); do
+    i=$((i + 1)); [ $i -eq 1 ] && msg "buscando el pendrive de OCTOPUS..."
+    [ $i -ge 30 ] && { falla "no encontré el pendrive de OCTOPUS"; i=0; }
+    sleep 1
+    for m in $(cat /sys/bus/*/devices/*/modalias 2>/dev/null | sort -u); do modprobe -qb "$m" 2>/dev/null; done
+done
+mount -t squashfs -o ro,loop /medio/octopus.sfs /base || falla "no pude montar octopus.sfs"
+mount -t tmpfs -o mode=0755,size=75% tmpfs /capa
+# OCTOPUS instalado: los cambios quedan en la partición OCTOSISTEMA del mismo disco. "octopus.limpio" la saltea.
+C=/capa
+# versión instalada por octo-actualizar (la elige GRUB): reemplaza al sistema de la ISO
+S=$(sed -n 's/.*octopus.sistema=\(actual\|anterior\).*/\1/p' /proc/cmdline)
+actualizado() {
+    f=$1/octopus-sistema/$S/octopus.sfs; umount /base
+    mount -t squashfs -o ro,loop "$f" /base || { mount -t squashfs -o ro,loop /medio/octopus.sfs /base; falla "no pude abrir la versión actualizada. Reiniciá y elegí en el menú la anterior o la original"; }
+}
+case "$dev" in *[0-9]) p=${dev}p3;; *) p=${dev}3;; esac
+if [ -b "$p" ] && blkid "$p" | grep -q 'LABEL="OCTOSISTEMA"' && ! grep -q 'octopus\.\(limpio\|instalar\)' /proc/cmdline; then
+    mount --bind /dev /base/dev; chroot /base /sbin/e2fsck -p "$p" >/dev/null 2>&1; r=$?; umount /base/dev
+    [ $r -ge 4 ] && msg "el disco tiene errores que no se arreglan solos (e2fsck $r)"
+    mkdir -p /capa/disco
+    if mount -t ext4 -o noatime "$p" /capa/disco; then
+        C=/capa/disco; [ -n "$S" ] && actualizado $C; v=$(cat /base/etc/octopus/version)
+        if [ -d $C/arriba ] && [ "$(cat $C/version 2>/dev/null)" != "$v" ]; then   # versión nueva: sistema limpio, tus datos quedan
+            msg "OCTOPUS se actualizó a $v: conservo tus archivos y configuración"
+            rm -rf $C/arriba.anterior; mv $C/arriba $C/arriba.anterior; mkdir -p $C/arriba
+            for x in home data; do [ -d $C/arriba.anterior/$x ] && mv $C/arriba.anterior/$x $C/arriba/$x; done
+        fi
+        echo "$v" > $C/version
+        # si no llegó a arrancar bien varias veces seguidas, se vuelve a la copia sana. octo-cuida pone el contador en 0 cuando el escritorio queda andando
+        n=$(cat $C/arranques 2>/dev/null); case "$n" in ''|*[!0-9]*) n=0;; esac; n=$((n+1)); echo $n > $C/arranques; r=; A=$C/arriba
+        distinto() { [ -c "$A/$1" ] || { [ -e "$A/$1" ] && ! cmp -s "$A/$1" "/base/$1"; }; }
+        for x in octopus/bin/octo-init etc/octopus/arranque.sh; do distinto $x && { rm -f "$A/$x"; r="Estaba dañado el arranque (/$x) y lo repuse antes de prender."; }; done
+        if [ $n -ge 3 ]; then
+            for x in octopus/bin etc/octopus; do [ -e "$A/$x" -o -c "$A/$x" ] && { rm -rf "$A/$x"; r="No arrancaba y volví a la copia sana de los programas de OCTOPUS."; }; done
+            for x in octopus bin sbin lib usr etc bin/busybox lib/ld-musl-x86_64.so.1; do [ -c "$A/$x" ] && rm -f "$A/$x"; done
+        fi
+        if [ $n -ge 5 ]; then
+            rm -rf $C/arriba.rota; mv $A $C/arriba.rota; mkdir -p $A; for x in home data; do [ -d $C/arriba.rota/$x ] && mv $C/arriba.rota/$x $A/$x; done
+            echo 1 > $C/arranques; r="No arrancaba y volví al sistema como vino. Tus archivos y tu configuración siguen; los programas que habías agregado, no."
+        fi
+        [ -n "$r" ] && { msg "$r"; echo "$r" > $C/reparado; }; sync
+        [ -f $C/swap ] && swapon $C/swap 2>/dev/null
+    else msg "no pude abrir OCTOSISTEMA: arranco sin guardar cambios"; fi
+elif [ -n "$S" ]; then      # pendrive: mismas opciones que octo-persist, que después monta lo mismo en /data
+    mkdir -p /datos; mount -t vfat -o nosuid,nodev,noexec,noatime,utf8,shortname=mixed,flush,fmask=0077,dmask=0077 "$p" /datos && actualizado /datos || falla "no pude abrir OCTODATA. Reiniciá y elegí en el menú la original"
+fi
+mkdir -p $C/arriba $C/trabajo
+mount -t overlay overlay -o lowerdir=/base,upperdir=$C/arriba,workdir=$C/trabajo /nuevo || falla "no pude armar la capa de cambios"
+mkdir -p /nuevo/mnt/medio /nuevo/mnt/base   # octo-init monta /run de nuevo: van en /mnt
+mount --move /medio /nuevo/mnt/medio
+mount --move /base /nuevo/mnt/base
+mkdir -p /nuevo/mnt/capa; chmod 700 /capa; mount --move /capa /nuevo/mnt/capa      # octo-cuida mira acá qué cambió respecto de la copia sana
+mountpoint -q /datos && { mkdir -p /nuevo/mnt/sistema; mount --move /datos /nuevo/mnt/sistema; }
+echo "$dev" > /nuevo/mnt/medio.dev
+umount /proc /sys 2>/dev/null; mount --move /dev /nuevo/dev
+[ -f /prueba.sh ] && cp /prueba.sh /nuevo/etc/octopus/prueba.sh   # solo en las pruebas de QEMU (initrd extra)
+exec switch_root /nuevo /octopus/bin/octo-init

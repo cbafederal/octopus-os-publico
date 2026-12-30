@@ -1,0 +1,15 @@
+#!/bin/sh
+# octo-navegador: Firefox a pantalla completa (cage, Wayland) con el usuario sin privilegios "navegante".
+# Al cerrar Firefox (Ctrl+Q o cerrar la ventana) se vuelve a octo-shell. Uso: octo-navegador [dirección]
+u=${1:-}
+case "$u" in "") ;; *://*|about:*) ;; *) u="https://$u" ;; esac
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then              # escritorio: ventana normal de Firefox, como el usuario "persona"
+    printf '%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "navegador.abrir" "${u:-inicio}" >> /run/octopus/registro.log
+    export URL="$u"
+    exec su -s /bin/sh persona -c 'cd; export XDG_RUNTIME_DIR=/run/persona WAYLAND_DISPLAY='"$WAYLAND_DISPLAY"' MOZ_ENABLE_WAYLAND=1; exec /octopus/bin/octo-web "$URL"' >/run/octopus/navegador.log 2>&1
+fi
+R=/run/navegante; mkdir -p $R; chown navegante:navegante $R; chmod 700 $R
+mkdir -p /home/navegante; chown navegante:navegante /home/navegante
+printf '%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "navegador.abrir" "${u:-inicio}" >> /run/octopus/registro.log
+export URL="$u" XDG_RUNTIME_DIR=$R LIBSEAT_BACKEND=seatd MOZ_ENABLE_WAYLAND=1 HOME=/home/navegante
+exec su -s /bin/sh navegante -c 'cd; exec cage -d -- /octopus/bin/octo-web "$URL"' >/run/octopus/navegador.log 2>&1

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Apagar
+Comment=Apagar la computadora (pide confirmación)
+Exec=/octopus/bin/octo-sesion apagar
+Icon=/usr/share/octopus/iconos/sistema.svg

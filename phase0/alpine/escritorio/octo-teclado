@@ -1,0 +1,5 @@
+#!/bin/sh
+# Cambia la distribución de teclado del escritorio (us, latam, es) sin reiniciar la sesión.
+case "$1" in us|latam|es) ;; *) exit 1 ;; esac
+echo "XKB_DEFAULT_LAYOUT=$1" > /home/persona/.config/labwc/environment
+pkill -HUP -x labwc

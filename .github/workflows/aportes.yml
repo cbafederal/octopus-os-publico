@@ -1,0 +1,25 @@
+name: Control de aportes
+# Corre con código de desconocidos: sin claves, solo lectura, y nunca con pull_request_target.
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: aportes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Claves y archivos que no van
+        env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: git show "$BASE:tools/control-aporte.sh" > /tmp/control.sh && sh /tmp/control.sh "$BASE"
+      - name: Compila
+        run: |
+          cd phase0
+          for p in "cuida/octo-cuida.c agent/cJSON.c" "solucion/octo-solucion.c" "linux/octo-linux.c common/acciones.c" "agent/octo-agent.c agent/cJSON.c common/acciones.c"; do gcc -O2 -static -Wno-format-truncation -o /tmp/p $p -lm; done
+      - name: Prueba del probador de soluciones
+        run: cd phase0 && gcc -O2 -static -Wno-format-truncation -o /tmp/octo-solucion solucion/octo-solucion.c && sudo mkdir -p /run/octopus && sudo python3 tests/solucion/probar.py /tmp/octo-solucion

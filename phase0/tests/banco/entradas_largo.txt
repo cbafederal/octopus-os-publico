@@ -1,0 +1,9 @@
+creá un programa en partes que calcule el precio con ganancia e IVA
+si
+usar presupuesto 10.000; 30; 21
+mejorá presupuesto: que muestre también la ganancia. ejemplo: 10.000; 30; 21 => $ 15.730,00
+si
+ver codigo presupuesto
+version anterior presupuesto
+usar presupuesto 10.000; 30; 21
+salir

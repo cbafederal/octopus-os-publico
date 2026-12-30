@@ -1,0 +1,16 @@
+name: Lo probé en mi máquina
+description: Contanos cómo anduvo en tu PC o notebook, aunque haya salido todo bien
+labels: [prueba en equipo]
+body:
+  - type: input
+    attributes: {label: Equipo, placeholder: "Marca, modelo, procesador, memoria y placa de video"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Versión de OCTOPUS}
+    validations: {required: true}
+  - type: checkboxes
+    attributes: {label: Qué anduvo, options: [{label: Arrancó}, {label: Pantalla bien}, {label: Wi-Fi}, {label: Sonido}, {label: Teclado y mouse}, {label: Charla sin internet}, {label: Lo guardado siguió al reiniciar}]}
+  - type: textarea
+    attributes: {label: Qué no anduvo o te resultó raro}
+  - type: input
+    attributes: {label: Segundos que tardó en abrir OCTOPUS IA la primera vez}

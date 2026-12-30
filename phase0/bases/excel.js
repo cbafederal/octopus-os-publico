@@ -1,0 +1,17 @@
+"use strict";
+/* planilla de Excel de verdad (.xlsx = un ZIP con XML), hecha acá: sin internet y sin bibliotecas */
+const CRC=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+function zip(arch){const E=new TextEncoder(),ps=[],cen=[];let pos=0;const n=(v,b)=>[...Array(b)].map((_,i)=>v>>>8*i&255);
+  for(const [nom,t] of arch){const a=E.encode(nom),d=E.encode(t);let c=-1;for(const x of d)c=CRC[(c^x)&255]^c>>>8;c=(c^-1)>>>0;
+    const cab=[...n(20,2),...n(2048,2),...n(0,2),...n(0,2),...n(0x5C21,2),...n(c,4),...n(d.length,4),...n(d.length,4),...n(a.length,2),0,0];
+    ps.push(Uint8Array.from([80,75,3,4,...cab]),a,d);cen.push(Uint8Array.from([80,75,1,2,20,0,...cab,...n(0,2),...n(0,2),...n(0,2),...n(0,4),...n(pos,4)]),a);pos+=30+a.length+d.length}
+  const l=cen.reduce((s,x)=>s+x.length,0);return new Blob([...ps,...cen,Uint8Array.from([80,75,5,6,0,0,0,0,...n(arch.length,2),...n(arch.length,2),...n(l,4),...n(pos,4),0,0])])}
+function planilla(filas){const x=s=>String(s??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]/gu,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),Q='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M="http://schemas.openxmlformats.org/",T="application/vnd.openxmlformats-officedocument.spreadsheetml.",R=M+"officeDocument/2006/relationships";
+  const an=[];filas.forEach(f=>f.forEach((v,i)=>an[i]=Math.min(60,Math.max(an[i]||10,String(v??"").length+3))));
+  const cu=filas.map((f,i)=>`<row r="${i+1}">`+f.map(v=>typeof v==="number"&&isFinite(v)?`<c s="${Number.isInteger(v)?0:2}"><v>${v}</v></c>`:`<c t="inlineStr" s="${i?0:1}"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join("")+"</row>").join("");
+  return zip([["[Content_Types].xml",`${Q}<Types xmlns="${M}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`],
+    ["_rels/.rels",`${Q}<Relationships xmlns="${M}package/2006/relationships"><Relationship Id="r1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`${Q}<workbook xmlns="${M}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="Hoja1" sheetId="1" r:id="r1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`${Q}<Relationships xmlns="${M}package/2006/relationships"><Relationship Id="r1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",`${Q}<styleSheet xmlns="${M}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+    ["xl/worksheets/sheet1.xml",`${Q}<worksheet xmlns="${M}spreadsheetml/2006/main"><cols>${an.map((a,i)=>`<col min="${i+1}" max="${i+1}" width="${a}" customWidth="1"/>`).join("")}</cols><sheetData>${cu}</sheetData></worksheet>`]])}

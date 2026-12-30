@@ -1,0 +1,48 @@
+#!/bin/sh
+# octo-menu: menú Inicio (fuzzel en modo lista, con buscador). Si ya está abierto, lo cierra. Orden: OCTOPUS, lo de todos los días,
+# los programas del dueño, el resto de las aplicaciones y, al final, reiniciar y apagar.
+# Lee los .desktop instalados (también los que se agregan con apk add), los agrupa en criollo y abre el elegido.
+pkill -x fuzzel 2>/dev/null && exit 0
+# el panel lateral (octo-lado) es el menú de siempre; esta lista queda de respaldo si la pantalla no lo permite
+if [ -x /octopus/bin/octo-lado ]; then /octopus/bin/octo-lado; [ $? = 3 ] || exit 0; fi
+L=$(mktemp); trap 'rm -f "$L"' EXIT
+for f in /usr/share/applications/*.desktop "$HOME"/.local/share/applications/*.desktop; do
+    [ -f "$f" ] || continue
+    awk -v F="$f" '
+        /^\[/ { sec = ($0 == "[Desktop Entry]") ; next }
+        !sec { next }
+        /^Name\[es\]=/ { nes = substr($0, 10) } /^Name=/ { n = substr($0, 6) }
+        /^Exec=/ { e = substr($0, 6) } /^Icon=/ { i = substr($0, 6) } /^Categories=/ { c = substr($0, 12) }
+        /^NoDisplay=true/ || /^Hidden=true/ { oculto = 1 } /^Terminal=true/ { term = 1 } /^Type=/ { t = substr($0, 6) }
+        END {
+            if (oculto || e == "" || (t != "" && t != "Application")) exit
+            if (nes != "") n = nes
+            gsub(/ ?%[fFuUdDnNickvm]/, "", e)
+            if (term) e = "foot " e
+            g = "Otras"; o = 8
+            if (c ~ /Office/) { g = "Oficina"; o = 4 }
+            if (c ~ /Development/) { g = "Programación"; o = 7 }
+            if (c ~ /Game/) { g = "Juegos"; o = 7 }
+            if (c ~ /Graphics/) { g = "Gráficos"; o = 5 }
+            if (c ~ /AudioVideo|Audio|Video/) { g = "Multimedia"; o = 5 }
+            if (c ~ /Utility|Accessories/) { g = "Accesorios"; o = 6 }
+            if (c ~ /Settings|System/) { g = "Sistema"; o = 3 }
+            if (c ~ /FileManager/) { g = "Archivos"; o = 2 }
+            if (c ~ /Network|WebBrowser/) { g = "Internet"; o = 1 }
+            if (e ~ /\/octopus\//) { g = "OCTOPUS"; o = 0 }
+            if (e ~ /octo-sesion (apagar|reiniciar)/) { g = "Sesión"; o = 9 }
+            if (c ~ /X-OctopusPrograma/) { g = "mi programa"; o = 3 }
+            if (F ~ /octopus-ia.desktop$/) o = 0; else if (F ~ /octopus-programas.desktop$/) o = 1
+            else if (F ~ /\/(firefox|pcmanfm|foot|octopus-wifi).desktop$/) o = 2
+            else if (o < 3) o = 4
+            else if (o != 9 && g != "mi programa") o = 5
+            if (g == "OCTOPUS" || g == "Sesión" || o <= 2) t2 = n; else t2 = n "  ·  " g
+            printf "%d\t%s\t%s\t%s\n", o, t2, i, e
+        }' "$f"
+done | sort -t "$(printf '\t')" -k1,1n -k2,2 > "$L"
+SEL=$(while IFS="$(printf '\t')" read -r o nom ico ex; do
+          if [ -n "$ico" ]; then printf '%s\0icon\037%s\n' "$nom" "$ico"; else printf '%s\n' "$nom"; fi
+      done < "$L" | fuzzel --dmenu --prompt "Buscar: ") || exit 0
+CMD=$(awk -F '\t' -v s="$SEL" '$2 == s { print $4; exit }' "$L")
+[ -n "$CMD" ] || exit 0
+setsid sh -c "$CMD" >/dev/null 2>&1 &

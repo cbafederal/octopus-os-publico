@@ -1,0 +1,11 @@
+[
+ {"nombre": "impresora", "si": "(instal|pon|agreg|conect|configur|prepar|anda|busc|arregl|detect).*(impresora|imprimir)|impresora.*(instal|no (me )?anda|no imprime|no funciona|configur)|no (puedo|me deja) imprimir", "si_no": "prueba|quit|saca|borr|desinstal|3d",
+  "entendi": "Busco la impresora, instalo lo que haga falta y la dejo lista.",
+  "pasos": [{"accion": "linux_ver", "dato": "impresora buscar"}, {"accion": "linux_cambiar", "dato": "impresora instalar auto"}, {"accion": "linux_ver", "dato": "impresora lista"}],
+  "fin": "Ya podés imprimir desde cualquier programa. Si querés ver salir una hoja, decime: imprimí una prueba."},
+ {"nombre": "hoja de prueba", "si": "(imprim|hoja|pagina).*prueba", "entendi": "Mando una hoja de prueba a la impresora.", "pasos": [{"accion": "linux_cambiar", "dato": "impresora probar"}]},
+ {"nombre": "Bluetooth", "si": "(instal|pren|activ|conect|configur|arregl|anda).*bluetooth|bluetooth.*(no (me )?anda|no funciona)", "si_no": "apag|quit|desinstal|desactiv", "entendi": "Instalo lo que falte y prendo el Bluetooth.",
+  "pasos": [{"accion": "linux_cambiar", "dato": "bluetooth prender"}, {"accion": "linux_ver", "dato": "bluetooth buscar"}], "fin": "Para emparejar uno, decime cuál: «conectá» y el nombre."},
+ {"nombre": "Office", "si": "(instal|pon|necesito|quiero|baj).*(office|libreoffice)", "si_no": "quit|desinstal|saca", "entendi": "Instalo LibreOffice (abre y guarda Word, Excel y PowerPoint), en castellano.",
+  "pasos": [{"accion": "linux_cambiar", "dato": "apk add libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-lang-es"}, {"accion": "linux_ver", "dato": "which soffice"}], "fin": "Está en el menú Inicio: Writer, Calc e Impress."}
+]

@@ -1,0 +1,56 @@
+# Lo larga Nicolás con un botón (Actions → "Publicar OCTOPUS" → Run workflow). Toma lo que hay en la rama "iso", junta los trozos de la ISO,
+# compara las huellas SHA-256, le mete adentro el cerebro que piensa sin internet (lo baja de Hugging Face y compara su huella con la de cerebros.txt) y Wikipedia en español (de Kiwix, con la huella que publica al lado) y publica en Releases la ISO entera, siempre con la IA adentro. Al final las vuelve a bajar y comprueba que sean idénticas.
+# No lleva ni necesita la llave de firma: la ISO y el APK ya vienen firmados. Solo usa el permiso del propio repo.
+name: Publicar OCTOPUS
+on:
+  workflow_dispatch:
+    inputs:
+      deposito:
+        description: Rama con la ISO para publicar
+        type: string
+        default: iso-0.25.0
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+      RAMA: ${{ inputs.deposito }}
+    steps:
+      - name: Traer la rama iso
+        run: |
+          git config --global credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          git clone -q --depth 1 --branch "$RAMA" "https://github.com/$R" iso
+          V=$(cat iso/VERSION.txt)
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "versión rara: $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Juntar los trozos y comparar las huellas
+        run: |
+          mkdir listo && cat iso/OCTOPUS-PC-$V-trozo*.bin > listo/OCTOPUS-PC-$V.iso
+          mv iso/SHA256SUMS.txt listo/
+          for f in OCTOPUS-WINDOWS-$V.zip OCTOPUS-CELULAR-$V.apk; do if [ "$RAMA" = iso ] || [ -f "iso/$f" ]; then mv "iso/$f" listo/; fi; done
+          cd listo && sha256sum -c SHA256SUMS.txt
+          [ "$(wc -l < SHA256SUMS.txt)" = "$(ls OCTOPUS-* | wc -l)" ]
+      - name: Meter el cerebro y la biblioteca en la ISO
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xorriso
+          mv listo/OCTOPUS-PC-$V.iso base.iso
+          OCTO_WIKI=1 CEREBROS=iso/cerebros.txt sh iso/sumar-cerebro.sh base.iso listo/OCTOPUS-PC-$V.iso chico
+          xorriso -osirrox on -indev listo/OCTOPUS-PC-$V.iso -extract / medio 2>/dev/null
+          [ "$(sha256sum medio/modelos/*.gguf | cut -c1-64)" = "$(grep '^chico' iso/cerebros.txt | cut -f6)" ]
+          (cd medio && grep '^[0-9a-f]' octopus.firma | sed 's#  \(vmlinuz\|initrd\)#  boot/\1#' | sha256sum -c)
+          rm -rf listo/*.gguf listo/*.zim medio
+          [ "$(stat -c %s listo/OCTOPUS-PC-$V.iso)" -lt 2147483648 ]   # tope de GitHub por archivo
+          cd listo && sha256sum OCTOPUS-* > SHA256SUMS.txt
+      - name: Publicar
+        run: |
+          gh release view "v$V" -R "$R" >/dev/null 2>&1 || gh release create "v$V" -R "$R" --title "OCTOPUS $V" --notes-file iso/NOVEDADES.md --target "$(cat iso/COMMIT.txt)"
+          gh release upload "v$V" -R "$R" --clobber listo/*
+      - name: Volver a bajar y comprobar que sea idéntico
+        run: |
+          mkdir otra && gh release download "v$V" -R "$R" -D otra && cd otra && sha256sum -c SHA256SUMS.txt && cmp SHA256SUMS.txt ../listo/SHA256SUMS.txt
+          { echo "## OCTOPUS $V publicado y comprobado"; echo; echo "[Bajar](https://github.com/$R/releases/tag/v$V)"; echo; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Panel del equipo
+Comment=Estado del equipo, permisos y conexión con Claude
+Exec=/octopus/bin/octo-ventana panel
+Icon=/usr/share/octopus/iconos/panel.png

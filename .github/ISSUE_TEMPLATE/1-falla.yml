@@ -1,0 +1,22 @@
+name: Algo anduvo mal
+description: Una falla, un error o algo que OCTOPUS entendió mal
+labels: [falla]
+body:
+  - type: markdown
+    attributes: {value: "No pegues claves, contraseñas ni datos personales. Si es una falla de seguridad, usá la pestaña Security."}
+  - type: textarea
+    attributes: {label: Qué hiciste y qué pasó, description: "Con tus palabras. Si le escribiste algo a la IA, poné la frase tal cual."}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Qué esperabas que pasara}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: "¿OCTOPUS trató de arreglarlo solo?", options: [Lo arregló, Lo intentó y no pudo, No se dio cuenta, No sé]}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Versión de OCTOPUS, placeholder: "0.25.0"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Equipo, placeholder: "Marca, modelo, procesador y memoria"}
+  - type: textarea
+    attributes: {label: Fotos o el texto de «qué reparaste»}

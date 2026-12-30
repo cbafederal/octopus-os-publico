@@ -1,0 +1,25 @@
+# Paquetes de Python que viajan en la imagen para la jaula de octo-py (sin internet).
+# Base: lista mínima de aportes/05-biblioteca-python (ChatGPT). Uno por renglón; se puede fijar versión (pip).
+requests
+beautifulsoup4
+lxml
+pypdf
+Pillow
+openpyxl
+python-docx
+python-dateutil
+packaging
+# --- depósito offline (0.16.4), los mismos grupos que el banco: documentos, datos y seguridad (auditar la red propia)
+pdfminer.six
+python-pptx
+ezdxf
+# ifcopenshell (planos IFC) no viene adentro desde la 0.24.2: se baja aparte, ver FIJAS en common/octo_biblio.py
+# numpy 2.2: última serie pensada para procesadores sin SSE4, como un Sempron
+numpy==2.2.6
+matplotlib
+impacket
+dnspython
+paramiko
+cryptography
+netaddr
+dpkt

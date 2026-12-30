@@ -1,0 +1,62 @@
+#!/bin/sh
+# octo-aspecto: aspecto del escritorio. Lo usan octo-linux ("escritorio CLAVE VALOR", con permiso y deshacer) y octo-escritorio al iniciar.
+#   octo-aspecto ver CLAVE | poner CLAVE VALOR | preparar
+# Claves: barra abajo|arriba · reloj hora|segundos|fecha · barra_alto 30-80 · letra 80-160 · tema azul|verde|violeta|rojo
+#         efectos auto|altos|livianos (según la máquina; se aplica al volver a entrar) · fondo atardecer|liso|octopus|laboratorio|oscuro · bateria, red, terminal, ventanas mostrar|ocultar
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[ -d /data/octopus ] && F=/data/octopus/aspecto.txt || F=/run/octopus/aspecto.txt
+ORI=/etc/octopus/escritorio/config/waybar; DES=/home/persona/.config/waybar; R=/run/persona
+ver() {
+    v=$(sed -n "s/^$1=//p" $F 2>/dev/null | tail -1)
+    [ -n "$v" ] && { echo "$v"; return; }
+    case $1 in barra) echo abajo ;; reloj) echo hora ;; barra_alto) echo 40 ;; letra) echo 100 ;; tema) echo azul ;; fondo) echo atardecer ;;
+        bateria|red|terminal|ventanas) echo mostrar ;; efectos) echo auto ;; *) return 1 ;; esac
+}
+preparar() {
+    al=$(ver barra_alto); le=$(ver letra); px=$((13 * le / 100)); min=$((px * 5 / 2)); [ "$al" -lt "$min" ] && al=$min
+    case $(ver barra) in arriba) pos=top; echo arriba > /run/octopus/barra-lugar ;; *) pos=bottom; echo abajo > /run/octopus/barra-lugar ;; esac
+    seg=60; case $(ver reloj) in segundos) f='{:%H:%M:%S}'; seg=1 ;; fecha) f='{:%d/%m/%Y  %H:%M}' ;; *) f='{:%H:%M}' ;; esac
+    q=''; [ "$(ver bateria)" = ocultar ] && q="$q;s/\"custom\/volumen\", \"battery\"/\"custom\/volumen\"/"
+    [ "$(ver red)" = ocultar ] && q="$q;s/\"custom\/guardar\", \"network\", */\"custom\/guardar\", /"
+    [ "$(ver terminal)" = ocultar ] && q="$q;s/\"custom\\/terminal\", //"
+    [ "$(ver ventanas)" = ocultar ] && q="$q;s/, \"wlr\\/taskbar\"\\]/]/"
+    mkdir -p $DES
+    sed "s/\"position\": \"bottom\"/\"position\": \"$pos\"/;s/\"height\": 40/\"height\": $al/;s/\"margin-bottom\": 8/\"margin-$pos\": 8/;s|\"clock\": { \"format\": \"{:%H:%M}\"|\"clock\": { \"timezone\": \"$(readlink /etc/localtime | sed 's|/usr/share/zoneinfo/||')\", \"interval\": $seg, \"format\": \"$f\"|$q" $ORI/config > $DES/config
+    # fondo, texto, acento, activo, resalte, texto apagado
+    case $(ver tema) in
+        verde) c='#06150f #e6f5ee #42d6a0 #123d30 #10281f #a9c9bb' ;; violeta) c='#110b1e #efe9fb #b18cff #33235c #21173a #bfb2d6' ;;
+        rojo) c='#1a0a0d #f9e9eb #f06d78 #4a1a22 #2c1318 #d6b3b7' ;;
+        *) c='#07111b #e8f0f5 #9277ff #22244a #132331 #b8c8d2' ;; esac
+    set -- $c; case $3 in "#9277ff") echo "#b79bff" ;; *) echo "$3" ;; esac > /run/octopus/acento; chmod 644 /run/octopus/acento /run/octopus/barra-lugar     # los lee octo-lado
+    sed "s/#07111b/$1/g;s/#e8f0f5/$2/g;s/#9277ff/$3/g;s/#b8c8d2/$6/g;s/font-size: 13px/font-size: ${px}px/" $ORI/style.css > $DES/style.css
+    fo=$(ver fondo); [ -f /usr/share/octopus/fondo-$fo.png ] && ln -sf /usr/share/octopus/fondo-$fo.png $R/fondo-dia.png || ln -sf /usr/share/octopus/fondo.png $R/fondo-dia.png
+    if [ -f /home/persona/.config/octopus-noche ]; then ln -sf /usr/share/octopus/fondo-noche.png $R/fondo.png; else ln -sf "$(readlink $R/fondo-dia.png)" $R/fondo.png; fi; chown -h persona:persona $R/fondo.png
+    chown -R persona:persona $DES
+}
+barra() {                       # reinicia la barra (octo-barra la vuelve a abrir) y espera a que se dibuje
+    v=$(pidof waybar); pkill -x waybar; i=0
+    while [ $i -lt 25 ]; do sleep 1; i=$((i+1)); n=$(pidof waybar); [ -n "$n" ] && [ "$n" != "$v" ] && grep -q 'Bar configured' $R/waybar.log && { sleep 1; pidof waybar >/dev/null && return 0; }; done
+    return 1
+}
+case $1 in
+ver) ver "$2" ;;
+preparar) preparar ;;
+zona) preparar; [ -S $R/wayland-0 ] && barra; exit 0 ;;
+poner)
+    ver "$2" >/dev/null || exit 1
+    [ "$2" = fondo ] && rm -f /home/persona/.config/octopus-noche      # elegir un fondo apaga el modo noche
+    ant=$(ver "$2"); t=$F.tmp; { grep -v "^$2=" $F 2>/dev/null; echo "$2=$3"; } > $t && mv $t $F || exit 1
+    preparar
+    if [ "$2" = efectos ]; then echo "efectos: $ant -> $3 (se ve al reiniciar)"; exit 0; fi
+    if [ -S $R/wayland-0 ]; then
+        if [ "$2" = fondo ]; then
+            pkill -x swaybg; sleep 3; pidof swaybg >/dev/null || exit 1
+        fi
+        if [ "$2" != fondo ] && ! barra; then                    # la barra no aceptó el cambio: se vuelve atrás
+            { grep -v "^$2=" $F; echo "$2=$ant"; } > $t; mv $t $F; preparar; barra
+            echo "la barra no aceptó ese cambio: lo volví atrás"; exit 1
+        fi
+    fi
+    echo "$2: $ant -> $3" ;;
+*) exit 1 ;;
+esac

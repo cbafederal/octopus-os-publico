@@ -1,0 +1,61 @@
+#!/bin/sh
+# octo-cerebro: los modelos de la IA local. Los elige y levanta octo-infer; acá se listan, se bajan (con la huella comprobada) y se borran.
+#   lista            los que hay, los que entran en esta máquina y cuál conviene
+#   cual [ID]        "id<TAB>MB<TAB>para qué" del que conviene (o del que se pide); 1 si no entra
+#   bajar ID         lo baja a OCTODATA (sigue donde quedó si se corta), compara el SHA-256 y avisa a octo-infer
+#   usar NOMBRE|auto fija uno, o vuelve a elegir solo      borrar NOMBRE   saca uno bajado
+# Bajar, usar y borrar los pide el dueño desde OCTOPUS IA; ninguna IA los puede llamar. Autor: Nicolás Bergese.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8
+CAT=${OCTO_CEREBROS:-/usr/share/octopus/cerebros.txt}; RUN=/run/octopus; HW=$RUN/hardware.txt; T="$(printf '\t')"; D=${OCTO_DATOS:-/data}
+di() { printf '%s\n' "$*"; }
+hw() { sed -n "s/^$1=//p" $HW 2>/dev/null | head -1; }
+RAM=$(hw ram_mb); [ -n "$RAM" ] || RAM=$(awk '/^MemTotal/ {print int($2/1024)}' /proc/meminfo)
+VRAM=$(sed -n 's/^vram_mb=//p' $RUN/ia-local.txt 2>/dev/null); VRAM=${VRAM:-0}
+filas() { grep -v '^#' "$CAT" | awk -F"$T" -v i="$1" 'NF>7 && (i=="" || $1==i)'; }
+mb_de() { filas "$1" | awk -F"$T" '{s+=$2} END {print s+0}'; }
+para() { filas "$1" | head -1 | cut -f8; }
+entra() { r=$(filas "$1" | head -1 | cut -f3); [ -n "$r" ] && { [ "$RAM" -ge "$r" ] || { [ "$1" = grande ] && [ "$VRAM" -ge 5500 ]; }; }; }
+conviene() {
+    if entra grande; then echo grande; elif entra mediano && grep -qw avx2 /proc/cpuinfo; then echo mediano; elif entra chico; then echo chico; elif entra mini; then echo mini; fi      # sin AVX2 el de 4B tarda minutos: mejor uno chico que conteste
+}
+donde() { for d in $D/modelos /mnt/medio/modelos /octopus/modelos $RUN/modelos $RUN/brazos/*/OCTOPUS/cerebros; do [ -f "$d/$1" ] && { echo "$d"; return 0; }; done; return 1; }
+esta() { for a in $(filas "$1" | cut -f5); do donde "$a" >/dev/null || return 1; done; }
+lista() {
+    di "Cerebro en uso: $(sed -n 's/^modelo=//p' $RUN/ia-local.txt 2>/dev/null | grep . || echo ninguno) — $(sed -n 's/^motivo=//p' $RUN/ia-local.txt 2>/dev/null)"
+    v=$(sed -n 's/^escribe=//p' $RUN/ia-local.txt 2>/dev/null); [ -n "$v" ] && [ "$v" != 0.0 ] && di "Velocidad medida acá: lee $(sed -n 's/^lee=//p' $RUN/ia-local.txt) y escribe $v pedacitos de palabra por segundo."
+    di "Esta máquina: $((RAM / 1024)),$((RAM % 1024 * 10 / 1024)) GB de RAM$([ "$VRAM" -gt 0 ] && echo ", placa NVIDIA con $((VRAM / 1024)) GB")."; c=$(conviene)
+    for i in $(filas | cut -f1 | uniq); do m=""; esta $i && m="ya está"; [ -n "$m" ] || { entra $i && m="se puede bajar: bajar cerebro $i" || m="no entra en esta máquina"; }; [ "$i" = "$c" ] && m="$m · el que conviene acá"; di "  $i ($(mb_de $i) MB): $(para $i) — $m"; done
+    for f in $D/modelos/*.gguf; do [ -f "$f" ] && ! grep -qF "$T$(basename "$f")$T" "$CAT" && di "  propio: $(basename "$f")"; done
+    di "Para fijar uno: cerebro usar NOMBRE · para que elija solo: cerebro usar auto"
+}
+avisar() { : > $RUN/ia-cambiar; }
+bajar() {
+    filas "$1" | grep -q . || { di "No conozco el cerebro «$1». Escribí: cerebros"; return 1; }
+    entra "$1" || { di "El cerebro $1 no entra en esta máquina (tiene $RAM MB de RAM)."; return 1; }
+    esta "$1" && { di "El cerebro $1 ya está."; return 0; }
+    if [ -d $D/octopus ]; then L=$D/modelos; else di "No hay dónde guardarlo: hace falta un pendrive con OCTODATA o tener OCTOPUS instalado en el disco."; return 1; fi
+    mkdir -p $L; falta=$(filas "$1" | while IFS="$T" read -r i m r l a h u p; do [ -f "$L/$a" ] || echo $m; done | awk '{s+=$1} END {print s+0}')
+    hay=$(df -Pm $L | awk 'NR==2 {print $4}'); ya=$(du -cm $L/*.parcial 2>/dev/null | tail -1 | cut -f1); [ $((hay + ${ya:-0})) -gt $((falta + 300)) ] || { di "No alcanza el lugar: hacen falta $falta MB y quedan $hay MB."; return 1; }
+    filas "$1" > $RUN/bajar.$$
+    while IFS="$T" read -r i m r l a h u p; do
+        [ -f "$L/$a" ] && continue
+        n=0; while :; do
+            wget -q -c -T 60 -O "$L/$a.parcial" "$u" 2>$RUN/bajar.err </dev/null & w=$!; trap "kill $w 2>/dev/null; rm -f $RUN/bajar.$$; exit 1" TERM INT
+            while kill -0 $w 2>/dev/null; do sleep 2; k=$(du -m "$L/$a.parcial" 2>/dev/null | cut -f1); di "AVANCE ${k:-0} $m"; done
+            wait $w && break; n=$((n+1)); [ $n -ge 6 ] && { di "Se cortó la bajada: $(tail -1 $RUN/bajar.err | cut -c1-160). Lo bajado queda: pedímelo de nuevo y sigo desde ahí."; rm -f $RUN/bajar.$$; return 1; }; sleep 5
+        done
+        di "COMPROBANDO"; [ "$(sha256sum < "$L/$a.parcial" | cut -c1-64)" = "$h" ] || { rm -f "$L/$a.parcial" $RUN/bajar.$$; di "Vino dañado o cambiado (la huella no coincide): lo borré. No quedó nada instalado."; return 1; }
+        mv "$L/$a.parcial" "$L/$a"; sync
+    done < $RUN/bajar.$$
+    rm -f $RUN/bajar.$$ $RUN/bajar.err; avisar; di "Listo: el cerebro $1 quedó guardado y desde ahora funciona sin internet. Lo estoy cargando."
+}
+case "$1" in
+lista) lista;;
+cual) i=${2:-$(conviene)}; [ -n "$i" ] || { di "Esta máquina tiene poca RAM para una IA local ($RAM MB)."; exit 1; }; filas "$i" | grep -q . || { di "No conozco el cerebro «$i»."; exit 1; }; entra "$i" || { di "El cerebro $i no entra en esta máquina ($RAM MB de RAM)."; exit 1; }; esta "$i" && e=1 || e=0; printf '%s\t%s\t%s\t%s\n' "$i" "$(mb_de $i)" "$(para $i)" $e;;
+bajar) bajar "$2";;
+usar) if [ "$2" = auto ]; then rm -f $D/octopus/cerebro-elegido.txt $RUN/cerebro-elegido.txt; avisar; di "Vuelvo a elegir solo según la máquina."
+      else a=$(filas "$2" | head -1 | cut -f5); a=${a:-$2}; case "$a" in */*|.*) exit 2;; esac; donde "$a" >/dev/null || { di "No tengo ese cerebro. Escribí: cerebros"; exit 1; }
+           [ -d $D/octopus ] && e=$D/octopus || e=$RUN; echo "$a" > $e/cerebro-elegido.txt; avisar; di "Listo: uso $a. Tarda un rato en cargar."; fi;;
+borrar) a=$(filas "$2" | cut -f5); a=${a:-$2}; r=1; for x in $a; do case "$x" in */*|.*) exit 2;; esac; [ -f "$D/modelos/$x" ] && rm -f "$D/modelos/$x" && r=0; done; [ $r = 0 ] && { rm -f $D/octopus/cerebro-elegido.txt; avisar; di "Borrado: $2"; } || { di "Ese no está entre los bajados (los que vienen en la ISO no se pueden sacar)."; exit 1; };;
+*) sed -n '2,8p' "$0"; exit 2;;
+esac

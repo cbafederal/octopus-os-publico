@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OCTOPUS — Panel</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="programas.css">
+</head>
+<body>
+<div class="desktop">
+
+<aside class="sidebar" aria-label="Navegación principal">
+  <div class="side-heading"><img class="octo-glyph" src="iconos/inicio.svg" alt=""><div><strong>OCTOPUS</strong><small>Tu entorno. Tu control.</small></div></div>
+  <nav class="nav-list">
+    <a class="nav-item destacado enlace" href="ia.html"><img class="ico" src="iconos/ia.svg" alt="">OCTOPUS IA</a>
+    <button class="nav-item destacado" type="button" id="abrirProgramas"><img class="ico" src="iconos/desarrollo.svg" alt="">Mis programas</button>
+    <p class="nav-group">APLICACIONES</p>
+    <button class="nav-item" type="button" data-app="firefox"><img class="ico" src="iconos/firefox-generico.svg" alt="">Navegador</button>
+    <button class="nav-item" type="button" data-app="terminal"><img class="ico" src="iconos/terminal.svg" alt="">Terminal</button>
+    <button class="nav-item" type="button" data-app="files"><img class="ico" src="iconos/archivos.svg" alt="">Archivos</button>
+    <button class="nav-item" type="button" data-app="wifi"><img class="ico" src="iconos/wifi.svg" alt="">Wi-Fi</button>
+    <button class="nav-item" type="button" data-app="assistant"><img class="ico" src="iconos/ia.svg" alt="">Asistente en ventana</button>
+    <button class="nav-item" type="button" id="abrirConexion"><img class="ico" src="iconos/mcp.svg" alt="">Conectar con Claude</button>
+    <button class="nav-item" type="button" data-app="menu"><img class="ico" src="iconos/sistema.svg" alt="">Todas las aplicaciones</button>
+    <p class="nav-group">ENTORNOS · PRÓXIMAMENTE</p>
+    <button class="nav-item soon" type="button" disabled><img class="ico" src="iconos/cyber-lab.svg" alt="">Cyber Lab<span>pronto</span></button>
+    <button class="nav-item soon" type="button" disabled><img class="ico" src="iconos/desarrollo.svg" alt="">Desarrollo<span>pronto</span></button>
+    <button class="nav-item soon" type="button" disabled><img class="ico" src="iconos/oficina.svg" alt="">Oficina<span>pronto</span></button>
+    <button class="nav-item soon" type="button" disabled><img class="ico" src="iconos/multimedia.svg" alt="">Multimedia<span>pronto</span></button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="power"><button type="button" class="btn small" data-say="reiniciar">Reiniciar</button><button type="button" class="btn small danger" data-say="apagar">Apagar</button></div>
+    <span><span class="status-dot" id="footDot"></span>OCTOPUS OS</span><span id="version"></span>
+  </div>
+</aside>
+
+<main class="main-area">
+  <section class="welcome">
+    <div><p class="eyebrow">CENTRO DE OPERACIONES</p><h1 id="greeting">Hola</h1><p class="welcome-sub">¿Qué vamos a hacer hoy?</p></div>
+    <div class="local-pill"><span class="status-dot" id="connDot"></span><span id="connectionLabel">Conectando…</span></div>
+  </section>
+
+  <section class="agent card" aria-labelledby="agentTitle">
+    <div class="agent-head">
+      <img class="agent-avatar" src="iconos/ia.svg" alt="">
+      <div class="agent-ident"><h2 id="agentTitle">OCTOPUS IA</h2><p id="agentSub">Asistente del sistema</p></div>
+      <span class="state-pill" id="agentState">—</span>
+    </div>
+    <div class="agent-body" id="conversation" aria-live="polite"></div>
+    <section class="permission" id="permission" hidden aria-labelledby="permissionTitle">
+      <div class="permission-top"><span class="warning-icon">!</span><div><p class="eyebrow">TU AUTORIZACIÓN ES NECESARIA</p><h3 id="permissionTitle">Pedido de permiso</h3></div></div>
+      <dl><dt>Quién</dt><dd id="permWho">—</dd><dt>Detalle</dt><dd id="permReason">—</dd><dt>Riesgo</dt><dd id="permRisk">—</dd></dl>
+      <div class="permission-actions"><button type="button" class="btn" id="codePermission" hidden>Ver código</button><button type="button" class="btn danger" id="rejectPermission">Rechazar</button><button type="button" class="btn primary" id="allowPermission">Permitir una vez</button></div>
+    </section>
+    <form id="promptForm" class="composer">
+      <label class="sr-only" for="prompt">Escribí tu pedido</label>
+      <input id="prompt" type="text" maxlength="500" autocomplete="off" placeholder="Escribí lo que necesitás (o «ayuda» para ver los comandos)…">
+      <button class="send" type="submit" aria-label="Enviar">➤</button>
+    </form>
+    <div class="suggestions" aria-label="Sugerencias">
+      <button type="button" class="suggestion" data-say="hardware">¿Qué tiene esta computadora?</button>
+      <button type="button" class="suggestion" data-say="wifi">Redes Wi-Fi</button>
+      <button type="button" class="suggestion" data-say="informe wifi">Seguridad del Wi-Fi</button>
+      <button type="button" class="suggestion" data-say="escanear">Escanear mi red</button>
+      <button type="button" class="suggestion" data-poner="Creá un programa que ">Creá un programa que…</button>
+      <button type="button" class="suggestion" data-poner="Cambiá la barra de tareas: ">Cambiá el escritorio…</button>
+      <button type="button" class="suggestion" data-say="no anda el sonido, arreglalo">No anda el sonido</button>
+      <button type="button" class="suggestion" data-say="ayuda">Ayuda</button>
+    </div>
+  </section>
+
+  <section class="favorites card">
+    <div class="section-title"><div><p class="eyebrow">MANTENIMIENTO DEL EQUIPO</p></div></div>
+    <div class="favorite-grid">
+      <button class="favorite" type="button" data-say="diagnostico"><img class="fav-icon" src="iconos/configuracion.svg" alt=""><span>Diagnóstico</span></button>
+      <button class="favorite" type="button" data-say="revisá el equipo y arreglá lo que encuentres"><img class="fav-icon" src="iconos/ia.svg" alt=""><span>Que OCTOPUS lo arregle</span></button>
+      <button class="favorite" type="button" data-say="cambios"><img class="fav-icon" src="iconos/notificaciones.svg" alt=""><span>Cambios hechos</span></button>
+      <button class="favorite" type="button" data-say="deshacer"><img class="fav-icon" src="iconos/permiso.svg" alt=""><span>Deshacer el último</span></button>
+      <button class="favorite" type="button" data-say="actualizar octopus"><img class="fav-icon" src="iconos/configuracion.svg" alt=""><span>Actualizar OCTOPUS</span></button>
+      <button class="favorite" type="button" data-say="linux"><img class="fav-icon" src="iconos/terminal.svg" alt=""><span>Comandos permitidos</span></button>
+    </div>
+  </section>
+</main>
+
+<aside class="right-rail" aria-label="Estado del equipo">
+  <section class="widget system-widget">
+    <div class="widget-title"><h2>Sistema</h2><span class="live-tag" id="liveTag">—</span></div>
+    <div class="metric-grid">
+      <div class="metric"><div class="ring" id="cpuRing"><span id="cpuValue">—</span></div><b>CPU</b><small id="cpuDetail">No disponible</small></div>
+      <div class="metric"><div class="ring violet" id="ramRing"><span id="ramValue">—</span></div><b>RAM</b><small id="ramDetail">No disponible</small></div>
+      <div class="metric"><div class="ring moss" id="diskRing"><span id="diskValue">—</span></div><b>Guardado</b><small id="diskDetail">No disponible</small></div>
+    </div>
+    <div class="temperature"><span>Temperatura</span><b id="temperature">No disponible</b></div>
+  </section>
+  <section class="widget battery-widget"><div class="widget-title"><h2>Batería</h2><img class="mini-icon" src="iconos/bateria.svg" alt=""></div><div class="battery-row"><strong id="batteryValue">—</strong><span id="batteryState">No disponible</span></div><div class="meter"><i id="batteryMeter"></i></div></section>
+  <section class="widget connection-widget"><div class="widget-title"><h2>Conexiones</h2><img class="mini-icon" src="iconos/wifi.svg" alt=""></div><p><span class="status-dot" id="wifiDot"></span><b id="wifiName">Wi-Fi: no disponible</b></p><small id="wifiSignal">—</small><p class="ethernet" id="ethernet">Cable: no disponible</p></section>
+  <section class="widget mcp-widget"><div class="widget-title"><h2>IA y puerta MCP</h2><img class="mini-icon" src="iconos/mcp.svg" alt=""></div><p id="mcpStatus">Puerta MCP: no disponible</p><small id="mcpInfo">Los permisos los decide el broker; vos contestás.</small><p class="ai-line" id="aiStatus">IA: no disponible</p></section>
+  <section class="widget activity-widget"><div class="widget-title"><h2>Actividad reciente</h2><button type="button" class="text-button" id="activityButton">Más</button></div><ul id="activityList"><li>No hay actividad disponible.</li></ul></section>
+</aside>
+
+</div>
+<section class="prog-vista" id="progVista" hidden aria-labelledby="progTitulo">
+  <header class="prog-cab">
+    <div><p class="eyebrow">TUS HERRAMIENTAS</p><h1 id="progTitulo">Mis programas</h1></div>
+    <input class="prog-buscar" id="progBuscar" type="search" placeholder="Buscar…" autocomplete="off" aria-label="Buscar programas">
+    <button class="btn primary" type="button" id="progNuevo">Crear uno nuevo</button>
+    <button class="btn" type="button" id="progCerrar">Volver al inicio</button>
+  </header>
+  <div class="prog-lista" id="progLista"></div>
+</section>
+<section class="prog-fondo" id="progFondo" hidden>
+  <div class="prog-ventana" role="dialog" aria-modal="true" aria-labelledby="venTitulo">
+    <header><span class="prog-icono" id="venIcono"></span><div><h2 id="venTitulo"></h2><p id="venDesc"></p></div><button class="btn small" type="button" id="venCerrar" aria-label="Cerrar">✕</button></header>
+    <form id="venForm" novalidate><div class="prog-campos" id="venCampos"></div><div class="prog-botones"><span id="venEstado" role="status"></span><button class="btn primary" type="submit" id="venUsar"></button></div></form>
+    <pre class="prog-salida" id="venSalida" hidden></pre>
+    <form class="prog-mejorar" id="venMejorar" hidden><label for="venPedido">¿Qué le cambio?</label><textarea id="venPedido" maxlength="500" rows="3" placeholder="Ej.: que también muestre la ganancia"></textarea><button class="btn primary" type="submit">Pedir el cambio</button></form>
+    <footer><button class="btn small" type="button" id="venBotMejorar">Mejorar</button><button class="btn small" type="button" id="venCodigo">Ver código</button><button class="btn small" type="button" id="venAnterior">Versión anterior</button><button class="btn small danger" type="button" id="venBorrar">Borrar</button></footer>
+  </div>
+</section>
+<section class="prog-fondo" id="conFondo" hidden>
+  <div class="prog-ventana" role="dialog" aria-modal="true" aria-labelledby="conTitulo">
+    <header><span class="prog-icono"><img class="ico" src="iconos/mcp.svg" alt=""></span><div><h2 id="conTitulo">Conectar con Claude</h2><p>Deja que Claude de tu PC use OCTOPUS. Lo delicado te lo sigue preguntando acá.</p></div><button class="btn small" type="button" id="conCerrar" aria-label="Cerrar">✕</button></header>
+    <dl class="con-datos"><dt>Puerta</dt><dd id="conEstado">—</dd><dt>Dirección</dt><dd id="conIp">—</dd><dt>Huella</dt><dd id="conHuella">—</dd><dt>PC autorizadas</dt><dd id="conLlaves">—</dd></dl>
+    <p class="con-codigo" id="conCodigo" hidden></p>
+    <p class="con-ayuda" id="conAyuda" role="status"></p>
+    <footer><button class="btn primary" type="button" id="conPrender">Prender la puerta</button><button class="btn danger" type="button" id="conApagar">Apagar la puerta</button><button class="btn" type="button" id="conVincular">Vincular una PC nueva</button><button class="btn" type="button" id="conOlvidar">Olvidar las PC</button></footer>
+  </div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="tabla.js"></script>
+<script src="programas.js"></script>
+<script src="conexion.js"></script>
+</body>
+</html>

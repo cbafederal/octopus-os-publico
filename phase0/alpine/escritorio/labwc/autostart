@@ -1,0 +1,4 @@
+( umask 077; printf %s "$DBUS_SESSION_BUS_ADDRESS" > /run/persona/bus )
+/octopus/bin/octo-barra &
+# la luz de la reparación: espera sin gastar nada y corre solo cuando octo-cuida arregló algo
+( while sleep 1; do [ -e /run/octopus/luz ] && inotifyd /octopus/bin/octo-luces /run/octopus/luz:w >/dev/null 2>&1; done ) &
