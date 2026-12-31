@@ -3,21 +3,21 @@
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:15px/1.45 "Inter Variable",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 body{background:radial-gradient(900px 620px at 82% 72%,rgba(255,178,128,.42) 0%,transparent 62%),radial-gradient(1100px 700px at 30% 40%,rgba(201,122,148,.30) 0%,transparent 65%),linear-gradient(#2b2350,#5a3f78 52%,#231d44) fixed;min-height:100vh}
 /* borde que brilla mientras trabaja (estilo Apple Intelligence) */
-#brillo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:50}
-#brillo::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from var(--a,0deg),#ff7ab8,#ffb36b,#6be3ff,#8b7bff,#ff6bd6,#ff7ab8);animation:gira 4s linear infinite;filter:blur(18px)}
+#brillo{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;z-index:50}
+#brillo::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from var(--a,0deg),#ff7ab8,#ffb36b,#6be3ff,#8b7bff,#ff6bd6,#ff7ab8);filter:blur(18px)}
 #brillo{-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:7px;overflow:hidden}
-body.trabajando #brillo{opacity:1}
+body.trabajando #brillo{opacity:1;visibility:visible}body.trabajando #brillo::before{animation:gira 4s steps(48) infinite}      /* solo mientras trabaja: andando siempre, aunque no se viera, gastaba un núcleo entero */
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes gira{to{--a:360deg}}
 header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:14px 18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(27,20,48,.45);border-bottom:1px solid var(--borde)}
 .logo{font-weight:700;letter-spacing:.14em;font-size:13px}
 .chip{font-size:12px;color:var(--suave);border:1px solid var(--borde);border-radius:99px;padding:3px 10px}
-header .esp{flex:1}
+header .esp{flex:1}#privado{color:#14101f;background:var(--espera);border-color:transparent;font-weight:600}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .boton{background:var(--card);border:1px solid var(--borde);border-radius:18px;padding:8px 14px}
 .boton:hover{background:rgba(255,255,255,.1)}
 .boton.prim{background:var(--acento);color:#14101f;border-color:transparent;font-weight:600}
-#feed{max-width:820px;margin:0 auto;padding:18px 16px 190px;display:flex;flex-direction:column;gap:12px}
+#feed{max-width:820px;margin:0 auto;padding:18px 16px calc(var(--abajo,166px) + 24px);display:flex;flex-direction:column;gap:12px}
 .yo{align-self:flex-end;max-width:80%;background:linear-gradient(135deg,#7657d8,#9a4fb5);padding:10px 14px;border-radius:20px 20px 6px 20px;white-space:pre-wrap}
 .ia{align-self:flex-start;max-width:92%;background:var(--card);border:1px solid var(--borde);padding:10px 14px;border-radius:20px 20px 20px 6px;white-space:pre-wrap}
 .tarjeta{background:var(--card);border:1px solid var(--borde);border-radius:24px;padding:14px;backdrop-filter:blur(12px)}
@@ -39,6 +39,7 @@ pre.codigo{margin:0;max-height:380px;overflow:auto;background:rgba(12,9,26,.72);
 .pregunta>div:nth-child(2){white-space:pre-line;overflow-wrap:anywhere}
 .pregunta .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pensando{color:var(--suave);font-size:13px;white-space:pre-wrap;max-height:90px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 40%)}
+.pregunta,#elegirArchivo{scroll-margin-bottom:calc(var(--abajo,190px) + 14px)}.pregunta .det{color:var(--suave);font-size:13px;margin-top:4px}
 #abajo{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 18px;z-index:20;background:linear-gradient(transparent,rgba(27,20,48,.86) 45%)}
 /* OCTO vivo: grande en la bienvenida; en la charla aparece chico solo mientras trabaja, y se esconde si estás escribiendo (pedido de Nicolás, 2026-12-27) */
 #octoGrande{width:min(270px,64vw);margin:0 auto 6px}#octoGrande>svg,#octo>svg{display:block;width:100%;height:auto;overflow:visible}
@@ -49,7 +50,9 @@ pre.codigo{margin:0;max-height:380px;overflow:auto;background:rgba(12,9,26,.72);
 #fiesta .regalo{position:relative;display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:22px;border:1px solid var(--borde);background:#2b2148;color:#fff;pointer-events:auto;animation:sube .5s cubic-bezier(.2,1.5,.4,1) .35s backwards}#fiesta .icono{font-size:24px}
 @keyframes sube{from{opacity:0;translate:0 60px}}@keyframes baila{25%{rotate:-7deg}75%{rotate:7deg}}@keyframes burbuja{10%{opacity:1}to{opacity:0;translate:var(--x) var(--y)}}
 @media(max-width:480px){#octo{width:78px}#vivo{gap:8px}}
-#fase{max-width:820px;margin:0 auto 8px;min-height:20px;font-size:13px;padding-left:8px;background:linear-gradient(90deg,var(--suave) 30%,#fff 50%,var(--suave) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilla 2s linear infinite}
+#linea{max-width:820px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;min-height:20px}#tiempo{font-size:13px;color:var(--suave);white-space:nowrap}#cortar{margin-left:auto}#cortar[hidden],#trabajo:not([hidden])~#linea #cortar{display:none}
+#enCola{max-width:820px;margin:0 auto 8px;font-size:13px;color:var(--suave);padding-left:8px}#enCola button{margin-left:10px}
+#fase{min-height:20px;font-size:13px;padding-left:8px;background:linear-gradient(90deg,var(--suave) 30%,#fff 50%,var(--suave) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}body.trabajando #fase:not(:empty){animation:brilla 2s steps(40) infinite}
 @keyframes brilla{to{background-position:-200% 0}}
 #trabajo{max-width:820px;margin:0 auto 8px;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;border-radius:18px;background:rgba(46,36,74,.72);border:1px solid var(--borde);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 #trabajo[hidden]{display:none}
@@ -66,6 +69,9 @@ body.trabajando #barra{border-color:rgba(139,123,255,.6)}
 #texto{flex:1;resize:none;border:0;outline:0;background:none;color:var(--txt);font:inherit;max-height:160px;padding:7px 0}
 .redondo{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
 #enviar{background:var(--acento);color:#14101f}
+#clip{background:url("clip.svg") center/20px no-repeat;margin-left:-8px}#clip:hover{background-color:rgba(255,255,255,.12)}#clip[hidden]{display:none}
+#adjunto{max-width:820px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 16px;border-radius:18px;background:#2e244a;border:1px solid var(--borde);font-size:13.5px}#adjunto[hidden]{display:none}#adjunto span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#elegirArchivo input{width:100%;margin:10px 0;padding:9px 14px;border-radius:18px;border:1px solid var(--borde);background:rgba(255,255,255,.10);color:var(--txt);font:inherit}#elegirArchivo .lista{max-height:min(320px,40vh);overflow:auto}#elegirArchivo .uno{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;overflow-wrap:anywhere}#elegirArchivo .uno:hover,#elegirArchivo .uno:focus-visible{background:rgba(255,255,255,.12)}#elegirArchivo .uno small{display:block;color:var(--suave)}
 #mic.oye{background:var(--mal);color:#fff}
 #lado{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:rgba(38,29,62,.90);backdrop-filter:blur(30px);border-left:1px solid var(--borde);transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;z-index:40;overflow:auto;padding:18px}
 #lado.abierto{transform:none;visibility:visible}
@@ -120,3 +126,8 @@ legend{padding:0;margin-bottom:6px}
 @media(max-width:480px){header{padding:10px 12px;gap:6px}.logo{display:none}header .boton{padding:7px 10px;white-space:nowrap}}
 html{overflow-x:clip}
 .yo,.ia,.prueba,.tarjeta{overflow-wrap:anywhere}#feed>*{min-width:0}
+.llavecita{display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-3px;background:url("llave.svg") center/contain no-repeat}
+#claveIA .cabeza,#claveIA .pegar,#claveIA .elegir,#claveIA .otras{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#claveIA .cabeza{justify-content:space-between}#claveIA .det{color:var(--suave);font-size:13px;margin:6px 0}#claveIA .det.mal{color:var(--mal)}
+#claveIA .elegir{margin:10px 0 2px}#claveIA .elegida{border-color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}#claveIA .pasos{padding-left:22px;margin:8px 0}#claveIA .pasos li{margin-bottom:10px}
+#claveIA input{flex:1;min-width:200px;margin-top:6px;padding:9px 14px;border-radius:18px;border:1px solid var(--borde);background:rgba(255,255,255,.10);color:var(--txt);font:inherit}#claveIA .otras{border-top:1px solid var(--borde);padding-top:10px}
+#claveIA{scroll-margin-bottom:104px;scroll-margin-top:80px}

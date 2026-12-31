@@ -1,6 +1,6 @@
 #!/bin/sh
 # octo-ventana ia | panel | brazos | programas | programa NOMBRE: abre las pantallas de OCTOPUS como ventanas comunes (Firefox sin barras, un solo
-# perfil "octopus-ia" para todas). Si la ventana ya está abierta, la trae al frente. La clave del panel va por el perfil (0700), no por la
+# perfil "octopus-ia" para todas). Si la ventana ya está abierta o se está abriendo, la trae al frente: varios clics no dejan varias iguales. La clave del panel va por el perfil (0700), no por la
 # línea de comandos. Con poca RAM no hay panel: se muestra la ventana del asistente.
 export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/persona} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0} MOZ_ENABLE_WAYLAND=1
@@ -11,24 +11,30 @@ case "$1" in
 ia) pag=ia.html tit="OCTOPUS IA" ;;
 panel) pag=index.html tit="OCTOPUS — Panel" ;;
 brazos) pag=brazos.html tit="OCTOPUS — Brazos" ;;
-programas) pag="ia.html?programas" tit="" ;;
+programas) pag="ia.html?programas" tit="OCTOPUS — Mis programas" ;;
 programa) nom=$2; case "$nom" in ''|*[!a-z0-9_]*) exit 1 ;; esac; pag=programa.html
     tit=$(sed -n 's/^Name=//p' "$HOME/.local/share/applications/octopus-prog-$nom.desktop" 2>/dev/null | head -1) ;;
 *) exit 1 ;;
 esac
 abiertas() { lswt 2>/dev/null | grep '^octopus-ia '; }
-if [ -n "$tit" ]; then                             # el título que muestra Firefox puede llevar " — Mozilla Firefox" al final
-    for t in "$tit" "$tit — Mozilla Firefox"; do wlrctl toplevel focus app_id:octopus-ia title:"$t" 2>/dev/null && exit 0; done
-fi
+esta() {                                           # esta focus | find. El título que muestra Firefox puede llevar " — Mozilla Firefox" al final
+    [ -n "$tit" ] || return 1
+    for t in "$tit" "$tit — Mozilla Firefox"; do wlrctl toplevel $1 app_id:octopus-ia title:"$t" 2>/dev/null && return 0; done; return 1
+}
+# hasta que la página no pone su título no se la puede reconocer: el que abre guarda el turno hasta ahí, y los demás clics esperan y la encuentran
+esperar() { i=0; while [ $i -lt 90 ] && ! esta find && pgrep -f -- "--profile $P" >/dev/null; do sleep 1; i=$((i+1)); done; }
+esta focus && exit 0
 exec 9>/run/persona/ventana.lock; flock 9 || exit 1
+esta focus && exit 0                               # la abrió otro clic mientras este esperaba
 if pgrep -f -- "--profile $P" >/dev/null; then     # ya anda (o está abriendo): otra ventana en el mismo Firefox
     i=0; while [ $i -lt 60 ] && ! abiertas >/dev/null; do sleep 1; i=$((i+1)); done
-    if [ -n "$tit" ]; then for t in "$tit" "$tit — Mozilla Firefox"; do wlrctl toplevel focus app_id:octopus-ia title:"$t" 2>/dev/null && exit 0; done; fi
-    exec firefox --name octopus-ia --profile "$P" --new-window "$U/$pag${nom:+#p=$nom}" 9>&- >/dev/null 2>&1
+    esta focus && exit 0
+    firefox --name octopus-ia --profile "$P" --new-window "$U/$pag${nom:+#p=$nom}" 9>&- >/dev/null 2>&1 &
+    esperar; esta find; exit $?                    # octo-abriendo avisa si no abrió
 fi
 mkdir -p "$P/chrome"; chmod 700 "$P"
 { cat /etc/octopus/inicio/user.js
   printf 'user_pref("browser.startup.homepage", "%s/%s#t=%s%s");\n' "$U" "$pag" "$(cat $T)" "${nom:+&p=$nom}"; } > "$P/user.js"
 cp /etc/octopus/inicio/userChrome.css "$P/chrome/userChrome.css"
 firefox --name octopus-ia --profile "$P" 9>&- >/run/persona/ventana.log 2>&1 &
-i=0; while [ $i -lt 60 ] && ! abiertas >/dev/null; do sleep 1; i=$((i+1)); done
+sleep 1; esperar; esta find

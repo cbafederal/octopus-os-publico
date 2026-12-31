@@ -1,11 +1,28 @@
 #!/bin/sh
-# octo-guardar ver: aviso para la barra («Sin guardar») cuando se arrancó del pendrive y todavía no hay OCTODATA.
+# octo-guardar ver: aviso para la barra («Sin guardar») cuando se arrancó del pendrive y todavía no hay OCTODATA, falla, o se arrancó en limpio.
 # octo-guardar: pregunta en una ventana y, si el dueño dice que sí, octo-escritorio (root) prepara el pendrive. Es un botón del dueño: la IA no lo puede apretar.
 export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin
-falta() { grep -q '^estado=sin_particion' /run/octopus/persist.txt 2>/dev/null; }
-if [ "$1" = ver ]; then falta && echo '{"text":"Sin guardar","tooltip":"Lo que hagas se pierde al apagar. Tocá para guardar en el pendrive."}' || echo '{"text":"","class":"nada"}'; exit 0; fi
-falta || exit 0; R=/run/octopus/guardado.txt
-yad --center --width=460 --title="Guardar en el pendrive" --button="Ahora no:1" --button="Sí, guardar:0" --text="Para que tus programas, el Wi-Fi, las notas y la configuración queden al apagar, preparo el espacio libre de este pendrive.\n\nSolo escribo en el pendrive de OCTOPUS, nunca en el disco de la computadora. Si en ese espacio libre había algo viejo, se pierde." || exit 0
-v=$(stat -c %Y $R 2>/dev/null); echo guardar > /run/octopus/sesion/pedido
-i=0; while [ $i -lt 90 ]; do sleep 1; [ -s $R ] && [ "$(stat -c %Y $R)" != "$v" ] && break; i=$((i+1)); done
-yad --center --width=460 --title="Guardar en el pendrive" --button="Listo:0" --text="$(cat $R 2>/dev/null || echo 'No tuve respuesta. Probá de nuevo.')"
+E=$(sed -n '1s/^estado=\([a-z_]*\).*/\1/p' /run/octopus/persist.txt 2>/dev/null)
+case "$E" in
+sin_particion) t="Lo que hagas se pierde al apagar. Tocá para guardar en el pendrive." ;;
+solo_lectura|error_montaje) t="El pendrive está fallando y quedó solo para leer. Lo de ahora no se guarda." ;;
+limpio) t="Arrancaste en limpio: no se lee ni se toca lo guardado. Reiniciá para volver a lo tuyo." ;;
+*) t="" ;;
+esac
+if [ "$1" = ver ]; then [ -n "$t" ] && echo "{\"text\":\"Sin guardar\",\"tooltip\":\"$t\"}" || echo '{"text":"","class":"nada"}'; exit 0; fi
+[ -n "$t" ] || exit 0; R=/run/octopus/guardado.txt; D=/run/octopus/guardar-duda.txt
+ventana() { yad --center --width=460 --title="Guardar en el pendrive" "$@"; }
+[ "$E" = sin_particion ] || { ventana --button="Listo:0" --text="$t"; exit 0; }
+pedir() {
+    v=$(stat -c %Y $R 2>/dev/null); echo $1 > /run/octopus/sesion/pedido
+    i=0; while [ $i -lt 240 ]; do sleep 1; [ -s $R ] && [ "$(stat -c %Y $R)" != "$v" ] && break; i=$((i+1)); done
+}
+ventana --button="Ahora no:1" --button="Sí, guardar:0" --text="Para que tus programas, el Wi-Fi, las notas y la configuración queden al apagar, preparo el espacio libre de este pendrive.\n\nSolo escribo en el pendrive de OCTOPUS, nunca en el disco de la computadora. Si en ese espacio libre había algo viejo, se pierde." || exit 0
+pedir guardar
+if [ -s $D ]; then
+    ventana --button="No, dejalo así:1" --button="Sí, borrar esa partición y guardar:0" --text="<b>Al final del pendrive ya hay una partición de $(cat $D) MB</b> que quedó sin terminar o no reconozco.\n\nPara guardar ahí hay que prepararla de nuevo. <b>Lo que tenga adentro se pierde</b>; el resto del pendrive y el disco de la computadora no se tocan." || exit 0
+    pedir guardar-terminar
+fi
+ventana --button="Listo:0" --text="$(cat $R 2>/dev/null || echo 'No tuve respuesta. Probá de nuevo.')"
+grep -q "^estado=montado" /run/octopus/persist.txt 2>/dev/null && octo-luces guarda:guardar >/dev/null 2>&1      # solo si quedó guardando de verdad
+exit 0

@@ -1,0 +1,42 @@
+#!/bin/sh
+# octo-pendrive barra: el pendrive enchufado, en la barra (JSON de waybar). Si acaba de aparecer uno, abre además la ventana que dice qué es y qué se puede hacer.
+# octo-pendrive ver [ID]: esa ventana: abrirlo, sacarlo, o ir a Brazos para usarlo o vaciarlo. Vaciar se decide allá, viendo qué tiene.
+# La lista la escribe octo_brazos.py (root) en /run/octopus/pendrives.txt: id, nombre, tamaño, estado y carpeta, separados por tabulaciones.
+export PATH=/octopus/bin:/usr/sbin:/usr/bin:/sbin:/bin; L=/run/octopus/pendrives.txt; N=/run/octopus/pendrive-nuevo; V=/run/persona/pendrive-visto; T="$(printf '\t')"
+if [ "$1" = barra ]; then
+    n=$(grep -c . $L 2>/dev/null)
+    if [ "${n:-0}" -gt 0 ]; then
+        IFS="$T" read -r id nom tam est ruta < $L; nom=$(printf %s "$nom" | tr -d '"\\<>&'); [ "$n" -gt 1 ] && { x="$n pendrives"; nom="$n pendrives enchufados"; } || x=Pendrive
+        echo "{\"text\":\"$x\",\"tooltip\":\"$nom. Tocá para abrirlo, sacarlo o prepararlo.\"}"
+    else echo '{"text":"","class":"nada"}'; fi
+    m=$(stat -c %Y $N 2>/dev/null); id=$(cat $N 2>/dev/null)
+    if [ -n "$m" ] && [ "$m" != "$(cat $V 2>/dev/null)" ]; then echo "$m" > $V; grep -q "^$id$T" $L && { octo-pendrive ver "$id" >/dev/null 2>&1 & }; fi
+    exit 0
+fi
+ventana() { yad --center --width=460 --title="Pendrive" "$@"; }
+pide() { wget -q -O /dev/null --header "X-Octopus-Token: $(cat /run/persona/panel.token)" --header "Content-Type: application/json" --post-data "$1" http://127.0.0.1:7070/api/brazos; }
+id=$2
+if [ -z "$id" ]; then
+    case "$(grep -c . $L 2>/dev/null)" in ""|0) exit 0 ;; 1) id=$(cut -f1 $L) ;; *)
+        id=$(awk -F"$T" '{print $1; print $2; print $3}' $L | yad --center --width=460 --height=260 --title="Pendrives" --list --column=id --column="Pendrive" --column="Tamaño" --hide-column=1 --print-column=1 --separator="" --button="Cerrar:1" --button="Elegir:0") || exit 0 ;; esac
+fi
+IFS="$T" read -r id nom tam est ruta <<F
+$(grep "^$id$T" $L)
+F
+[ -n "$id" ] || exit 0; nom=$(printf %s "$nom" | tr -d '<>&\\')
+[ "$est" = sacar ] && { ventana --button="Listo:0" --text="Ya podés sacar «$nom»."; exit 0; }
+[ "$est" = vaciando ] && { ventana --button="Listo:0" --text="Estoy vaciando «$nom». No lo saques: el avance se ve en Brazos."; exit 0; }
+case "$est" in
+brazo) d="Es uno de mis brazos: guarda cosas de OCTOPUS. Lo podés mirar, pero ahí escribo yo." ;;
+libre) d="Lo podés usar para tus archivos o para guardar mis brazos." ;;
+*) d="Para usarlo con OCTOPUS puede hacer falta vaciarlo. En Brazos te digo por qué y qué tiene." ;;
+esac
+set -- --button="Sacar:3" --button="Usarlo o vaciarlo:2"; [ -n "$ruta" ] && set -- "$@" --button="Abrir:0"
+ventana --timeout=40 "$@" --text="<b>$nom</b> · $tam\n\n$d"
+case $? in
+0) [ -n "$ruta" ] && exec pcmanfm "$ruta" ;;
+2) exec octo-ventana brazos ;;
+3) pide "{\"accion\":\"sacar\",\"disco\":\"$id\"}"; i=0
+   while [ $i -lt 25 ]; do sleep 1; e=$(grep "^$id$T" $L | cut -f4); { [ -z "$e" ] || [ "$e" = sacar ]; } && { ventana --timeout=20 --button="Listo:0" --text="Ya podés sacar «$nom»."; exit 0; }; i=$((i+1)); done
+   ventana --button="Listo:0" --text="Todavía está en uso. Cerrá lo que tengas abierto de «$nom» y probá de nuevo." ;;
+esac

@@ -47,8 +47,8 @@ static GtkWidget *icono(const char *n, int px) {                    /* nombre de
 static void nombre_accesible(GtkWidget *w, const char *n) { atk_object_set_name(gtk_widget_get_accessible(w), n); gtk_widget_set_tooltip_text(w, n); }
 static void cerrar(void) { gtk_main_quit(); }
 static void lanzar(const char *cmd) {
-    char *a[] = {"setsid", "sh", "-c", (char *)cmd, NULL};
-    g_spawn_async(g_get_home_dir(), a, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL); cerrar();
+    char *con = g_strconcat(BIN "octo-abriendo ", cmd, NULL), *a[] = {"setsid", "sh", "-c", con, NULL};      /* marca «Abriendo…» en la barra */
+    g_spawn_async(g_get_home_dir(), a, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL); g_free(con); cerrar();
 }
 static void al_tocar(GtkWidget *w, gpointer d) { (void)w; lanzar(d); }
 static char *correr(char **a) { char *o = NULL; if (!g_spawn_sync(NULL, a, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, &o, NULL, NULL, NULL)) return NULL; return o; }

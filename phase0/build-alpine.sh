@@ -5,7 +5,7 @@
 # Requiere lo de build-x86_64.sh (sin llama-server), squashfs-tools y red a dl-cdn.alpinelinux.org la primera vez.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.25.0
+VERSION=0.25.4
 C64="-m64 -O2 -static -s -Wno-format-truncation"
 C32="-m32 -march=i686 -Os -static -s -Wno-format-truncation"
 python3 tools/gen_font.py shell/font.h

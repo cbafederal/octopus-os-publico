@@ -22,3 +22,12 @@ a.boton{color:inherit;text-decoration:none}
 .renglon{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--borde)}.renglon:first-child{border-top:0}.renglon>div{flex:1;min-width:0}.renglon.no{opacity:.75}.renglon .usa{color:var(--ok);font-size:13px;white-space:nowrap}
 :is(button,a,summary):focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:900px){#mar{grid-template-columns:minmax(0,1fr)}}
+#lugares{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,300px));justify-content:center;gap:12px;width:100%;margin-top:14px;text-align:left}#lugares[hidden]{display:none}
+.lugar{padding:14px 16px;border-radius:18px;display:flex;flex-direction:column}.lugar h2{margin:0;font-size:16px;font-weight:650;overflow-wrap:anywhere}#ahora .lugar p{margin:4px 0 0;font-size:13.5px}.lugar .barra{margin-top:8px}.lugar .barra i{background:var(--ok)}.lugar .barra i.falta{background:var(--espera)}
+.lugar .fila{margin-top:auto;padding-top:12px;align-items:center}.lugar.este{outline:2px solid var(--ok)}.lugar.no{opacity:.8}#ahora .lugar .aviso{color:var(--espera)}.lugar .usa{color:var(--ok);font-size:13px}
+.br.bajando .punta{animation:late 1.6s ease-in-out infinite}body.quieto .br.bajando .punta{animation-duration:3s;animation-timing-function:steps(2)}
+/* al completar: el pulpo "despierta" — se ilumina y mece (el dibujo no cambia; cuando esté la lámina con ojos abiertos, va acá) */
+body.completo #luz{animation:despierto 2.4s ease-in-out infinite}@keyframes despierto{0%,100%{opacity:.55}50%{opacity:1}}
+body.completo #agua{animation:mecer 6s ease-in-out infinite;transform-origin:50% 30%}@keyframes mecer{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+body.completo #brazos .br.listo .punta{animation:vivo 2.6s ease-in-out infinite}@keyframes vivo{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+body.completo.quieto #luz,body.completo.quieto #agua,body.completo.quieto .br.listo .punta{animation:none}

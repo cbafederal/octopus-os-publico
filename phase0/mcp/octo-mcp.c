@@ -128,6 +128,9 @@ static cJSON *resultado_texto(const char *texto, int es_error) {
 }
 
 /* ---------- métodos MCP ---------- */
+#define EXTENSION "1.2.0"                                               /* la de extension/manifest.json */
+static char ext_vieja[300];                                            /* se le dice a Claude una vez por conexión, junto con la primera respuesta: así lo ve también quien tiene una anterior */
+static long num_version(const char *v) { int a = 0, b = 0, c = 0; if (v) sscanf(v, "%d.%d.%d", &a, &b, &c); return a * 1000000L + b * 1000L + c; }
 static cJSON *m_initialize(cJSON *params) {
     const char *pedida = cJSON_GetStringValue(cJSON_GetObjectItem(params, "protocolVersion"));
     const char *ver = VERSIONES[1];
@@ -138,6 +141,8 @@ static cJSON *m_initialize(cJSON *params) {
         for (char *c = cliente; *c; c++) if (*c == '\n' || *c == '\t' || *c == '=') *c = ' ';
     }
     reg("conexion", ver);
+    { const char *ve = cJSON_GetStringValue(cJSON_GetObjectItem(cJSON_GetObjectItem(params, "clientInfo"), "version")); ext_vieja[0] = 0;
+      if (nom && strstr(nom, "OCTOPUS)") && num_version(ve) < num_version(EXTENSION)) { snprintf(ext_vieja, sizeof ext_vieja, "\n\n[Aviso para el usuario: la extensión de Claude en esa PC es la %.12s y ya está la " EXTENSION ". Con una vieja pueden faltar herramientas: conviene instalar octopus-" EXTENSION ".mcpb.]", ve ? ve : "?"); reg("extension_vieja", ve ? ve : "?"); } }
     cJSON *r = cJSON_CreateObject();
     cJSON_AddStringToObject(r, "protocolVersion", ver);
     cJSON *cap = cJSON_AddObjectToObject(r, "capabilities");
@@ -145,7 +150,7 @@ static cJSON *m_initialize(cJSON *params) {
     cJSON *si = cJSON_AddObjectToObject(r, "serverInfo");
     cJSON_AddStringToObject(si, "name", "octopus-os");
     cJSON_AddStringToObject(si, "title", "OCTOPUS OS");
-    cJSON_AddStringToObject(si, "version", VERSION);
+    cJSON_AddStringToObject(si, "version", VERSION); cJSON_AddStringToObject(si, "extension", EXTENSION);
     cJSON_AddStringToObject(r, "instructions",
         "Estás operando OCTOPUS OS, un sistema operativo hecho para que lo usen las IA. La persona es la dueña y "
         "da los permisos. Cada herramienta es un tentáculo del sistema. Las marcadas [pide permiso] esperan que el "
@@ -245,6 +250,7 @@ static cJSON *m_tools_call(FILE *out, cJSON *id, cJSON *params) {
     }
     int rc = ejecutar_con(a->nombre, dato, codigo, res, sizeof res);
     size_t l = strlen(res); while (l && res[l - 1] == '\n') res[--l] = 0;
+    if (ext_vieja[0] && l + sizeof ext_vieja < sizeof res) { strcpy(res + l, ext_vieja); ext_vieja[0] = 0; }
     char det[300]; snprintf(det, sizeof det, "%s %s %.150s", a->nombre, rc ? "fallo" : "ok", dato); reg("accion", det);
     return resultado_texto(res[0] ? res : (rc ? "falló sin detalle" : "hecho"), rc != 0);
 }

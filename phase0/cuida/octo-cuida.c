@@ -1,5 +1,6 @@
 /* octo-cuida: OCTOPUS se controla y se repara solo. Sin internet, sin cerebro y sin preguntar cuando el arreglo es seguro.
  *   octo-cuida servicio   root, lo levanta octo-init desde /mnt/base (la copia sana y de solo lectura del sistema): aunque se rompa lo instalado, él anda
+ *   octo-cuida aceptar    lo que el dueño cambió con sudo (octo-admin correr) queda anotado como suyo y no se repone. Con un sudo abierto no se toca ningún archivo
  *   octo-cuida una        una pasada, y dice qué encontró
  *   octo-cuida lista      qué reparó   ·   octo-cuida barra   lo mismo para la barra (JSON de waybar)
  * Cada arreglo se comprueba; si no quedó, se dice. Nunca pisa lo que cambió el dueño: un archivo de un paquete solo se repone si no coincide con lo que apk instaló.
@@ -38,6 +39,15 @@ static void luz(int ok, const char *m) {
 }
 static void anotar(int ok, const char *f, ...) {
     char m[600], h[40]; va_list a; va_start(a, f); vsnprintf(m, sizeof m, f, a); va_end(a);
+    /* una reparación que se repite no es una reparación: a la tercera igual en 10 minutos se dice así, y se calla media hora */
+    static struct { char m[600]; int n; double t, calla; } R[16]; static unsigned sig;
+    if (ok) {
+        unsigned i = 0; while (i < 16 && strcmp(R[i].m, m)) i++;
+        if (i == 16) { i = sig++ % 16; snprintf(R[i].m, sizeof R[i].m, "%s", m); R[i].n = 0; R[i].t = ahora(); R[i].calla = 0; }
+        if (ahora() < R[i].calla) return;
+        if (R[i].calla || ahora() - R[i].t > 600) { R[i].n = 0; R[i].t = ahora(); R[i].calla = 0; }
+        if (++R[i].n >= 3) { R[i].calla = ahora() + 1800; ok = 0; char x[600]; snprintf(x, sizeof x, "Esto se vuelve a romper cada vez que lo arreglo, así que no está reparado: %.440s", m); snprintf(m, sizeof m, "%s", x); }
+    }
     time_t t = time(0); strftime(h, sizeof h, "%Y-%m-%d %H:%M", localtime(&t)); ok ? hechas++ : falladas++;
     const char *d[] = {LOG, access("/data/octopus", F_OK) ? NULL : LOGD};
     for (int i = 0; i < 2; i++) { FILE *g = d[i] ? fopen(d[i], "a") : NULL; if (g) { fprintf(g, "%s\t%s\t%.0f\t%s\n", h, ok ? "ok" : "no", ahora(), m); fclose(g); chmod(d[i], 0644); } }
@@ -95,6 +105,7 @@ static void lanzar(const char *cmd) {
     for (int i = 3; i < 64; i++) close(i);
     execl(access("/bin/sh", X_OK) ? BASE "/bin/sh" : "/bin/sh", "sh", "-c", cmd, (char *)0); _exit(127);
 }
+static double callado;                                                 /* hasta cuándo no contar que se reabre algo que cerré yo (al revisar el pendrive) */
 static void servicios(void) {
     for (struct serv *s = SERV; s->nom; s++) {
         int c = 0, pid = proceso(s->busca, &c); double t = ahora();
@@ -105,23 +116,25 @@ static void servicios(void) {
         if (!s->caidas++) s->primera = t;
         lanzar(s->cmd); int ok = 0; for (int i = 0; i < 20 && !(ok = proceso(s->busca, NULL) > 0); i++) usleep(300000);
         if (ok) { sleep(1); ok = proceso(s->busca, NULL) > 0; }
-        if (ok) { s->visto = 1; anotar(1, "Se había caído %s. Ya está andando de nuevo.", s->nom); s->prox = s->caidas >= 5 ? t + 300 : 0; }
+        if (ok) { s->visto = 1; if (t < callado) { s->caidas = 0; continue; } anotar(1, "Se había caído %s. Ya está andando de nuevo.", s->nom); s->prox = s->caidas >= 5 ? t + 300 : 0; }
         else { s->prox = t + (s->caidas >= 3 ? 300 : 10); if (s->caidas == 3) anotar(0, "No pude levantar %s. Sigo probando cada 5 minutos.", s->nom); }
     }
 }
 /* las pantallas: que el proceso exista no alcanza, tiene que contestar. Si no, se corta y octo-escritorio abre otro */
-static int contesta(int puerto) {
+static int mem_baja(void) { FILE *f = fopen("/proc/meminfo", "r"); char k[64]; long v; int r = 0; while (f && fscanf(f, "%63s %ld kB", k, &v) == 2) if (!strcmp(k, "MemAvailable:")) { r = v < 250000; break; } if (f) fclose(f); return r; }
+static int contesta(int seg, int puerto) {
     int s = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0), ok = 0; struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons((uint16_t)puerto), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-    struct timeval t = {6, 0}; setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &t, sizeof t); setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof t); char b[16];
+    struct timeval t = {seg, 0}; setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &t, sizeof t); setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof t); char b[16];
     if (!connect(s, (struct sockaddr *)&a, sizeof a) && send(s, "GET / HTTP/1.0\r\n\r\n", 18, MSG_NOSIGNAL) == 18) ok = recv(s, b, sizeof b, 0) > 0;
     close(s); return ok;
 }
 static void pantallas(void) {
     static int mal, visto; int pid = proceso("octo-panel", NULL);
-    if (pid && contesta(7070)) { if (mal >= 2) anotar(1, "Las pantallas de OCTOPUS no contestaban y las volví a abrir."); mal = 0; visto = 1; return; }
-    if (!visto) return;
-    if (++mal == 2 || mal == 6) { if (pid) kill(pid, SIGKILL); }
-    if (mal == 12) anotar(0, "Las pantallas de OCTOPUS no contestan y no pude volver a abrirlas. Probá reiniciar.");
+    int ocupado = !access("/run/octopus/bajando", F_OK) || mem_baja();      /* bajando los brazos, o con poca RAM libre: está lento, no caído. No lo mato: empeoraría */
+    if (pid && contesta(ocupado ? 25 : 7, 7070)) { if (mal >= 2) anotar(1, "Las pantallas de OCTOPUS iban lentas y ya responden de nuevo."); mal = 0; visto = 1; return; }
+    if (!visto || ocupado) { mal = 0; return; }                            /* mientras baja o falta memoria, nunca declara que se cayeron ni reinicia */
+    if (++mal == 3 || mal == 8) { if (pid) kill(pid, SIGKILL); }
+    if (mal == 14) anotar(0, "Las pantallas de OCTOPUS no contestan y no pude volver a abrirlas. Probá reiniciar.");
 }
 
 /* ---------- archivos del sistema: comparar con la copia sana ---------- */
@@ -190,6 +203,22 @@ static int nrep, nmal, nraiz; static char rep1[300], raiz1[300]; static char paq
 static int empieza(const char *s, const char *p) { return !strncmp(s, p, strlen(p)); }
 static int propio(const char *r) { return empieza(r, "octopus/") || empieza(r, "etc/octopus/") || empieza(r, "usr/share/octopus/"); }
 static void a_paquete(const char *p) { for (int i = 0; i < npaqs; i++) if (!strcmp(paqs[i], p)) return; if (npaqs < 8) snprintf(paqs[npaqs++], 80, "%s", p); }
+/* ---------- cambios del dueño: RUTA<tab>SELLO en cambios-dueno.txt. Si después el archivo se daña (el sello ya no coincide), vuelve la copia sana ---------- */
+static FILE *aceptando; static char *suyos;
+static const char *f_suyos(void) { return access("/data/octopus", F_OK) ? "/run/octopus/cambios-dueno.txt" : "/data/octopus/cambios-dueno.txt"; }
+static void sello(const char *p, char *o, size_t n) {
+    struct stat s; if (lstat(p, &s)) { snprintf(o, n, "-"); return; }
+    if (S_ISLNK(s.st_mode)) { char l[900]; ssize_t k = readlink(p, l, sizeof l - 1); l[k > 0 ? k : 0] = 0; for (char *c = l; *c; c++) if (*c == '\n') *c = ' '; snprintf(o, n, "L%s", l); return; }
+    char f[40] = ""; if (S_ISREG(s.st_mode)) firma(p, f);
+    snprintf(o, n, "%s:%o:%u:%u", f, s.st_mode, s.st_uid, s.st_gid);
+}
+static int suyo(const char *rel) {
+    size_t l = strlen(rel); for (char *c = suyos; c && *c; c = strchr(c, '\n'), c = c ? c + 1 : NULL) if (!strncmp(c, rel, l) && c[l] == '\t') {
+        char a[1024], o[1000]; snprintf(a, sizeof a, "/%s", rel); sello(a, o, sizeof o); size_t k = strlen(o); return !strncmp(c + l + 1, o, k) && c[l + 1 + k] == '\n'; }
+    return 0;
+}
+static void aceptar(const char *rel) { char a[1024], o[1000]; snprintf(a, sizeof a, "/%s", rel); if (strpbrk(rel, "\t\n")) return; sello(a, o, sizeof o); fprintf(aceptando, "%s\t%s\n", rel, o); }
+static int sudo_abierto(void) { DIR *d = opendir("/run/octopus/admin-usando"); struct dirent *e; int si = 0; while (d && (e = readdir(d))) { int p = atoi(e->d_name); if (p > 1) { if (!kill(p, 0)) si = 1; else unlinkat(dirfd(d), e->d_name, 0); } } if (d) closedir(d); return si; }
 static void reponer(const char *rel) {
     char a[1024], b[1024]; snprintf(a, sizeof a, "/%s", rel); snprintf(b, sizeof b, BASE "/%s", rel);
     if (copiar(b, a)) { nmal++; return; }
@@ -201,12 +230,15 @@ static void falta(const char *rel) {
     char b[1024], z[40], f[40], pq[80]; snprintf(b, sizeof b, BASE "/%s", rel); struct stat s; if (lstat(b, &s)) return;
     if (S_ISDIR(s.st_mode)) {
         DIR *d = opendir(b); struct dirent *e; char a[1024], h[1024]; snprintf(a, sizeof a, "/%s", rel); int antes = nrep; struct stat v; int nuevo = lstat(a, &v);
-        while (d && (e = readdir(d))) { if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue; snprintf(h, sizeof h, "%s/%s", rel, e->d_name); struct stat x; char hb[1100]; snprintf(hb, sizeof hb, BASE "/%s", h); if (lstat(hb, &x) || (!S_ISDIR(x.st_mode) && !corresponde(h))) continue; if (nuevo) { mkdir(a, s.st_mode & 07777); if (chown(a, s.st_uid, s.st_gid)) {} chmod(a, s.st_mode & 07777); } falta(h); }
+        while (d && (e = readdir(d))) { if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue; snprintf(h, sizeof h, "%s/%s", rel, e->d_name); struct stat x; char hb[1100]; snprintf(hb, sizeof hb, BASE "/%s", h); if (lstat(hb, &x) || (!S_ISDIR(x.st_mode) && (!corresponde(h) || (!aceptando && suyo(h))))) continue; if (nuevo && !aceptando) { mkdir(a, s.st_mode & 07777); if (chown(a, s.st_uid, s.st_gid)) {} chmod(a, s.st_mode & 07777); } falta(h); }
         if (d) closedir(d);
+        if (aceptando) return;
         if (nuevo && nrep == antes) rmdir(a); else if (nuevo && !nraiz++) snprintf(raiz1, sizeof raiz1, "%s", a);
         return;
     }
     if (!corresponde(rel)) return;
+    if (aceptando) { aceptar(rel); return; }
+    if (suyo(rel)) return;
     if (!propio(rel) && S_ISREG(s.st_mode) && en_apk(0, rel, z, pq, sizeof pq) && z[0]) { firma(b, f); if (strcmp(f, z)) { a_paquete(pq); return; } }
     reponer(rel);
 }
@@ -220,7 +252,9 @@ static uint64_t huella(const char *r, const struct stat *s) {
 static void cambiado(const char *rel, int solo_vacio) {                /* está en los dos lados */
     char a[1024], b[1024], z[40], f[40], pq[80]; struct stat x, y; snprintf(a, sizeof a, "/%s", rel); snprintf(b, sizeof b, BASE "/%s", rel);
     if (lstat(a, &x) || lstat(b, &y)) return;
-    uint64_t h = huella(rel, &x); if (sano[h % 4096].h == h) return;
+    uint64_t h = huella(rel, &x); if (!aceptando && sano[h % 4096].h == h) return;
+    if (aceptando) { char o[1000], q[1000]; sello(a, o, sizeof o); sello(b, q, sizeof q); if (strcmp(o, q)) aceptar(rel); return; }
+    if (suyo(rel)) { sano[h % 4096].h = h; return; }
     int es = en_apk(0, rel, z, pq, sizeof pq), mio = propio(rel);
     if ((x.st_mode & S_IFMT) != (y.st_mode & S_IFMT)) { if (mio || (es && !solo_vacio)) reponer(rel); return; }
     if (S_ISLNK(x.st_mode)) { char l[1024], m[1024]; ssize_t n = readlink(a, l, sizeof l), k = readlink(b, m, sizeof m); if ((n != k || memcmp(l, m, (size_t)n)) && (mio || (es && !solo_vacio && access(a, F_OK)))) { reponer(rel); return; } }
@@ -250,12 +284,14 @@ static void recorrer(const char *up, const char *rel, int solo_vacio) {
     closedir(d);
 }
 static void archivos(void) {
-    const char *up = capa(); if (!up || access(BASE "/octopus/bin", F_OK) || proceso("apk ", NULL) || proceso("octo-linux", NULL)) return;      /* a mitad de una instalación todo parece roto */
+    const char *up = capa(); if (!up || access(BASE "/octopus/bin", F_OK) || proceso("apk ", NULL) || proceso("octo-linux", NULL) || (!aceptando && sudo_abierto())) return;      /* a mitad de una instalación todo parece roto */
+    free(suyos); suyos = aceptando ? NULL : leer(f_suyos(), NULL, 8 << 20);
     nrep = nmal = nraiz = npaqs = 0; struct stat s; const char *D[] = {"octopus", "etc/octopus", "usr/share/octopus", "usr", "lib", "sbin", "bin", NULL};
-    char p[300]; snprintf(p, sizeof p, "%s/lib/apk/db/installed", up); if (lstat("/lib/apk/db/installed", &s) || !s.st_size) reponer("lib/apk/db/installed");
+    char p[300]; snprintf(p, sizeof p, "%s/lib/apk/db/installed", up); if (!aceptando && (lstat("/lib/apk/db/installed", &s) || !s.st_size)) reponer("lib/apk/db/installed");
     for (int i = 0; D[i]; i++) recorrer(up, D[i], 0);
     recorrer(up, "etc", 1);
     free(db[0]); free(db[1]); db[0] = db[1] = NULL;
+    if (aceptando) return;
     for (int i = 0; i < npaqs; i++) {
         static char ya[8][80]; static int nya; int v = 0; for (int k = 0; k < nya; k++) v |= !strcmp(ya[k], paqs[i]);
         if (v) continue;
@@ -331,18 +367,51 @@ static int montaje(const char *punto, char *dev, size_t n, char *op, size_t no) 
     if (f) fclose(f);
     return r;
 }
+/* Wi-Fi: iwd trabaja con una carpeta en memoria, así anda aunque lo guardado esté dañado. Acá se copia lo nuevo al pendrive y se borran las redes que el dueño olvidó. */
+#define WIFI "/var/lib/iwd"
+#define WIFID "/data/octopus/wifi"
+static int es_red(const char *n) { const char *p = strrchr(n, '.'); return n[0] != '.' && p && (!strcmp(p, ".psk") || !strcmp(p, ".open") || !strcmp(p, ".8021x")); }
+static void wifi_guardar(void) {
+    static char vistas[64][280]; static int nv; char a[600], b[600]; struct dirent *e; struct stat s, t; int hoy[64] = {0};
+    if (access(WIFI "/.copiado", F_OK) || access("/data/octopus", W_OK)) return;      /* .copiado: arranque.sh ya trajo las guardadas */
+    mkdir(WIFID, 0700); DIR *d = opendir(WIFI);
+    while (d && (e = readdir(d))) {
+        if (!es_red(e->d_name)) continue;
+        snprintf(a, sizeof a, WIFI "/%s", e->d_name); snprintf(b, sizeof b, WIFID "/%s", e->d_name); if (stat(a, &s) || !s.st_size) continue;
+        int i = 0; while (i < nv && strcmp(vistas[i], e->d_name)) i++;
+        if (i == nv && nv < 64) snprintf(vistas[nv++], sizeof vistas[0], "%s", e->d_name);
+        if (i < 64) hoy[i] = 1;
+        if (!stat(b, &t) && t.st_size == s.st_size && t.st_mtime + 2 >= s.st_mtime) continue;
+        if (!copiar(a, b)) { struct timespec h[2] = {s.st_atim, s.st_mtim}; utimensat(AT_FDCWD, b, h, 0); }
+    }
+    if (d) closedir(d);
+    for (int i = 0; i < nv; i++) if (vistas[i][0] && !hoy[i]) { snprintf(b, sizeof b, WIFID "/%s", vistas[i]); unlink(b); nv--; memmove(vistas[i], vistas[nv], sizeof vistas[0]); hoy[i] = hoy[nv]; i--; }
+}
+static void sin_guardar(const char *dev) { FILE *f = fopen("/run/octopus/persist.txt", "w"); if (f) { fprintf(f, "estado=solo_lectura particion=%s\n", dev); fclose(f); } if (system("pkill -RTMIN+9 -x waybar 2>/dev/null")) {} }
+/* lo que octo-persist encontró al prender */
+static void al_prender(void) {
+    static int visto; if (visto) return; visto = 1; char *t = leer("/run/octopus/pendrive.txt", NULL, 20); if (!t) return;
+    int r = atoi(t); free(t); unlink("/run/octopus/pendrive.txt");
+    if (r > 0) anotar(1, "La última vez se apagó de golpe y el pendrive quedó con errores. Lo revisé y lo corregí antes de abrirlo.");
+    if (r < 0) anotar(0, "El pendrive tiene errores que no pude corregir. Lo abrí solo para leer: copiá lo importante y usá otro. Lo de ahora no se guarda.");
+}
 static void guardado(void) {
-    static int estuvo, dicho, ajeno; char d[300], o[500]; int hay = montaje("/data", d, sizeof d, o, sizeof o);
+    static int estuvo, dicho, ajeno, revisado; al_prender(); char d[300], o[500]; int hay = montaje("/data", d, sizeof d, o, sizeof o);
     if (!hay) { if (estuvo && !dicho++) anotar(0, "Dejé de ver el pendrive donde guardo. Si lo sacaste, volvé a enchufarlo y reiniciá: lo de ahora no se guarda."); return; }
     estuvo = 1; char *md = leer("/mnt/medio.dev", NULL, 200);
     if (md && !ajeno && !strncmp(d, "/dev/sd", 7)) { md[strcspn(md, "\n")] = 0; size_t l = strlen(md); if (l && strncmp(md, d, l)) { ajeno = 1; if (!umount2("/data", MNT_DETACH)) anotar(1, "Estaba por guardar en %s, que no es el pendrive que arrancó. Lo solté para no escribir ahí.", d); } }
     free(md);
     if (!strncmp(o, "ro", 2) && (o[2] == ',' || !o[2])) {
-        int r = mount("none", "/data", NULL, MS_REMOUNT | MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME, NULL), fd = -1;
-        if (!r && (fd = open("/data/.cuida", O_WRONLY | O_CREAT | O_TRUNC, 0600)) >= 0) { r = write(fd, "x", 1) != 1 || fsync(fd); close(fd); unlink("/data/.cuida"); }
-        if (!r && fd >= 0) { anotar(1, "El lugar donde guardo se había cerrado para escritura y lo volví a abrir."); dicho = 0; }
-        else if (!dicho++) anotar(0, "El pendrive o disco donde guardo no deja escribir. Puede estar fallando: copiá lo importante.");
-    }
+        /* Linux lo cierra cuando le encuentra errores: reabrirlo sin revisar lo daña más. Se revisa UNA vez; si se vuelve a cerrar, queda para leer. */
+        char *p = leer("/run/octopus/persist.txt", NULL, 2000); int ya = p && strstr(p, "solo_lectura") != NULL; free(p);
+        if (ya || dicho) return;
+        if (revisado++) { dicho = 1; sin_guardar(d); anotar(0, "El pendrive se volvió a cerrar después de revisarlo: está fallando. Lo dejo solo para leer, para no dañarlo más. Copiá lo importante y usá otro. Lo de ahora no se guarda."); return; }
+        callado = ahora() + 60; int r = system("/octopus/bin/octo-persist revisar >/dev/null 2>&1"); r = WIFEXITED(r) ? WEXITSTATUS(r) : -1; callado = ahora() + 60;
+        if (r == 0) anotar(1, "El lugar donde guardo se había cerrado para escritura. Lo solté, lo revisé, estaba sano y lo volví a abrir.");
+        else if (r == 1) anotar(1, "El pendrive tenía errores (suele pasar con un corte de luz) y se había cerrado. Lo solté, los corregí y lo volví a abrir.");
+        else if (r == 3) { dicho = 1; sin_guardar(d); anotar(0, "El pendrive tiene errores y no lo puedo revisar mientras está en uso. Lo dejo solo para leer. Reiniciá: lo reviso al prender. Lo de ahora no se guarda."); }
+        else { dicho = 1; sin_guardar(d); anotar(0, "El pendrive está fallando y no lo pude corregir. Lo dejo solo para leer: copiá lo importante y usá otro. Lo de ahora no se guarda."); }
+    } else wifi_guardar();
 }
 /* ---------- piezas de Linux que tienen que estar siempre: /dev, reloj, salida a internet y DNS. Se recuerda cómo estaban cuando andaban ---------- */
 static int hay_ruta(void) { FILE *f = fopen("/proc/net/route", "r"); char l[300], i[40]; unsigned long d; int r = 0; while (f && fgets(l, sizeof l, f)) if (sscanf(l, "%39s %lx", i, &d) == 2 && !d && strcmp(i, "Iface")) r = 1; if (f) fclose(f); return r; }
@@ -433,6 +502,7 @@ int main(int argc, char **argv) {
     if (!strcmp(q, "barra")) return barra();
     if (!strcmp(q, "lista")) return lista();
     if (geteuid()) { fputs("Solo OCTOPUS (root) puede.\n", stderr); return 2; }
+    if (!strcmp(q, "aceptar")) { char n[80]; snprintf(n, sizeof n, "%s.n", f_suyos()); umask(077); if (!(aceptando = fopen(n, "w"))) return 1; archivos(); int mal = fflush(aceptando) || fsync(fileno(aceptando)); fclose(aceptando); return mal || rename(n, f_suyos()); }
     if (!strcmp(q, "una")) { hablar = 1; archivos(); lugar(); guardado(); servicios(); datos(); if (!hechas && !falladas) puts("✓ Archivos, servicios y guardado: todo bien."); return falladas ? 1 : 0; }
     if (strcmp(q, "servicio")) { fputs("uso: octo-cuida servicio | una | lista | barra\n", stderr); return 2; }
     if (nice(5)) {}

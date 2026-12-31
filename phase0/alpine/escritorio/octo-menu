@@ -45,4 +45,4 @@ SEL=$(while IFS="$(printf '\t')" read -r o nom ico ex; do
       done < "$L" | fuzzel --dmenu --prompt "Buscar: ") || exit 0
 CMD=$(awk -F '\t' -v s="$SEL" '$2 == s { print $4; exit }' "$L")
 [ -n "$CMD" ] || exit 0
-setsid sh -c "$CMD" >/dev/null 2>&1 &
+setsid sh -c "/octopus/bin/octo-abriendo $CMD" >/dev/null 2>&1 &

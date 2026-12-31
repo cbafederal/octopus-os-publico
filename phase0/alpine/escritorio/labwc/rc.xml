@@ -16,8 +16,8 @@
     <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="/octopus/bin/octo-volumen subir" /></keybind>
     <keybind key="XF86AudioLowerVolume"><action name="Execute" command="/octopus/bin/octo-volumen bajar" /></keybind>
     <keybind key="XF86AudioMute"><action name="Execute" command="/octopus/bin/octo-volumen mudo" /></keybind>
-    <keybind key="W-e"><action name="Execute" command="pcmanfm" /></keybind>
-    <keybind key="C-A-t"><action name="Execute" command="foot" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="/octopus/bin/octo-abriendo pcmanfm" /></keybind>
+    <keybind key="C-A-t"><action name="Execute" command="/octopus/bin/octo-abriendo foot" /></keybind>
   </keyboard>
   <mouse>
     <default />
@@ -32,9 +32,12 @@
     </context>
   </mouse>
   <windowRules>
-    <!-- ventanas de OCTOPUS (IA, panel, programas): con marco como cualquiera, en un tamaño cómodo -->
+    <!-- ventanas de OCTOPUS (IA, panel, programas): con marco como cualquiera y a pantalla completa; al restaurarlas quedan en un tamaño cómodo.
+         Firefox ya las pide maximizadas: cambiarles el tamaño así las dejaba «maximizadas» y chicas, por eso primero se restauran -->
     <windowRule identifier="octopus-ia" serverDecoration="yes" matchOnce="no">
+      <action name="UnMaximize" />
       <action name="ResizeTo" width="980" height="640" />
+      <action name="Maximize" />
     </windowRule>
   </windowRules>
   <libinput>

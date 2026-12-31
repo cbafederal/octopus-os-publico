@@ -1,6 +1,10 @@
 #!/bin/sh
 # octo-web [dirección]: el navegador de OCTOPUS (Firefox con perfil propio: sin cookies, con su pantalla y el botón de OCTO).
 # Las ventanas del sistema (octo-ventana) usan otro perfil y no cambian.
+if [ "$1" = --privado ]; then      # ventana privada con un perfil aparte, en la memoria: se borra al cerrarla
+    P=$(mktemp -d /run/persona/web-privado.XXXXXX) || exit 1; D=/usr/share/octopus/navegador; mkdir -p "$P/chrome"; cp $D/user.js "$P/user.js"; cp $D/userChrome.css "$P/chrome/"; export MOZ_ENABLE_WAYLAND=1
+    firefox --name octopus-web --no-remote --profile "$P" --private-window; rm -rf "$P"; exit 0
+fi
 u=${1:-}; case "$u" in "") ;; -*) u="" ;; *://*|about:*) ;; *) u="https://$u" ;; esac
 P=$HOME/.octopus-web; D=/usr/share/octopus/navegador; export MOZ_ENABLE_WAYLAND=1
 mkdir -p "$P/chrome" && chmod 700 "$P" || exit 1

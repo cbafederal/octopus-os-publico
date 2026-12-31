@@ -135,6 +135,18 @@ def anotar_arreglo(datos, error, antes, despues, pedido=""):
 
 # ---------- programas a medida, sin internet: los comprueban los ejemplos del dueño ----------
 FLECHA = r"\s*(?:=>|->|→|\bdebe dar\b|\btiene que dar\b|\bda\b)\s*"
+DA = r"(?:ser[ií]an?|da(?:r[ií]an?|n)?|devuelve|queda(?:r[ií]a|n)?|tiene que (?:dar|quedar|salir)|deber[ií]a (?:dar|quedar|salir)|debe (?:dar|quedar)|pasa a(?: ser)?|se convierte en|son|es|=)"
+def en_criollo(t):
+    """Los ejemplos dichos como se habla: «100 sería 121 y 200 sería 242», «de 100 a 121», «si pongo 3 da 7». Devuelve pares; vacío si no hay, o si ya vienen con flecha."""
+    if len(ejemplos_de(t)) > 1: return []
+    num = r"\$?\s*-?\d[\d.,]*\d|\$?\s*-?\d"; pega = r"(?:\s*(?:pesos|kg|km|metros|%|por ?ciento))?"; pares = []
+    for a, b in re.findall(rf"(?<![\w.,])({num}){pega}\s*,?\s*{DA}\s+({num})(?![\d%])", t, re.I) or re.findall(rf"\bde\s+({num}){pega}\s+(?:a|pasa a)\s+({num})(?![\d%])", t, re.I): pares.append((a, b))
+    if not pares:                                                          # con palabras, solo después de decir «ejemplo»: «ejemplo hola sería HOLA y chau sería CHAU»
+        m = re.search(r"\bejemplos?\b\s*:?\s*(.+)$", t, re.I | re.S)
+        for x in re.split(r"\s*(?:\n|;|,\s*(?=\S+\s+ser[ií]a)|\s+y\s+(?=.+?\s+(?:ser[ií]a|da|quedar[ií]a|queda)\b))\s*", m[1]) if m else []:
+            q = re.fullmatch(rf"(.{{1,80}}?)\s+{DA.replace('|son|es|=', '')}\s+(.{{1,80}}?)[.\s]*", x, re.I)
+            if q: pares.append((q[1], q[2]))
+    pares = [(a.strip(" ,.:\"'«»"), b.strip(" ,.:\"'«»")) for a, b in pares]; return pares if len(pares) > 1 and all(a and b for a, b in pares) else []
 def ejemplos_de(t): return [{"entrada": a.strip(" \t,"), "espera": b.strip(" \t.,;")} for a, b in re.findall(r"ejemplos?\s*:?\s*(.+?)" + FLECHA + r"(.+?)(?=[\s,.;]*(?:y\s+)?(?:otro\s+)?ejemplos?\b|\n|$)", t, re.I)]
 def a_num(t):
     """'15.000' y '$ 1.250,50' son números; '10/3/2026' o 'Ana', no."""
@@ -173,6 +185,28 @@ except ValueError:
     sys.exit()
 print(mostrar(resolver(*valores)))
 '''
+class Cortado(Exception): pass
+def paciente(pensar, url, avisar=lambda t: None, espera=90):
+    """Si el cerebro se cae mientras escribe, octo-infer lo levanta solo: se lo espera un rato y se repite el mismo pedido una vez."""
+    import http.client, urllib.request
+    def anda():
+        try:
+            with urllib.request.urlopen(url.rstrip("/") + "/health", timeout=3) as r: return r.status == 200
+        except (OSError, http.client.HTTPException): return False
+    def g(*a):
+        try: return pensar(*a)
+        except (OSError, http.client.HTTPException): avisar("Se cortó la IA. Espero a que vuelva…")
+        t = time.time()
+        while not anda():
+            if time.time() - t > espera: raise Cortado
+            time.sleep(1)
+        avisar("Volvió la IA. Sigo donde estaba…")
+        try: return pensar(*a)
+        except (OSError, http.client.HTTPException) as e: raise Cortado from e
+    return g
+def claro(mal):
+    """Lo que se le muestra al dueño: del error de Python, solo el renglón que dice qué pasó."""
+    e = re.findall(r"^[\w.]*(?:Error|Exception|Interrupt)\b.*", mal, re.M); return mal.split("\n", 1)[0] + " " + (e[-1][:200] if e else "terminó con un error") if e or 'File "' in mal else mal[:300]
 def medida(datos, pedido, pensar, correr, avisar=lambda t: None, red=buscar_red, intentos=7):
     """Un programa que no es de los conocidos, con el cerebro de este equipo. Devuelve la propuesta probada o {'error'}. Se acepta solo si da bien TODOS los ejemplos del dueño."""
     ej = ejemplos_de(pedido); que = re.split(r"[\s,.;:]*(?:por\s+)?ejemplos?\s*:?", pedido, maxsplit=1, flags=re.I)[0].strip(); n = {len(e["entrada"].split(";")) for e in ej}
@@ -203,7 +237,7 @@ def medida(datos, pedido, pensar, correr, avisar=lambda t: None, red=buscar_red,
                     "explicacion": f"{t}. 🧠 Lo escribí yo, con el cerebro de este equipo y sin internet; no hay plantilla." + (f" Me salió en el intento {k}." if k > 1 else "")}
         fallas.append((mal, cod)); de, t, desde = escalera(datos, mal, que, red, desde); desde += 1; ayudo = ayudo or bool(t); ay = "\n\n" + SIS_AYUDA.format(de=de, t=t[:1500]) if t else ""
         u = f"{ped}{ay}\n\nOjo: {mal[:300]}" if k % 2 == 0 else f"{ped}\n\nTu versión anterior:\n{cod[:1500]}\n\nPasó esto: {mal[:600]}\nPensá por qué y corregila.{ay}"
-    return {"error": f"Probé {intentos} veces y ninguna versión dio bien tus ejemplos, así que no te entrego nada. Lo último: {fallas[-1][0][:300]}\nProbá partirlo en algo más simple, o con una IA más grande (conectar groq, buscar hp)."}
+    return {"error": f"Probé {intentos} veces y ninguna versión dio bien tus ejemplos, así que no te entrego nada. Lo último: {claro(fallas[-1][0])}\nProbá partirlo en algo más simple, o con una IA más grande (conectar groq, buscar hp)."}
 
 # ---------- automejora: los programas del dueño que dejaron de dar lo que pidió ----------
 def pide(cod):
@@ -353,8 +387,11 @@ def main(a):
     if len(a) >= 3 and a[0] == "ayuda": de, t, _ = escalera(a[1], a[2], a[3] if len(a) > 3 else ""); print(SIS_AYUDA.format(de=de, t=t[:2600]) if t else ""); return 0 if t else 1
     if len(a) == 3 and a[0] == "piezas": p = parecidas(Memoria(a[1]).leer("piezas"), a[2], ("enunciado",), 2, .42); print("\n".join(f"# {x['enunciado'].splitlines()[0][:160]}\n{x['codigo']}\n" for x in p)); return 0 if p else 1
     if len(a) == 3 and a[0] == "salio": q = S.leer_json(a[2]) or {}; return 0 if anotar_arreglo(a[1], q.get("error", ""), q.get("antes", ""), q.get("despues", ""), q.get("pedido", "")) else 1
+    if len(a) == 2 and a[0] == "ejemplos":
+        p = en_criollo(a[1]); print("\n".join(f"ejemplo: {x} => {y}" for x, y in p)); return 0 if p else 1
     if len(a) >= 5 and a[0] == "medida":
-        r = medida(a[1], a[2], S.pensar_en(a[4], a[5] if len(a) > 5 else ""), correr_iso)
+        try: r = medida(a[1], a[2], paciente(S.pensar_en(a[4], a[5] if len(a) > 5 else ""), a[4], espera=float(os.environ.get("OCTO_ESPERA_CEREBRO", 90))), correr_iso)
+        except Cortado: r = {"error": "Se me cortó la IA de este equipo mientras escribía el programa y no volvió. No quedó ninguna versión comprobada con tus ejemplos, así que no te entrego nada.\nPedímelo de nuevo en un rato. Si pasa seguido, cerrá otras ventanas: puede faltar memoria."}
         if "error" in r: print(r["error"]); return 1
         with open(a[3], "w", encoding="utf-8") as f: json.dump(r, f, ensure_ascii=False)
         print(S.propuesta(r)); return 0

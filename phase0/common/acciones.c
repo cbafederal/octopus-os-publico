@@ -1,6 +1,8 @@
 /* acciones: catálogo y ejecución de acciones de OCTOPUS (ver acciones.h).
  * Autor: Nicolás Bergese. */
 #include <errno.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,12 +51,18 @@ const accion_t *buscar_accion(const char *n) {
     return NULL;
 }
 int persistente(void) { struct stat s; return !stat("/data/octopus", &s) && S_ISDIR(s.st_mode); }
-void ruta_datos(char *p, size_t n, const char *archivo) { snprintf(p, n, "%s/%s", persistente() ? "/data/octopus" : "/run/octopus", archivo); }
+/* modo privado: existe la carpeta PRIVADO, en la memoria. Lo que sale de charlar va ahí y se borra al salir; lo guardado de antes no se toca. Los programas y las notas que el dueño pide guardar se guardan igual */
+int en_privado(void) { return !access(PRIVADO, F_OK); }
+void ruta_datos(char *p, size_t n, const char *archivo) {
+    static const char *DE_CHARLAR[] = {"charla_ia.txt", "forma_de_hablar.jsonl", "errores.jsonl", "trabajo.json", "trabajo.txt", "programa_actual.txt", NULL};
+    if (en_privado()) for (int i = 0; DE_CHARLAR[i]; i++) if (!strcmp(archivo, DE_CHARLAR[i])) { snprintf(p, n, PRIVADO "/%s", archivo); return; }
+    snprintf(p, n, "%s/%s", persistente() ? "/data/octopus" : "/run/octopus", archivo); }
 void ahora(char *b, size_t n, const char *fmt) { time_t t = time(0); struct tm tm; localtime_r(&t, &tm); strftime(b, n, fmt, &tm); }
 
 void registrar(const char *origen, const char *evento, const char *detalle) {
     const char *dest[] = {"/run/octopus/registro.log", persistente() ? "/data/octopus/registro.log" : NULL};
     char ts[32]; ahora(ts, sizeof ts, "%Y-%m-%d %H:%M:%S");
+    if (detalle && detalle[0] && (!strcmp(origen, "agente") || !strcmp(origen, "panel")) && en_privado()) detalle = "(modo privado)";      /* los cambios del sistema los anota octo-linux, y siguen quedando */
     char d[400]; snprintf(d, sizeof d, "%s", detalle ? detalle : ""); for (char *c = d; *c; c++) if (*c == '\n' || *c == '\t') *c = ' ';
     mkdir("/run/octopus", 0755);
     for (int i = 0; i < 2; i++) if (dest[i]) { FILE *f = fopen(dest[i], "a"); if (f) { fprintf(f, "%s\t%s.%s\t%s\n", ts, origen, evento, d); fclose(f); } }
@@ -152,12 +160,23 @@ void exec_saber(const char *const a[]) {
     v[n++] = ld; v[n++] = "--library-path"; v[n++] = li; v[n++] = py; v[n++] = g; for (int i = 0; a[i] && n < 15; i++) v[n++] = a[i];
     v[n] = NULL; setenv("PYTHONHOME", ho, 1); setenv("PYTHONUTF8", "1", 1); setenv("PYTHONDONTWRITEBYTECODE", "1", 1); unsetenv("PYTHONPATH"); if (chdir("/")) {} execv(ld, (char *const *)v); _exit(127);
 }
+int saber_frenable;
 int saber(char *out, size_t n, const char *const a[]) {
     int p[2]; if (pipe(p)) return -1;
     pid_t h = fork(); if (h == 0) { int nul = open("/dev/null", O_RDONLY); dup2(nul, 0); dup2(p[1], 1); dup2(p[1], 2); close(p[0]); if (p[1] > 2) close(p[1]); exec_saber(a); }
-    close(p[1]); size_t l = 0; ssize_t k; char resto[512]; while (l + 1 < n && (k = read(p[0], out + l, n - l - 1)) > 0) l += (size_t)k;
+    close(p[1]); size_t l = 0; ssize_t k; char resto[512]; int cortado = 0;
+    while (l + 1 < n) {
+        if (saber_frenable) { struct pollfd w = {p[0], POLLIN, 0}; int r = poll(&w, 1, 500); if (!r) { if (h > 0 && !access("/run/octopus/agente/frenar", F_OK)) { kill(h, SIGKILL); cortado = 1; break; } continue; } }
+        if ((k = read(p[0], out + l, n - l - 1)) <= 0) break;
+        l += (size_t)k;
+    }
+    if (cortado) { close(p[0]); waitpid(h, NULL, 0); snprintf(out, n, "Listo, lo frené."); return 130; }
     while (read(p[0], resto, sizeof resto) > 0) {}
     out[l] = 0; close(p[0]); int st = 0; if (h > 0) waitpid(h, &st, 0); while (l && out[l - 1] == '\n') out[--l] = 0;
+    if (!strncmp(out, "Traceback (most recent call last)", 33)) {      /* se cayó una parte de OCTOPUS: el error entero queda en un archivo, a la charla va una frase */
+        FILE *f = fopen("/run/octopus/error-interno.txt", "w"); if (f) { fprintf(f, "%s\n", out); fclose(f); }
+        snprintf(out, n, "Se cortó la IA o falló algo de mi lado y no pude terminar. Probá de nuevo en un rato.");
+    }
     return h > 0 && WIFEXITED(st) ? WEXITSTATUS(st) : -1;
 }
 int ultimas_lineas(const char *p, int nl, char *out, size_t n) {
@@ -444,6 +463,14 @@ static int guardar_tentaculo(const char *dato, const char *codigo, char *out, si
     return 0;
 }
 
+/* PDF, Word, Excel, DXF y texto: los abre Python adentro de la jaula, sin red (un documento malicioso no toca nada) */
+int leer_documento(const char *ruta, const char *pregunta, int letras, char *out, size_t n) {
+    const char *e = getenv("OCTO_DOCUMENTO"); char ant[1024], tmp[96], ent[1500], *c = leer_archivo(e && e[0] ? e : "/octopus/bin/octo_documento.py", 60000); int rc = -1;
+    if (!c || py_temporal(c, tmp, sizeof tmp)) { snprintf(out, n, "No pude preparar el lector de documentos."); free(c); return -1; }
+    snprintf(ent, sizeof ent, "%d\n%.1200s", letras, pregunta); snprintf(ant, sizeof ant, "%s", archivo_elegido); elegir_archivo(ruta); caps_a_jaula(CAP_ARCHIVO, 0);
+    setenv("OCTO_PY_TIEMPO", "120", 1); setenv("OCTO_PY_CPU", "100", 1); rc = py_correr(tmp, ent, "probar", out, n); unsetenv("OCTO_PY_TIEMPO"); unsetenv("OCTO_PY_CPU");
+    caps_a_jaula(0, 0); elegir_archivo(ant); unlink(tmp); free(c); return rc;
+}
 int ejecutar(const char *accion, const char *dato, char *out, size_t n) { return ejecutar_con(accion, dato, NULL, out, n); }
 
 int ejecutar_con(const char *accion, const char *dato, const char *codigo, char *out, size_t n) {

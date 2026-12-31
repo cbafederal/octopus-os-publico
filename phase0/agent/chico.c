@@ -8,13 +8,16 @@
 enum { D_NADA, D_NUM, D_TXT, D_PAQ, D_OPC };                          /* qué lleva 'dato' */
 static const struct { const char *que, *para, *accion, *dato; int tipo, min, max; const char *opc, *si, *no; } MENU[] = {
     {"memoria", "cuánta memoria RAM hay y cuánta queda", "ver_memoria", "", D_NADA, 0, 0, NULL, "(cuant|ver|como|que).*(memoria|ram)([^a-z]|$)", "recor|acord|pendrive|tarjeta|disco"},
-    {"equipo", "qué computadora es: procesador, placas, pantalla", "ver_hardware", "", D_NADA, 0, 0, NULL, "que (procesador|computadora|maquina|notebook|placa|hardware)|(ver|mostra).*hardware", "red"},
+    {"equipo", "qué computadora es: procesador, placas, pantalla", "ver_hardware", "", D_NADA, 0, 0, NULL, "(que|cual).*(procesador|placa madre|hardware)|que (computadora|maquina|notebook|placa|procesador)|(ver|mostra).*hardware", "red|sonido|programa|video|grafica"},
+    {"placa_video", "qué placa de video tiene", "linux_ver", "video", D_NADA, 0, 0, NULL, "(que|cual|ver|decime|mostra).*(placas?|tarjetas?) (de )?(video|grafica)s?|(que|cual).*(gpu|grafica) (tengo|tiene|hay)", "programa|driver|controlador|instal|arregl"},
     {"espacio", "cuánto lugar queda en el disco", "linux_ver", "df", D_NADA, 0, 0, NULL, "(cuant|ver|queda).*(espacio|lugar|disco)", "programa que"},
     {"bateria", "cuánta batería queda", "linux_ver", "cat {bateria}", D_NADA, 0, 0, NULL, "(cuant|como|ver|queda|nivel).*bateria", "barra|mostr"},
     {"red", "si hay internet y cuál es la dirección IP", "ver_red", "", D_NADA, 0, 0, NULL, "(cual|que|ver|decime).*(mi ip|direccion ip)|(hay|tengo|anda|estoy).*(internet|conectad)", "no "},
     {"redes_wifi", "qué redes Wi-Fi se ven", "linux_ver", "iwctl station {wifi} get-networks", D_NADA, 0, 0, NULL, "(que|ver|lista|mostra|busca|escanea).*(redes|wifi|wi-fi)", "equipos|conect|arregl"},
     {"desbloquear_wifi", "prender el Wi-Fi si está bloqueado", "linux_cambiar", "rfkill unblock wifi", D_NADA, 0, 0, NULL, "(prend|activ|desbloque).*(wifi|wi-fi)", NULL},
     {"equipos_en_red", "qué aparatos hay conectados a mi red", "escanear_red", "", D_NADA, 0, 0, NULL, "(quien|que|cuant|busca|ver|escanea).*(equipos|aparatos|dispositivos|conectado).*(red|wifi)|escane.*(la|mi) red", NULL},
+    {"ver_volumen", "a cuánto está el volumen", "linux_ver", "volumen", D_NADA, 0, 0, NULL, "(cual|cuant|que|ver|decime|como|busca|porcentaje|nivel).*(volumen|sonido)|(volumen|sonido).*(actual|esta|porcentaje|cuanto)", " [0-9]|(sub|baj|pone|aument|silenci|arregl|repar|instal)|no (anda|funciona|se escucha|responde)|que es|placa|bluetooth|programa"},
+    {"ver_brillo", "a cuánto está el brillo de la pantalla", "linux_ver", "brillo", D_NADA, 0, 0, NULL, "(cual|cuant|que|ver|decime|como|porcentaje|nivel).*brillo|brillo.*(actual|esta|porcentaje|cuanto)", " [0-9]|(sub|baj|pone|aument|arregl|repar)|que es|programa"},
     {"volumen", "poner el volumen; dato: número de 0 a 100", "linux_cambiar", "amixer sset Master %s%%", D_NUM, 0, 100, NULL, "(volumen|sonido).* [0-9]+", "bluetooth|no (anda|funciona)|arregl"},
     {"silencio", "callar el sonido", "linux_cambiar", "amixer sset Master mute", D_NADA, 0, 0, NULL, "(silenci|callá|calla|sin sonido|mute)", NULL},
     {"subir_volumen", "subir un poco el volumen", "linux_cambiar", "amixer sset Master 10%+", D_NADA, 0, 0, NULL, "(sub|aument|mas).*(volumen|sonido)|mas fuerte", "[0-9]|no (puedo|me deja|anda)|arregl|repar"},
@@ -128,12 +131,21 @@ static cJSON *plan_menu(const char *entendi, cJSON *pasos) {           /* se cie
     cJSON_AddStringToObject(re, "nombre", "menu"); cJSON_AddStringToObject(re, "fin", ""); cJSON_DeleteItemFromObject(TR, "receta"); cJSON_AddItemToObject(TR, "receta", re); return pl;
 }
 /* reflejos: UN pedido claro, dicho corto. Si coincide con más de una cosa, o es largo, no se adivina: que piense */
+static int del_equipo(const char *orden); static char sin_reflejo[200];      /* por qué no se pudo: «este equipo no tiene batería» */
 static cJSON *reflejo(const char *orden) {
-    char t[1000], mal[200]; sin_acentos(orden, t, sizeof t); if (strlen(t) > 90 || hay("(^| )(y|despues|luego|cuando|si no|programa que|crea|hace un)( |$)", t)) return NULL;
-    int cual = -1; for (int i = 0; i < NMENU; i++) if (MENU[i].si && hay(MENU[i].si, t) && !(MENU[i].no && hay(MENU[i].no, t))) { if (cual >= 0) return NULL; cual = i; }
+    char t[1000], mal[200]; sin_acentos(orden, t, sizeof t); if (strlen(t) > (del_equipo(orden) ? 160u : 90u) || hay("(^| )(y|despues|luego|cuando|si no|programa que|crea|hace un)( |$)", t)) return NULL;
+    int cual = -1, suyo = del_equipo(orden); for (int i = 0; i < NMENU; i++) if (MENU[i].si && !(suyo && !strcmp(MENU[i].que, "biblioteca")) && hay(MENU[i].si, t) && !(MENU[i].no && hay(MENU[i].no, t))) { if (cual >= 0) return NULL; cual = i; }
     if (cual < 0) return NULL;
-    cJSON *p = paso_menu(cual, t, mal, sizeof mal); if (!p) return NULL;
+    cJSON *p = paso_menu(cual, t, mal, sizeof mal); if (!p) { snprintf(sin_reflejo, sizeof sin_reflejo, "%s", mal); return NULL; }
     cJSON *ps = cJSON_CreateArray(); cJSON_AddItemToArray(ps, p); auditar("reflejo", MENU[cual].que); return plan_menu("Esto lo sé hacer sin pensar.", ps);
+}
+/* ¿pregunta por ESTA computadora? Eso se contesta mirándola, con cualquier cerebro y antes de ir a la enciclopedia. «qué es una placa de video» no: eso es saber */
+static int del_equipo(const char *orden) {
+    static const char *VE[] = {"memoria", "equipo", "placa_video", "espacio", "bateria", "red", "ver_volumen", "ver_brillo", NULL};
+    char t[1000]; sin_acentos(orden, t, sizeof t); if (strlen(t) > 160 || hay("(^|[^a-z])(que (es|son|significa)|como funciona|para que sirve|histori|invent|quien|iphone|celular|telefono|play|xbox|recomend|mejor|comprar)([^a-z]|$)", t)) return 0;
+    int suya = hay("(^|[^a-z])(mi|mis|tengo|tenes|tiene|esta|este|aca|actual|ahora|queda|quedan|hay|uso|usa|compu|computadora|notebook|pc|maquina|equipo)([^a-z]|$)", t), n = 0;
+    for (int i = 0; i < NMENU; i++) { int ve = 0; if (!strcmp(MENU[i].que, "biblioteca")) continue; for (int k = 0; VE[k]; k++) if (!strcmp(MENU[i].que, VE[k])) ve = 1; if (MENU[i].si && hay(MENU[i].si, t) && !(MENU[i].no && hay(MENU[i].no, t))) { if (!ve) return 0; n++; } }
+    return n == 1 && (suya || strstr(t, "volumen") || strstr(t, "brillo"));
 }
 static int es_reparar(const char *orden) {                             /* reparar el equipo no depende de internet ni de qué cerebro haya */
     char t[1000]; sin_acentos(orden, t, sizeof t); for (int i = 0; i < NMENU; i++) if (!strcmp(MENU[i].que, "reparar")) return hay(MENU[i].si, t) && !hay(MENU[i].no, t); return 0;

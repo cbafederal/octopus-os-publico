@@ -47,9 +47,12 @@ void huella_programa(const char *codigo, const parte_t *p, int n, char out[65]);
 void registrar(const char *origen, const char *evento, const char *detalle);
 
 /* common/octo_saber.py: biblioteca sin internet y lo aprendido. Los argumentos terminan en NULL; devuelve su código de salida */
+extern int saber_frenable;      /* octo-agent lo prende: el dueño puede cortar un pedido largo con «frenar» */
 int saber(char *out, size_t n, const char *const a[]);
 void exec_saber(const char *const a[]);
 
+#define PRIVADO "/run/octopus/privado"
+int en_privado(void);
 int persistente(void);
 void ruta_datos(char *p, size_t n, const char *archivo);
 void ahora(char *b, size_t n, const char *fmt);
@@ -66,6 +69,7 @@ void capacidades_nombres(int c, char *o, size_t n);     /* "red_local,archivo" *
 void capacidades_texto(int c, char *o, size_t n);       /* en criollo, para el pedido de permiso */
 int capacidades_aprobadas(const char *nombre);
 void elegir_archivo(const char *ruta);                  /* el archivo que eligió el dueño para la próxima corrida ("" = ninguno) */
+int leer_documento(const char *ruta, const char *pregunta, int letras, char *out, size_t n);      /* common/octo_documento.py en la jaula: 0 = el texto (primer renglón: qué es) */
 void respuestas_sistema(const char *json, int prueba);   /* octo_sistema: lo ya contestado a la herramienta en la próxima corrida (NULL = no puede pedir nada) */
 void permitir_en_prueba(int c);                         /* al probar un programa que pidió el dueño: red propia sin DNS (nunca por MCP) */
 #endif

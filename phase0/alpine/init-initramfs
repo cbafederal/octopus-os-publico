@@ -74,7 +74,7 @@ if [ -b "$p" ] && blkid "$p" | grep -q 'LABEL="OCTOSISTEMA"' && ! grep -q 'octop
         # si no llegó a arrancar bien varias veces seguidas, se vuelve a la copia sana. octo-cuida pone el contador en 0 cuando el escritorio queda andando
         n=$(cat $C/arranques 2>/dev/null); case "$n" in ''|*[!0-9]*) n=0;; esac; n=$((n+1)); echo $n > $C/arranques; r=; A=$C/arriba
         distinto() { [ -c "$A/$1" ] || { [ -e "$A/$1" ] && ! cmp -s "$A/$1" "/base/$1"; }; }
-        for x in octopus/bin/octo-init etc/octopus/arranque.sh; do distinto $x && { rm -f "$A/$x"; r="Estaba dañado el arranque (/$x) y lo repuse antes de prender."; }; done
+        for x in octopus/bin/octo-init etc/octopus/arranque.sh; do [ $n -lt 3 ] && grep -q "^$x	" $A/data/octopus/cambios-dueno.txt 2>/dev/null && continue; distinto $x && { rm -f "$A/$x"; r="Estaba dañado el arranque (/$x) y lo repuse antes de prender."; }; done
         if [ $n -ge 3 ]; then
             for x in octopus/bin etc/octopus; do [ -e "$A/$x" -o -c "$A/$x" ] && { rm -rf "$A/$x"; r="No arrancaba y volví a la copia sana de los programas de OCTOPUS."; }; done
             for x in octopus bin sbin lib usr etc bin/busybox lib/ld-musl-x86_64.so.1; do [ -c "$A/$x" ] && rm -f "$A/$x"; done
@@ -87,6 +87,11 @@ if [ -b "$p" ] && blkid "$p" | grep -q 'LABEL="OCTOSISTEMA"' && ! grep -q 'octop
         [ -f $C/swap ] && swapon $C/swap 2>/dev/null
     else msg "no pude abrir OCTOSISTEMA: arranco sin guardar cambios"; fi
 elif [ -n "$S" ]; then      # pendrive: mismas opciones que octo-persist, que después monta lo mismo en /data
+    # se apagó de golpe: se revisa ANTES de abrirla (después ya está en uso y no se puede). Byte 65, bit 0 = "sin cerrar". fsck.vfat le borra el nombre: se le vuelve a poner
+    b=$(dd if="$p" bs=1 skip=65 count=1 2>/dev/null | od -An -tu1 | tr -d ' '); m=$(dd if="$p" bs=1 skip=3 count=7 2>/dev/null)
+    if [ "$m" = OCTOPUS ] && [ $((${b:-0} & 1)) = 1 ] && [ -x /base/sbin/fsck.vfat ]; then
+        msg "la última vez se apagó de golpe: reviso el pendrive..."; mount --bind /dev /base/dev; chroot /base /sbin/fsck.vfat -a "$p" >/dev/null 2>&1; r=$?; chroot /base /sbin/fatlabel "$p" OCTODATA >/dev/null 2>&1; umount /base/dev; [ $r -le 1 ] || msg "el pendrive tiene errores que no pude corregir ($r)"
+    fi
     mkdir -p /datos; mount -t vfat -o nosuid,nodev,noexec,noatime,utf8,shortname=mixed,flush,fmask=0077,dmask=0077 "$p" /datos && actualizado /datos || falla "no pude abrir OCTODATA. Reiniciá y elegí en el menú la original"
 fi
 mkdir -p $C/arriba $C/trabajo

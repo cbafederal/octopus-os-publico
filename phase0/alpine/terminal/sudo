@@ -1,0 +1,26 @@
+#!/bin/sh
+# sudo: todos los permisos en la terminal, con la contraseña del dueño. Por adentro es «su» de siempre: la primera vez se elige la contraseña (octo-admin la guarda cifrada).
+# La IA no puede usarlo: no sabe la contraseña, y octo-linux lo tiene prohibido.
+#   sudo COMANDO …   ·   sudo su, sudo -i, sudo -s (consola completa)   ·   sudo cambiar-clave
+E=/run/octopus/admin; S=/run/octopus/sesion
+[ "$(id -u)" = 0 ] && { case "$1" in -i|-s|'') exec sh ;; esac; exec "$@"; }
+while :; do case "$1" in -E|-H|-n|-S) shift ;; -u) [ "$2" = root ] || { echo "sudo: acá solo sirve para root"; exit 1; }; shift 2 ;; --) shift; break ;; *) break ;; esac; done
+[ -t 0 ] && eco() { stty $1; } || eco() { :; }
+if [ "$(cat $E 2>/dev/null)" != si ]; then
+    echo "Es la primera vez: elegí una contraseña para tener todos los permisos en la terminal."
+    echo "Tiene que tener 6 letras o números, o más. No se ve mientras la escribís. No la pierdas: no se puede recuperar."
+    trap 'eco echo' EXIT INT; eco -echo; printf 'Contraseña nueva: '; read -r a; echo; printf 'Repetila: '; read -r b; echo; eco echo; trap - EXIT INT
+    [ "$a" = "$b" ] || { echo "No coinciden. No cambié nada."; exit 1; }
+    [ ${#a} -ge 6 ] || { echo "Es muy corta. No cambié nada."; exit 1; }
+    ( umask 077; printf '%s\n' "$a" > $S/clave.n; mv $S/clave.n $S/clave-nueva ); a=; b=
+    i=0; while [ "$(cat $E 2>/dev/null)" != si ] && [ $i -lt 15 ]; do sleep 1; i=$((i+1)); done
+    [ "$(cat $E 2>/dev/null)" = si ] || { rm -f $S/clave-nueva; echo "No la pude guardar. Probá de nuevo."; exit 1; }
+    echo "Listo. De ahora en más, sudo te pide esa contraseña."
+fi
+case "$1" in
+''|-i|-s|su) exec su root -s /bin/sh -c 'exec /octopus/bin/octo-admin correr --consola' sh ;;
+cambiar-clave) exec su root -c '/octopus/bin/octo-admin cambiar' ;;
+mkfs*|dd|fdisk|sfdisk|cfdisk|parted|wipefs|gparted|shred|mke2fs|mkntfs|blkdiscard)
+    [ -t 0 ] && { echo "Ojo: «$1» puede borrar un disco entero, y no se puede deshacer. Los discos de esta PC:"; lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL,MOUNTPOINT 2>/dev/null; printf 'Escribí SEGUIR para continuar: '; read -r r; [ "$r" = SEGUIR ] || { echo "No hice nada."; exit 1; }; } ;;
+esac
+exec su root -s /bin/sh -c 'exec /octopus/bin/octo-admin correr "$@"' sh "$@"

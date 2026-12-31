@@ -383,7 +383,8 @@ static void api_puerta(buf_t *b, const char *aviso, int ok) {
 /* ---------- abrir aplicaciones: lista cerrada, como "persona", sin datos del pedido ---------- */
 static int abrir(const char *app) {
     static const struct { const char *nombre, *cmd; } APPS[] = {
-        {"terminal", "foot"}, {"files", "pcmanfm"}, {"wifi", "/octopus/bin/octo-wifi-ventana"}, {"menu", "/octopus/bin/octo-menu"}, {NULL, NULL}};
+        {"terminal", "foot"}, {"files", "pcmanfm"}, {"wifi", "/octopus/bin/octo-wifi-ventana"}, {"menu", "/octopus/bin/octo-menu"},
+        {"clave-groq", "/octopus/bin/octo-abriendo /octopus/bin/octo-web https://console.groq.com/keys"}, {"clave-openrouter", "/octopus/bin/octo-abriendo /octopus/bin/octo-web https://openrouter.ai/settings/keys"}, {NULL, NULL}};
     if (!strcmp(app, "assistant")) {                 /* la ventana del asistente vuelve a aparecer */
         long pid = leer_num("/run/octopus/asistente.pid", -1); char p[64], c[64];
         if (pid <= 1) return -1;
@@ -457,21 +458,33 @@ static int ia_lanzar(const char *modo, const char *texto) {
     }
     waitpid(h, NULL, 0); return 0;
 }
-/* eventos desde N; si no hay, espera hasta 20 s (esto corre en un proceso aparte) */
-static void ia_eventos(buf_t *b, long desde) {
+/* el permiso que espera, sin repetir los vencidos: "" si no hay ninguno a la vista */
+static void permiso_id(char *o, size_t n) {
+    leer_espera(o, n); if (!o[0]) return;
+    if (!strncmp(o, "mcp:", 4)) { char p[96]; if (id_mcp_valido(o + 4)) snprintf(p, sizeof p, DIR_PEND "/%s.pedido", o + 4); else p[0] = 0; if (!p[0] || access(p, F_OK)) { o[0] = 0; return; } }
+    if (!proceso_vivo("octo-shell-gui", NULL)) o[0] = 0;
+}
+/* eventos desde N; si no hay, espera hasta 20 s (esto corre en un proceso aparte). También avisa si aparece o se va un permiso: la charla es la única ventana donde se contesta (pedido de Nicolás, 30/12).
+   El archivo se lee solo si cambió: mirarlo entero 4 veces por segundo gastaba procesador en las charlas largas. */
+static void ia_eventos(buf_t *b, long desde, const char *visto) {
+    long n = 0; off_t tam = -1; char *t = NULL, id[40];
     for (int vuelta = 0; ; vuelta++) {
-        char *t = leer_archivo(IA_EV, 8u << 20); long n = 0; for (char *c = t; c && *c; c++) n += *c == '\n';
+        struct stat st; off_t ya = stat(IA_EV, &st) ? 0 : st.st_size;
+        if (ya != tam) { free(t); t = leer_archivo(IA_EV, 8u << 20); tam = ya; n = 0; for (char *c = t; c && *c; c++) n += *c == '\n'; }
         if (desde > n) desde = 0;                                   /* el archivo empezó de nuevo (se reinició el panel) */
-        if (n > desde || vuelta >= 80) {
+        permiso_id(id, sizeof id);
+        if (n > desde || vuelta >= 80 || (visto && strcmp(visto, id))) {
             bput(b, "{\"eventos\":["); long i = 0, puestos = 0; char *l = t;
             while (l && *l) {
                 char *f = strchr(l, '\n'); if (!f) break; *f = 0;
                 if (i >= desde && puestos < 500 && l[0] == '{' && l[1]) { bput(b, "%s{\"n\":%ld,%s", puestos ? "," : "", i, l + 1); puestos++; }
                 i++; l = f + 1;
             }
-            bput(b, "],\"total\":%ld,\"ocupado\":%s}", n, ia_ocupado() ? "true" : "false"); free(t); return;
+            bput(b, "],\"total\":%ld,\"ocupado\":%s", n, ia_ocupado() ? "true" : "false");
+            if (visto) { buf_t q = {0}; if (id[0]) { api_pending(&q); bput(b, ",\"permiso\":%.*s", (int)(q.n - 12), q.s + 11); free(q.s); } else bput(b, ",\"permiso\":null"); }
+            bput(b, "}"); free(t); return;
         }
-        free(t); usleep(250000);
+        usleep(250000);
     }
 }
 static void cuenta_prog(const char *n, const char *d, int v, void *u) { (void)n; (void)d; (void)v; ++*(int *)u; }
@@ -493,6 +506,7 @@ static void ia_estado(buf_t *b) {
     bput(b, ",\"version\":"); bstr(b, v[0] ? v : "?"); { char po[16]; leer_linea("/run/octopus/potencia", po, sizeof po); if (!strcmp(po, "alta") || !strcmp(po, "liviana")) bput(b, ",\"potencia\":\"%s\"", po); }
     { char tr[200], p[200]; ruta_datos(p, sizeof p, "trabajo.txt"); leer_linea(p, tr, sizeof tr);      /* quedó un trabajo a medias: la pantalla ofrece seguirlo */
       if (tr[0] && !ia_ocupado() && access(IA_DIR "/espera", F_OK)) { bput(b, ",\"trabajo\":"); bstr(b, tr); } }
+    if (en_privado()) bput(b, ",\"privado\":true");
     ia_pulpo(b); bput(b, ",\"programas\":%s}", pr && pr[0] == '[' ? pr : "[]");
     free(c); free(pr);
 }
@@ -599,6 +613,13 @@ static void atender(int c, ped_t *q) {
     }
     else if (get && !strcmp(ruta, "/api/chat")) { long d = 0; if (qs && !strncmp(qs, "since=", 6)) d = strtol(qs + 6, NULL, 10); if (d < 0) d = 0; api_chat_get(&b, d); ok_json(c, 200, &b); }
     else if (get && !strcmp(ruta, "/api/permissions/pending")) { api_pending(&b); ok_json(c, 200, &b); }
+    else if (get && !strcmp(ruta, "/api/permissions/code")) {                    /* el programa que se quiere guardar, entero, para leerlo antes de decidir */
+        char id[40], p[120]; permiso_id(id, sizeof id);
+        if (!strncmp(id, "mcp:", 4)) snprintf(p, sizeof p, DIR_PEND "/%s.codigo", id + 4); else snprintf(p, sizeof p, "/run/octopus/agente/%s", access("/run/octopus/agente/todo.txt", F_OK) ? "programa.py" : "todo.txt");
+        char *t = id[0] ? leer_archivo(p, 1 << 18) : NULL;
+        if (t && t[0] && utf8_valido(t)) { bput(&b, "{\"codigo\":"); bstr(&b, t); bput(&b, "}"); ok_json(c, 200, &b); } else error_json(c, 404, "NOT_FOUND", "Ese pedido no trae programa o ya venció");
+        free(t);
+    }
     else if (post && !strcmp(ruta, "/api/chat")) {
         const char *m = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(j, "message"));
         if (!m || !m[0]) error_json(c, 400, "BAD_REQUEST", "Mensaje vacío");
@@ -637,7 +658,9 @@ static void atender(int c, ped_t *q) {
             bput(&b, "{\"ok\":%s,\"texto\":", rc ? "false" : "true"); bstr(&b, r && utf8_valido(r) ? r : "El programa devolvió texto que no se puede mostrar."); bput(&b, "}"); ok_json(c, 200, &b); free(r);
         }
     }
-    else if (get && !strcmp(ruta, "/api/ia/eventos")) { long d = 0; if (qs && !strncmp(qs, "desde=", 6)) d = strtol(qs + 6, NULL, 10); if (d < 0) d = 0; ia_eventos(&b, d); ok_json(c, 200, &b); }
+    else if (get && !strcmp(ruta, "/api/ia/eventos")) { long d = 0; if (qs && !strncmp(qs, "desde=", 6)) d = strtol(qs + 6, NULL, 10); if (d < 0) d = 0;
+        char vi[40] = ""; const char *pv = qs ? strstr(qs, "&permiso=") : NULL; if (pv) { snprintf(vi, sizeof vi, "%s", pv + 9); vi[strcspn(vi, "&")] = 0; }
+        ia_eventos(&b, d, pv ? vi : NULL); ok_json(c, 200, &b); }
     else if (get && !strcmp(ruta, "/api/ia/estado")) { ia_estado(&b); ok_json(c, 200, &b); }
     else if (post && !strcmp(ruta, "/api/ia/frenar")) { int rc = 0; char *o = agente("frenar", NULL, NULL, &rc); free(o); registrar("panel", "ia_frenar", ""); bput(&b, "{\"ok\":true}"); ok_json(c, 200, &b); }
     else if (post && (!strcmp(ruta, "/api/ia/orden") || !strcmp(ruta, "/api/ia/respuesta"))) {
@@ -645,7 +668,7 @@ static void atender(int c, ped_t *q) {
         while (t && *t == ' ') t++;
         if (!t || !t[0]) error_json(c, 400, "BAD_REQUEST", "Texto vacío");
         else if (strlen(t) > 12000 || !utf8_valido(t)) error_json(c, 413, "TOO_LARGE", "Texto demasiado largo o inválido");
-        else if (ia_ocupado()) error_json(c, 409, "BUSY", "Estoy trabajando: esperá que termine.");
+        else if (ia_ocupado()) error_json(c, 409, "BUSY", "Estoy trabajando: tu mensaje queda esperando.");
         else {
             mkdir(IA_DIR, 0700);
             if (orden) { unlink(IA_DIR "/espera"); ia_evento("inicio", sin_clave(t)); } else ia_evento("respondido", t);
@@ -655,13 +678,14 @@ static void atender(int c, ped_t *q) {
         }
     }
     else if (get && !strcmp(ruta, "/api/brazos")) {                               /* lo escribe octo_brazos.py */
+        int mi = open("/run/octopus/brazos-mira", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); if (mi >= 0) { futimens(mi, NULL); close(mi); }      /* con la pantalla abierta, el servicio mira también el disco con Windows */
         char *s = NULL; size_t n = 0; FILE *f = fopen("/run/octopus/brazos.json", "r"); if (f) { s = malloc(65536); n = s ? fread(s, 1, 65535, f) : 0; fclose(f); if (s) s[n] = 0; }
         if (n && s[0] == '{') { bput(&b, "%s", s); ok_json(c, 200, &b); } else error_json(c, 503, "UNAVAILABLE", "Todavía estoy mirando los pendrives");
         free(s);
     }
     else if (post && !strcmp(ruta, "/api/brazos")) {                              /* pedidos del dueño: se arma de nuevo, solo con lo esperado */
         const char *a = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(j, "accion")), *d = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(j, "disco")), *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(j, "id")); cJSON *n = cJSON_GetObjectItemCaseSensitive(j, "brazo");
-        static const char *A[] = {"cargar", "no", "primero", "sacar", "pausar", "seguir", "cerebro"}; int ok = 0; for (int i = 0; a && i < 7; i++) ok |= !strcmp(a, A[i]);
+        static const char *A[] = {"cargar", "no", "primero", "sacar", "pausar", "seguir", "cerebro", "windows", "preparar", "preparar-terminar", "entendido", "avisar", "vaciar"}; int ok = 0; for (int i = 0; a && i < 13; i++) ok |= !strcmp(a, A[i]);
         d = d ? d : ""; id = id ? id : ""; if (strlen(d) > 40 || strlen(id) > 40) ok = 0;
         for (const char *p = d; *p; p++) if (!isalnum((unsigned char)*p) && !strchr("._-", *p)) ok = 0;
         for (const char *p = id; *p; p++) if (!isalnum((unsigned char)*p) && *p != '-') ok = 0;

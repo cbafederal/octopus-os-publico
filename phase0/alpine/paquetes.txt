@@ -17,6 +17,12 @@ linux-firmware-mediatek
 linux-firmware-brcm
 linux-firmware-amdgpu
 linux-firmware-radeon
+# Bluetooth y red por cable Realtek, y las reglas de radio de cada país (0.25.2, vistos en la HP)
+linux-firmware-rtl_bt
+linux-firmware-rtl_nic
+wireless-regdb
+# sonido de las notebooks Intel modernas (SOF): sin esto no andan los parlantes. tools/podar-firmware.py le saca lo que no usa ninguna PC
+sof-firmware
 # dispositivos y Wi-Fi
 eudev
 dbus
@@ -52,6 +58,10 @@ lsblk
 alsa-ucm-conf
 # instalador en disco (octo-instalar) y revisión del disco al arrancar
 e2fsprogs
+# revisar el pendrive donde se guarda (octo-persist): fsck.vfat y fatlabel
+dosfstools
+# vaciar y revisar pendrives de más de 32 GB (octo_pendrives.py)
+exfatprogs
 sfdisk
 # instalador con ventanas (octo-instalar-gui): ventanas, mapa de particiones y lectura de discos con Windows
 # yad (las ventanas del instalador) se compila en tools/armar-alpine.sh: el de Alpine arrastra un navegador entero (WebKit, 165 MB)

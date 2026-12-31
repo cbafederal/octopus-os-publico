@@ -910,6 +910,10 @@ static void mcp_ver_codigo(int max) {
     fclose(f);
 }
 static void mcp_revisar(void) {
+    if (!strncmp(pending, "mcp:", 4)) {            /* un permiso que ya venció no puede seguir esperando: se comía el mensaje siguiente (así se perdió una clave) */
+        char v[96]; snprintf(v, sizeof v, MCP_PEND "/%s.pedido", pending + 4);
+        if (access(v, F_OK)) { add(2, "El pedido de la IA conectada venció sin respuesta. No se hizo nada."); audit("mcp.vencido", pending + 4); pending[0] = 0; }
+    }
     if (pending[0]) return;
     DIR *d = opendir(MCP_PEND); struct dirent *e; char id[24] = "";
     while (d && (e = readdir(d))) { char *x = strstr(e->d_name, ".pedido"); if (x && !x[7] && x - e->d_name < 24) { snprintf(id, sizeof id, "%.*s", (int)(x - e->d_name), e->d_name); break; } }
@@ -960,7 +964,7 @@ static int pide_programa(const char *s) {
     for (int i = 0; cosa[i]; i++) if (has(sp, cosa[i])) c = 1;
     return v && (c || !strncmp(s, "programame ", 11));
 }
-static void handle(const char *raw) {
+static void handle_orden(const char *raw) {
     char s[600]; fold(raw, s, sizeof s);
     char shown[600]; mask_secret(raw, shown, sizeof shown);
     add(0, "%s", shown);
@@ -1000,7 +1004,11 @@ static void handle(const char *raw) {
         return;
     }
     if (!strncmp(pending, "mcp:", 4) && (!strcmp(s, "ver codigo") || !strcmp(s, "codigo"))) { mcp_ver_codigo(0); add(1, "¿Lo permito? (si/no)"); return; }
-    if (!strncmp(pending, "mcp:", 4)) { mcp_contestar(!strcmp(s, "si") || !strcmp(s, "s")); return; }
+    if (!strncmp(pending, "mcp:", 4)) {            /* solo un sí o un no contestan; cualquier otra cosa no decide por el dueño */
+        int si = !strcmp(s, "si") || !strcmp(s, "s"), no = !strcmp(s, "no") || !strcmp(s, "n") || !strncmp(s, "cancel", 6);
+        if (si || no) mcp_contestar(si); else add(1, "Primero contestame el permiso que está esperando: si o no. Después repetime esto.");
+        return;
+    }
     if (!strcmp(pending, "agente") && !access("/run/octopus/agente/crear.json", F_OK)) {      /* programa recién escrito: sí, no, verlo o pedir un cambio */
         if (!strcmp(s, "ver codigo") || !strcmp(s, "codigo")) { mcp_ver_codigo(0); add(1, "¿Lo guardo? (si/no) · o decime qué le cambio"); return; }
         if (strcmp(s, "si") && strcmp(s, "s") && strcmp(s, "no") && strcmp(s, "n") && strncmp(s, "cancel", 6)) { pending[0] = 0; canal_estado(); cmd_agente("cambiar", raw); return; }
@@ -1097,7 +1105,7 @@ static void handle(const char *raw) {
     else if (!strcmp(s, "ia") || !strncmp(s, "ia ", 3)) {
         const char *a = raw + 2; while (*a == ' ') a++;
         char sub[600]; fold(a, sub, sizeof sub);
-        if (!strncmp(sub, "clave ", 6)) { const char *v = a + 6; while (*v == ' ') v++; cfg_set("ia_clave", v); cfg_save(); add(1, "Clave guardada%s. Probá preguntarme algo.", persist_ok ? " en el pendrive" : " solo para esta sesión"); audit("ia.clave", "configurada"); }
+        if (!strncmp(sub, "clave ", 6)) { const char *v = a + 6; while (*v == ' ') v++; { const char *pr = !strncmp(v, "sk-or-", 6) ? "openrouter" : !strncmp(v, "gsk_", 4) ? "groq" : NULL, *an = cfg("ia_proveedor"); if (pr && strcmp(pr, an[0] ? an : "groq")) { cfg_set("ia_proveedor", pr); cfg_set("ia_modelo", ""); } } cfg_set("ia_clave", v); cfg_save(); add(1, "Clave guardada%s. Probá preguntarme algo.", persist_ok ? " en el pendrive" : " solo para esta sesión"); audit("ia.clave", "configurada"); }
         else if (!strncmp(sub, "proveedor ", 10)) { cfg_set("ia_proveedor", sub + 10); cfg_save(); add(1, "Proveedor: %s.", sub + 10); }
         else if (!strncmp(sub, "modelo ", 7)) {
             char m[128]; const char *r = a + 7; while (*r == ' ') r++;
@@ -1202,6 +1210,12 @@ static uint32_t compose(uint32_t d, uint32_t c) {
 }
 
 static void type_cp(uint32_t c);
+/* una clave de IA que llega (del celular, de un pendrive o pegada) nunca contesta una pregunta pendiente ni llega a la IA: se guarda y la pregunta sigue esperando */
+static void handle(const char *raw) {
+    char s[600]; fold(raw, s, sizeof s);
+    if (strncmp(s, "ia clave ", 9) || !pending[0]) { handle_orden(raw); return; }
+    char p[sizeof pending]; memcpy(p, pending, sizeof p); pending[0] = 0; handle_orden(raw); if (!pending[0]) memcpy(pending, p, sizeof p);
+}
 /* mientras se procesa una orden la pantalla de inicio muestra "pensando" */
 static void procesar(const char *u8) {
     int c = escritorio(); if (c) { FILE *f = fopen(PANEL "/ocupado", "w"); if (f) fclose(f); }

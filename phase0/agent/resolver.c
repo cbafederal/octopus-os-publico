@@ -18,6 +18,7 @@ static void tr_nuevo(void) { cJSON_Delete(TR); TR = cJSON_CreateObject(); }
 
 /* ---------- frenar y retomar ---------- */
 #define FRENO DIR_ESTADO "/frenar"
+static int freno_puesto(void) { return !access(FRENO, F_OK); }
 static int cmd_frenar(void) { mkdir("/run/octopus", 0755); mkdir(DIR_ESTADO, 0700); escribir_archivo(FRENO, "1"); printf("Freno apenas termine el paso que está haciendo (cortarlo al medio podría dejar algo a medias).\n"); return 0; }
 static void ruta_trabajo(char *p, size_t n) { ruta_datos(p, n, "trabajo.json"); }
 static void trabajo_fin(void) { char p[200]; ruta_trabajo(p, sizeof p); unlink(p); ruta_datos(p, sizeof p, "trabajo.txt"); unlink(p); }
@@ -96,7 +97,7 @@ static cJSON *receta_para(const char *orden) {                      /* primero l
     cJSON_ArrayForEach(x, b) if (hay(campo(x, "si"), t) && !(campo(x, "si_no")[0] && hay(campo(x, "si_no"), t))) { r = cJSON_Duplicate(x, 1); cJSON_Delete(b); return r; }
     cJSON_Delete(b); return NULL;
 }
-static void receta_aprender(const char *orden) {                    /* los cambios que salieron bien y se comprobaron, más el último vistazo */
+static void receta_aprender(const char *orden) { if (en_privado()) return;                    /* los cambios que salieron bien y se comprobaron, más el último vistazo */
     cJSON *l = cJSON_GetObjectItem(TR, "hechos"), *h, *ps = cJSON_CreateArray(), *mira = NULL; int cambios = 0;
     cJSON_ArrayForEach(h, l) {
         if (!cJSON_IsTrue(cJSON_GetObjectItem(h, "ok"))) continue;

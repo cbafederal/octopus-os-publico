@@ -1,0 +1,22 @@
+#!/bin/sh
+# octo-admin: la contraseña de administrador que usa «sudo» en la terminal. Solo root.
+#   arranque   vuelve a poner la guardada; si no hay, root queda cerrado (nunca con la contraseña vacía)
+#   poner      la primera vez: la toma de sesion/clave-nueva. Si ya hay una, no la cambia nadie sin saberla (para eso: sudo cambiar-clave)
+#   cambiar    pide una nueva por teclado
+#   correr …   lo que se pide con sudo: mientras corre, octo-cuida no toca los archivos; al terminar, lo cambiado queda anotado como del dueño
+# Se guarda cifrada (sha512) con los datos del dueño: sigue al reiniciar y al actualizar. No va en las copias ni en los brazos.
+[ "$(id -u)" = 0 ] || exit 1; umask 077; export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/octopus/bin
+D=/data/octopus; [ -d $D ] || D=/run/octopus; F=$D/clave-admin; E=/run/octopus/admin; N=/run/octopus/sesion/clave-nueva
+valida() { case "$1" in '$6$'*) [ "$(printf %s "$1" | tr -d 'A-Za-z0-9./$=')" = "" ] ;; *) return 1 ;; esac; }
+decir() { echo "$1" > $E; chmod 644 $E; }
+usar() { printf 'root:%s\n' "$1" | chpasswd -e >/dev/null 2>&1; }
+guardar() { h=$(printf '%s\n' "$1" | mkpasswd -m sha512 -P 0 2>/dev/null || printf '%s\n' "$1" | cryptpw -m sha512 -P 0); valida "$h" || return 1; printf '%s\n' "$h" > $F.n && mv $F.n $F && sync && usar "$h" && decir si; }
+case "$1" in
+arranque) h=$(cat $F 2>/dev/null); if valida "$h"; then usar "$h"; decir si; else usar '!'; decir no; fi ;;
+poner) [ -f $N ] && [ ! -L $N ] || exit 1; p=$(head -c 200 $N | head -1); rm -f $N; [ "$(cat $E 2>/dev/null)" = si ] && exit 1; [ ${#p} -ge 6 ] && guardar "$p" ;;
+cambiar) stty -echo; trap 'stty echo' EXIT; printf 'Contraseña nueva: '; read -r a; echo; printf 'Repetila: '; read -r b; echo; [ "$a" = "$b" ] && [ ${#a} -ge 6 ] || { echo "No coinciden o es muy corta. No cambié nada."; exit 1; }; guardar "$a" && echo "Listo: contraseña cambiada." ;;
+correr) shift; U=/run/octopus/admin-usando; mkdir -p $U; : > $U/$$; umask 022; trap "" INT; ( trap - INT; [ "$1" = --consola ] && { cd /root; exec env HOME=/root sh -l; }; exec "$@" ); r=$?
+    case "$1" in apk) case "$2" in add|del) octo-equipo paquetes guardar >/dev/null 2>&1 ;; esac ;; esac
+    /octopus/bin/octo-cuida aceptar >/dev/null 2>&1; rm -f $U/$$; exit $r ;;
+*) echo "uso: octo-admin arranque|poner|cambiar"; exit 2 ;;
+esac

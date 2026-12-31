@@ -8,7 +8,7 @@ on:
       deposito:
         description: Rama con la ISO para publicar
         type: string
-        default: iso-0.25.0
+        default: iso-0.25.4
 permissions:
   contents: write
 concurrency: publicar
@@ -43,7 +43,7 @@ jobs:
           xorriso -osirrox on -indev listo/OCTOPUS-PC-$V.iso -extract / medio 2>/dev/null
           [ "$(sha256sum medio/modelos/*.gguf | cut -c1-64)" = "$(grep '^chico' iso/cerebros.txt | cut -f6)" ]
           (cd medio && grep '^[0-9a-f]' octopus.firma | sed 's#  \(vmlinuz\|initrd\)#  boot/\1#' | sha256sum -c)
-          rm -rf listo/*.gguf listo/*.zim medio
+          chmod -R u+w medio; rm -rf listo/*.gguf listo/*.zim medio
           [ "$(stat -c %s listo/OCTOPUS-PC-$V.iso)" -lt 2147483648 ]   # tope de GitHub por archivo
           cd listo && sha256sum OCTOPUS-* > SHA256SUMS.txt
       - name: Publicar

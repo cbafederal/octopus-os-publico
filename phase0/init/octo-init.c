@@ -56,6 +56,7 @@ static void halt_system(int how) {
     sync(); kill(-1, SIGTERM);
     for (int i = 0; i < 20; i++) { while (waitpid(-1, NULL, WNOHANG) > 0) {} usleep(100000); }
     kill(-1, SIGKILL); usleep(300000); while (waitpid(-1, NULL, WNOHANG) > 0) {}
+    { char l[1024], d[256]; for (int v = 0; v < 6; v++) { int q = 0; FILE *f = fopen("/proc/mounts", "r"); while (f && fgets(l, sizeof l, f)) if (sscanf(l, "%*s %255s", d) == 1 && (!strncmp(d, "/run/octopus/brazos", 19) || !strncmp(d, "/run/octopus/archivos/discos/", 29))) q += !umount(d); if (f) fclose(f); if (!q) break; } }      /* los brazos: pendrives y la carpeta OCTOPUS del disco con Windows */
     umount("/var/lib/iwd");
     mount("none", "/data", NULL, MS_REMOUNT | MS_RDONLY, NULL);     /* si OCTOPUS corre desde OCTODATA no se puede desmontar: así queda cerrada igual */
     if (umount("/data")) { sync(); umount2("/data", MNT_DETACH); }

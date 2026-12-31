@@ -24,7 +24,7 @@ UNICO=FALSE; [ "$(echo $DISCOS | wc -w)" = 1 ] && UNICO=TRUE      # con un solo 
 while :; do
     set --
     for d in $DISCOS; do
-        c=$(contenido "$d" | paste -sd'·' - | sed 's/·/  ·  /g')
+        c=$(contenido "$d" | paste -sd'|' - | sed 's/|/  ·  /g')   # separador de un solo byte: el paste de busybox corta «·» y yad no abre
         set -- "$@" $UNICO "$d" "$(lsblk -dno SIZE "/dev/$d" | tr -d ' ')" "$(lsblk -dno MODEL "/dev/$d")" "${c:-vacío}"
     done
     GP=; command -v gparted >/dev/null && GP="--button=Ver en detalle (GParted):2"
@@ -32,7 +32,8 @@ while :; do
         --column=" " --column=Disco --column=Tamaño --column=Modelo --column="Qué tiene" --print-column=2 --separator= \
         ${GP:+"$GP"} --button="Cancelar:1" --button="Siguiente:0" "$@"); r=$?
     [ $r = 2 ] && { gparted >/dev/null 2>&1; continue; }
-    [ $r = 0 ] || { Y --text="No se instaló nada." --button="Reiniciar:0"; salir; }
+    case $r in 0) ;; 1|252) Y --text="Cancelaste. No se instaló nada." --button="Reiniciar:0"; salir ;;
+    *) rm -f /run/octopus/instalar-gui.ok; Y --timeout=8 --text="<b>⚠ No pude mostrar la lista de discos (error $r).</b>\nNo se instaló nada. Sigo con el instalador en modo texto." --button="Seguir:0"; exit 1 ;; esac      # arranque.sh abre octo-instalar
     [ -n "$D" ] || { Y --text="<b>⚠ Marcá un disco.</b>" --button="Volver:0"; continue; }
 
     MODO=instalar

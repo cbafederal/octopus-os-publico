@@ -9,3 +9,5 @@ label.module:hover { background-color: rgba(232, 240, 245, 0.13); }
 #custom-ico-navegador { background-image: url("/usr/share/octopus/iconos/navegador.png"); }
 #custom-ico-archivos { background-image: url("/usr/share/octopus/iconos/carpeta.png"); }
 #custom-ico-terminal { background-image: url("/usr/share/octopus/iconos/consola.png"); }
+/* octo-abriendo: se marca apenas lo tocás y queda así hasta que aparece la ventana */
+label.module.abriendo { background-color: rgba(183, 155, 255, 0.38); box-shadow: inset 0 0 0 2px #b79bff; }

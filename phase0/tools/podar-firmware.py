@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Saca de la raíz de la ISO los firmwares que ninguna PC usa, para que entre la biblioteca. Uso: podar-firmware.py RAIZ
  - Chips de routers y de celulares/tablets ARM (la ISO es para PC x86): MediaTek mt79xx de puntos de acceso y mt81xx, Atheros IPQ y WCN de Snapdragon, NVIDIA Tegra.
+ - Sonido Intel (SOF): queda lo firmado por Intel y las placas de PC.
  - Intel Wi-Fi: de cada placa vienen hasta 8 versiones del mismo firmware y el kernel carga la más nueva que conoce. Quedan las dos más nuevas de las que conoce ESTE kernel."""
 import glob, gzip, os, re, shutil, sys
 r = os.path.abspath(sys.argv[1]); F = r + "/lib/firmware/"; sac = 0
@@ -9,7 +10,9 @@ def sacar(p):
     for x in glob.glob(F + p):
         if os.path.islink(x) or os.path.isfile(x): sac += 0 if os.path.islink(x) else os.path.getsize(x); os.unlink(x)
         else: sac += sum(os.path.getsize(os.path.join(d, a)) for d, _, l in os.walk(x) for a in l if not os.path.islink(os.path.join(d, a))); shutil.rmtree(x)
-for p in ("mediatek/mt7996", "mediatek/mt7988", "mediatek/mt7987", "mediatek/mt798*", "mediatek/mt7622*", "mediatek/mt81*", "ath11k/IPQ*", "ath11k/WCN6750", "ath10k/WCN3990", "nvidia/tegra*"): sacar(p)
+for p in ("mediatek/mt7996", "mediatek/mt7988", "mediatek/mt7987", "mediatek/mt798*", "mediatek/mt7622*", "mediatek/mt81*", "ath11k/IPQ*", "ath11k/WCN6750", "ath10k/WCN3990", "nvidia/tegra*",
+    # sonido SOF: textos de depuración, copias con la firma de la comunidad (las PC piden la de Intel) y placas ARM
+    "intel/sof/*.ldc", "intel/sof/community", "intel/sof-ipc4/*/*.ldc", "intel/sof-ipc4/*/community", "intel/sof-tplg/sof-imx*", "intel/sof-tplg/sof-mt8*"): sacar(p)
 decl = {}
 for m in ("iwlwifi", "iwlmvm", "iwlmld", "iwldvm"):
     for k in glob.glob(f"{r}/lib/modules/*/kernel/drivers/net/wireless/intel/iwlwifi/**/{m}.ko*", recursive=True) + glob.glob(f"{r}/lib/modules/*/kernel/drivers/net/wireless/intel/iwlwifi/{m}.ko*"):

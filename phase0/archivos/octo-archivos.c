@@ -248,6 +248,12 @@ static void discos_decir(void) {
 static void disco_abrir(struct disco *x) {
     if (strcmp(x->est, "libre") && strcmp(x->est, "falla")) return;
     char dev[60], v[300], o[200]; snprintf(dev, sizeof dev, "/dev/%s", x->id); snprintf(v, sizeof v, "%s/archivos/discos/%s", RUN, x->id); mkdir(v, 0755);
+    char br[300]; struct stat s1, s2; snprintf(br, sizeof br, "%s/brazos-windows/%s", RUN, x->id); snprintf(o, sizeof o, "%s/brazos-windows", RUN);
+    if (!stat(br, &s1) && !stat(o, &s2) && s1.st_dev != s2.st_dev) {      /* lo están usando los brazos: se presta el mismo, solo para leer */
+        int r = mount(br, v, NULL, MS_BIND, NULL); if (!r && (r = mount(NULL, v, NULL, MS_REMOUNT | MS_BIND | MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))) umount(v);
+        if (r) rmdir(v);
+        x->est = r ? "falla" : "abierto"; return;
+    }
     int si = 1, k = open(dev, O_RDONLY | O_CLOEXEC); int cerrado = k >= 0 && !ioctl(k, BLKROSET, &si); if (k >= 0) close(k);      /* el propio kernel rechaza cualquier escritura en esa partición hasta apagar */
     snprintf(o, sizeof o, "uid=%d,gid=%d,fmask=0377,dmask=0277,iocharset=utf8", uid_p, gid_p);
     pid_t h = fork(); if (!h) { execlp("modprobe", "modprobe", "-q", "ntfs3", (char *)0); _exit(1); } if (h > 0) waitpid(h, NULL, 0);

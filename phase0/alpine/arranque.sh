@@ -33,9 +33,9 @@ antes)
     fi
     ;;
 despues)
+    /octopus/bin/octo-admin arranque      # la contraseña de sudo; sin una elegida, root queda cerrado
     if [ -d /data/octopus ]; then                 # redes Wi-Fi guardadas en el pendrive
-        mkdir -p /data/octopus/wifi /var/lib/iwd
-        mount --bind /data/octopus/wifi /var/lib/iwd
+        mkdir -p -m 700 /var/lib/iwd; cp -p /data/octopus/wifi/*.psk /data/octopus/wifi/*.open /data/octopus/wifi/*.8021x /var/lib/iwd/ 2>/dev/null; : > /var/lib/iwd/.copiado      # iwd trabaja en memoria: si lo guardado está dañado, el Wi-Fi anda igual. octo-cuida copia los cambios al pendrive
     fi
     if [ -d /data/octopus ]; then                 # lo que se instala con apk queda bajado en OCTODATA
         mkdir -p /data/octopus/paquetes/cache; rm -rf /etc/apk/cache; ln -s /data/octopus/paquetes/cache /etc/apk/cache
@@ -43,7 +43,8 @@ despues)
     [ -d /data/octopus ] && : > /run/octopus/reponiendo
     ( nice -n 10 /octopus/bin/octo-equipo paquetes reponer; rm -f /run/octopus/reponiendo ) >/run/octopus/reponer.txt 2>&1 &
     /usr/libexec/iwd >/run/octopus/iwd.log 2>&1 &
-    ( sleep 2; /octopus/bin/octo-volumen encender ) >/dev/null 2>&1 &
+    ( sleep 2; /octopus/bin/octo-volumen encender; k=$(cat /proc/asound/cards 2>/dev/null)      # las Intel nuevas tardan en aparecer: se mira medio minuto más
+      i=0; while [ $i -lt 10 ]; do sleep 3; n=$(cat /proc/asound/cards 2>/dev/null); [ "$n" = "$k" ] || { k=$n; sleep 1; /octopus/bin/octo-volumen encender; /octopus/bin/octo-volumen avisar; }; i=$((i+1)); done ) >/dev/null 2>&1 &
     [ -f /data/octopus/reloj-local ] && [ ! -f /run/octopus/instalado ] && hwclock -s -l 2>/dev/null      # el Windows de esta PC guarda la hora local (lo anotó octo-cloud): sin internet también queda bien
     ( i=0; while [ $i -lt 720 ]; do ip route | grep -q ^default && /octopus/bin/octo-cloud hora auto && break; sleep 5; i=$((i+1)); done ) >/run/octopus/hora.log 2>&1 &   # al conectarse, en hora solo
     /octopus/bin/octo-archivos servicio >/run/octopus/archivos.log 2>&1 &      # buscador de archivos: presta OCTODATA sin claves y abre el disco de Windows si el dueño lo pide

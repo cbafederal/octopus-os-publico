@@ -1,6 +1,6 @@
 # Ideas para el escritorio vivo
 
-Hoy, cuando OCTOPUS atiende algo, un tentáculo de luz sale de su ícono y llega hasta ese lugar del escritorio. Queremos más de eso. **Son ideas: nada de esta lista está hecho.**
+Hoy, cuando OCTOPUS atiende algo, un tentáculo de luz sale de su ícono y llega hasta ese lugar del escritorio. Queremos más de eso. **Hecho en la 0.25.2:** Abriendo, No pudo y Guarda. Lo demás son ideas.
 
 ![El tentáculo en una notebook real](presentacion/pc-real/tentaculo.jpg)
 
@@ -19,9 +19,9 @@ Son las que más ayudan y aprovechan lo que ya existe.
 |---|---|---|
 | **El tentáculo te lleva al permiso** | Sale del ícono y rodea la tarjeta «Necesito tu permiso» hasta que contestás | Un pedido de permiso esperando |
 | **Varios a la vez** | Un tentáculo por cada cosa que revisa: Wi-Fi, sonido, pendrive. Se retira el que terminó | «Arreglá la computadora» |
-| **Abriendo** | Un toque de luz del pulpo al ícono que tocaste, y se queda latiendo hasta que abre la ventana | Tocar un ícono |
+| **Abriendo** (hecho) | Un toque de luz del pulpo al ícono que tocaste, y se queda latiendo hasta que abre la ventana | Tocar un ícono |
 | **Pendrive nuevo** | Un tentáculo va al costado de la pantalla, lo «toca» y aparece qué es y qué podés hacer | Enchufar un pendrive |
-| **No pudo** | Llega, tantea dos veces, se pone ámbar y vuelve despacio, dejando una marca donde quedó la falla | Una reparación sin resultado |
+| **No pudo** (hecho) | Llega, tantea dos veces, se pone ámbar y vuelve despacio, dejando una marca donde quedó la falla | Una reparación sin resultado |
 
 ## Una instalación que dé gusto
 Hoy el instalador es una lista simple y, mientras copia, OCTO se come los paquetes. Lo queremos entero así, sin perder claridad:
@@ -44,7 +44,7 @@ Instalar al lado de Windows y elegir la partición **todavía no existen**: hoy 
 | **Trae lo que encontró** | El tentáculo arrima el archivo hasta el centro | Un resultado del buscador |
 | **Baja un brazo** | El tentáculo se va llenando de luz con el avance real de la descarga | Los datos que ya bajaron |
 | **Pasa datos** | Dos tentáculos se tocan: uno desde OCTOPUS y otro desde el borde | Otra PC o una IA conectada |
-| **Guarda** | La punta se cierra sobre el ícono del pendrive y lo suelta | Un guardado comprobado |
+| **Guarda** (hecho) | La punta se cierra sobre el ícono del pendrive y lo suelta | Un guardado comprobado |
 | **Sube el volumen** | Un tentáculo acompaña la barra mientras cambia | Volumen o brillo cambiado por la IA |
 | **Programa terminado** | El tentáculo deja el ícono nuevo en su lugar del escritorio | Un programa probado y guardado |
 

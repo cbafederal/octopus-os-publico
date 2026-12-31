@@ -26,18 +26,18 @@ mkdir -p "$R/octopus/bin" "$R/octopus/tentaculos" "$R/octopus/modelos" "$R/etc/o
 for b in octo-init octo-hal octo-shell octo-net octo-persist octo-scan octo-archivos octo-infer octo-agent octo-mcp octo-py octo-ssh octo-panel octo-linux octo-cuida octo-solucion dropbearmulti octo-cloud octo-web; do
     cp "$B/$b" "$R/octopus/bin/"
 done
-cp common/octo_copia.py common/octo_biblio.py common/octo_saber.py common/octo_aprende.py common/octo_brazos.py aprende/ejercicios.py "$R/octopus/bin/"
+cp common/octo_copia.py common/octo_biblio.py common/octo_saber.py common/octo_aprende.py common/octo_brazos.py common/octo_pendrives.py common/octo_documento.py aprende/ejercicios.py "$R/octopus/bin/"
 # biblioteca sin internet: el buscador (biblioteca/armar.sh) y la documentación de Python. Wikipedia va aparte, afuera del sistema: tools/sumar-cerebro.sh
 mkdir -p "$R/octopus/enciclopedia"; cp "${OCTO_ZIM_LINUX:?falta octo-zim: biblioteca/armar.sh}" "$R/octopus/bin/octo-zim"; chmod 755 "$R/octopus/bin/octo-zim"; cp "${OCTO_BASES:?falta octo-base: bases/armar.sh}/qjs" "$OCTO_BASES/octo-base.js" "$R/octopus/bin/"; chmod 755 "$R/octopus/bin/qjs"; cp biblioteca/python-es.zim "$R/octopus/enciclopedia/"
 python3 tools/podar-firmware.py "$R"
-cp alpine/octo-wifi alpine/octo-navegador alpine/octo-instalar alpine/octo-instalar-gui alpine/octo-actualizar alpine/octo-equipo alpine/octo-cerebro alpine/octo-brazos "$R/octopus/bin/"
+cp alpine/octo-wifi alpine/octo-navegador alpine/octo-instalar alpine/octo-instalar-gui alpine/octo-actualizar alpine/octo-equipo alpine/octo-cerebro alpine/octo-brazos alpine/octo-informe "$R/octopus/bin/"
 mkdir -p "$R/usr/share/octopus"; cp infer/cerebros.txt "$R/usr/share/octopus/"
 # firmware de NVIDIA: el paquete entero suma 104 MB. Quedan las placas de la familia de la RTX 3050 (ga10x, con el GSP que usa este kernel) y las viejas, que casi no ocupan
 N="$R/lib/firmware/nvidia"; find "$N" -name '*535.113.01*' -delete; find "$N" -name 'gsp-*.bin*' ! -path '*/ga102/*' -type f -delete
 while find "$N" -xtype l | grep -q .; do find "$N" -xtype l -delete; done; find "$N" -type d -empty -delete; [ -e "$N/ga107/gsp/gsp-570.144.bin.zst" ] || { echo "falta el firmware de la RTX 3050"; exit 1; }
 # llave pública con la que octo-actualizar comprueba las versiones nuevas (la privada no sale de la máquina que compila)
 openssl x509 -in "${OCTO_FIRMA:-$HOME/.octopus-firma}/octopus.crt" -noout -pubkey > "$R/etc/octopus/firma.pub"
-for s in octo-escritorio octo-teclado octo-sesion octo-menu octo-ventana octo-mostrar-escritorio octo-aspecto octo-barra octo-wifi-ventana octo-volumen octo-guardar octo-luz; do cp alpine/escritorio/$s "$R/octopus/bin/"; done
+for s in octo-escritorio octo-teclado octo-sesion octo-menu octo-ventana octo-mostrar-escritorio octo-aspecto octo-barra octo-wifi-ventana octo-volumen octo-guardar octo-luz octo-abriendo octo-pendrive; do cp alpine/escritorio/$s "$R/octopus/bin/"; done
 # ---- escritorio: asistente en ventana (octo-shell con SDL2, compilado en un Alpine de compilación) ----
 BR=$CACHE/compilar
 if [ ! -x "$BR/usr/bin/gcc" ] || [ ! -f "$BR/usr/include/gtk-layer-shell/gtk-layer-shell.h" ] || [ ! -x "$BR/usr/bin/autoreconf" ]; then
@@ -75,7 +75,7 @@ cp $E/aplicaciones/*.desktop "$R/usr/share/applications/"
 mkdir -p "$R/usr/share/octopus/panel/iconos" "$R/etc/octopus/inicio"
 cp panel/www/brazos* panel/www/index.html panel/www/estilos.css panel/www/app.js panel/www/programas.js panel/www/conexion.js panel/www/programas.css panel/www/programa.html panel/www/programa.css panel/www/programa.js panel/www/fondo.svg "$R/usr/share/octopus/panel/"
 cp panel/www/iconos/*.svg "$R/usr/share/octopus/panel/iconos/"
-cp banco/ui.html "$R/usr/share/octopus/panel/ia.html"; cp banco/ui.css banco/ui.js banco/tabla.js banco/octo-fotos.js banco/octo-vivo.js banco/logo.svg banco/mascota.svg panel/www/qr.js "$R/usr/share/octopus/panel/"   # pantalla de la IA (la misma del banco)
+cp banco/ui.html "$R/usr/share/octopus/panel/ia.html"; cp banco/ui.css banco/ui.js banco/tabla.js banco/octo-fotos.js banco/octo-vivo.js banco/llave.svg banco/logo.svg banco/mascota.svg panel/www/qr.js "$R/usr/share/octopus/panel/"   # pantalla de la IA (la misma del banco)
 cp $E/inicio/user.js $E/inicio/userChrome.css "$R/etc/octopus/inicio/"
 A="$R/usr/share/applications"                    # menú de Inicio en criollo y sin entradas repetidas
 for f in foot-server footclient libfm-pref-apps lxshortcut org.freedesktop.Xwayland pcmanfm-desktop-pref; do
@@ -151,6 +151,7 @@ echo 'persona:*:1002:1002:Persona:/home/persona:/bin/sh' >> "$R/etc/passwd"
 echo 'octopus:x:1000:' >> "$R/etc/group"; echo 'navegante:x:1001:' >> "$R/etc/group"; echo 'persona:x:1002:' >> "$R/etc/group"
 sed -i 's/^seat:x:\([0-9]*\):.*/seat:x:\1:navegante,persona/; s/^netdev:x:\([0-9]*\):.*/netdev:x:\1:persona/; s/^video:x:\([0-9]*\):\(.*\)/video:x:\1:\2,persona/; s/^input:x:\([0-9]*\):.*/input:x:\1:persona/; s/^audio:x:\([0-9]*\):.*/audio:x:\1:persona,navegante/' "$R/etc/group"
 echo /octopus/bin/octo-mcp >> "$R/etc/shells"
+install -m755 alpine/terminal/octo-admin "$R/octopus/bin/"; mkdir -p "$R/usr/local/bin"; install -m755 alpine/terminal/sudo alpine/terminal/herramientas "$R/usr/local/bin/"; sed -i 's/^root:[^:]*:/root:!:/' "$R/etc/shadow"      # root cerrado: se abre con la contraseña del dueño (sudo)
 echo octopus > "$R/etc/hostname"
 cat "${VERSION_FILE:-/dev/null}" > "$R/etc/octopus/version" 2>/dev/null || true
 ( cd "$R" && sha256sum octopus/bin/* octopus/tentaculos/* > etc/octopus/SHA256SUMS )

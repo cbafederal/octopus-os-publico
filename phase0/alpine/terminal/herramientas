@@ -1,0 +1,41 @@
+#!/bin/sh
+# herramientas: baja por grupos las herramientas de redes y seguridad que hay en Alpine (las de Kali que existen para esta base). No vienen en la ISO: pesan demasiado. Los pasos los da el dueño, en la terminal.
+G="redes wifi claves web analisis privacidad"
+GIT="airgeddon wifite"      # guiones que no están en Alpine: se bajan de GitHub
+lista() { case "$1" in
+redes) echo nmap nmap-scripts nmap-ncat masscan arp-scan tcpdump tshark wireshark ngrep mtr traceroute fping whois bind-tools socat iperf3 ;;
+wifi) echo aircrack-ng macchanger iw ;;
+claves) echo john hydra ;;
+web) echo nikto ffuf sslscan mitmproxy zaproxy ;;
+analisis) echo radare2 gdb strace ltrace yara testdisk sleuthkit perl-image-exiftool clamav ;;
+privacidad) echo tor proxychains-ng openvpn wireguard-tools ;;
+*) return 1 ;; esac; }
+gitinfo() { case "$1" in
+airgeddon) echo "v1s1t0r1sh3r3/airgeddon|bash aircrack-ng iw wireless-tools pciutils usbutils ethtool iproute2 iw dnsmasq hostapd iptables procps nftables wget curl|airgeddon.sh|sudo bash airgeddon.sh" ;;
+wifite) echo "kimocoder/wifite2|python3 aircrack-ng iw wireless-tools reaver|Wifite.py|sudo python3 Wifite.py" ;;
+*) return 1 ;; esac; }
+bajar_git() {
+    g=$1; info=$(gitinfo "$g") || { echo "No conozco «$g». Guiones: $GIT"; return 1; }
+    repo=$(echo "$info" | cut -d"|" -f1); dep=$(echo "$info" | cut -d"|" -f2); corre=$(echo "$info" | cut -d"|" -f4)
+    D=/opt/herramientas; [ -w /opt ] 2>/dev/null || D=$HOME/herramientas; mkdir -p "$D"
+    command -v git >/dev/null || { echo "Instalo git y las dependencias de $g:"; apk add --simulate git $dep 2>/dev/null | tail -1; printf "si para seguir: "; read -r r; case "$r" in s|si|sí|SI|Si) apk add git $dep || return 1; /octopus/bin/octo-equipo paquetes guardar >/dev/null 2>&1 ;; *) echo "No hice nada."; return 0 ;; esac; }
+    echo "Instalo las dependencias de $g: $dep"; apk add $dep >/dev/null 2>&1 && /octopus/bin/octo-equipo paquetes guardar >/dev/null 2>&1
+    if [ -d "$D/$g/.git" ]; then echo "Actualizo $g…"; git -C "$D/$g" pull --ff-only 2>&1 | tail -1; else echo "Bajo $g de github.com/$repo …"; git clone --depth 1 "https://github.com/$repo" "$D/$g" || { echo "No pude bajarlo. ¿Hay internet?"; return 1; }; fi
+    echo; echo "Listo. Está en $D/$g"; echo "Se corre así (necesita todos los permisos):"; echo "  cd $D/$g && $corre"
+}
+for a in "$@"; do case " $GIT " in *" $a "*) [ "$(id -u)" = 0 ] || exec sudo /usr/local/bin/herramientas "$@"; bajar_git "$a"; exit $? ;; esac; done
+if [ "$1" = todas ]; then set -- $G; fi
+if [ $# = 0 ]; then
+    echo "Herramientas de redes y seguridad. Usalas en tus equipos y redes, o con permiso escrito del dueño."; echo
+    for g in $G; do printf '  %-11s %s\n' $g "$(lista $g)"; done; echo
+    echo "Para bajar un grupo:  herramientas redes        Para bajar todo:  herramientas todas"; echo
+    echo "  guiones de GitHub (se clonan): $GIT"; echo "Para bajar uno:  herramientas airgeddon"; exit 0
+fi
+P=; for g in "$@"; do l=$(lista "$g") || { echo "No conozco el grupo «$g». Escribí: herramientas"; exit 1; }; P="$P $l"; done
+[ "$(id -u)" = 0 ] || exec sudo /usr/local/bin/herramientas "$@"
+apk update >/dev/null 2>&1 || { echo "No pude bajar la lista de programas. ¿Hay internet?"; exit 1; }
+Q=; for p in $P; do apk search -x "$p" 2>/dev/null | grep -q . && Q="$Q $p" || echo "No está en esta versión: $p"; done
+echo "Voy a instalar:$Q"; apk add --simulate $Q 2>/dev/null | tail -1; df -h / | awk 'NR==2 {print "Lugar libre ahora: " $4}'
+[ -f /run/octopus/instalado ] || echo "Arrancaste del pendrive: los programas se cargan en la memoria. Con 4 GB de RAM conviene ir de a un grupo."
+printf 'Escribí si para seguir: '; read -r r; case "$r" in s|si|sí|SI|Si|Sí) ;; *) echo "No hice nada."; exit 0 ;; esac
+if apk add $Q; then /octopus/bin/octo-equipo paquetes guardar >/dev/null 2>&1; echo "Listo."; else echo "No se pudo instalar todo. Arriba dice por qué."; exit 1; fi

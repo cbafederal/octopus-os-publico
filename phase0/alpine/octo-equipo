@@ -166,13 +166,16 @@ bt() {
 
 # ---------- guardar en el pendrive ----------
 guardado() {
+    if grep -q '^estado=solo_lectura' /run/octopus/persist.txt 2>/dev/null; then di "El pendrive está fallando y lo abrí solo para leer. Copiá lo importante y usá otro: lo de ahora no se guarda."; return 1; fi
+    if grep -q '^estado=limpio' /run/octopus/persist.txt 2>/dev/null; then di "Arrancaste en limpio: no leo ni toco lo guardado. Para volver a lo tuyo, reiniciá y elegí el arranque de siempre."; return 1; fi
     [ -f /run/octopus/instalado ] && { di "OCTOPUS está instalado en el disco: todo queda guardado solo."; return 0; }
     [ -d /data/octopus ] && { di "Ya estoy guardando en el pendrive."; return 0; }
-    r=$(octo-persist crear 2>&1) || { di "No pude preparar el pendrive: $r"; di "Fijate que sea de 4 GB o más y que lo hayas grabado con Rufus en modo Imagen DD."; return 1; }
+    r=$(octo-persist crear $1 2>&1) || { di "No pude guardar en el pendrive. $r"; return 1; }
     N=/data/octopus; mkdir -p $N/wifi $N/paquetes/cache
-    for x in biblioteca recetas bibliotecas papelera config.txt memoria.txt notas.txt historial.txt charla_ia.txt programa_actual.txt aspecto.txt zona.txt hp.txt reloj-local practica.json; do [ -e /run/octopus/$x ] && [ ! -e $N/$x ] && cp -r /run/octopus/$x $N/ 2>/dev/null; done
-    [ -d /var/lib/iwd ] && ! mountpoint -q /var/lib/iwd && { cp /var/lib/iwd/*.psk /var/lib/iwd/*.open /var/lib/iwd/*.8021x $N/wifi/ 2>/dev/null; mount --bind $N/wifi /var/lib/iwd; }
-    D=$N; P=$D/paquetes; [ -L /etc/apk/cache ] || { rm -rf /etc/apk/cache; ln -s $P/cache /etc/apk/cache; }; guardar
+    for x in biblioteca recetas bibliotecas papelera config.txt memoria.txt notas.txt historial.txt charla_ia.txt programa_actual.txt aspecto.txt zona.txt hp.txt reloj-local practica.json clave-admin; do [ -e /run/octopus/$x ] && [ ! -e $N/$x ] && cp -r /run/octopus/$x $N/ 2>/dev/null; done
+    [ -d /var/lib/iwd ] && { cp -p /var/lib/iwd/*.psk /var/lib/iwd/*.open /var/lib/iwd/*.8021x $N/wifi/ 2>/dev/null; cp -p $N/wifi/* /var/lib/iwd/ 2>/dev/null; : > /var/lib/iwd/.copiado; }      # octo-cuida sigue copiando lo nuevo
+    D=$N; P=$D/paquetes; pkill -RTMIN+9 -x waybar      # la barra saca «Sin guardar» en el momento
+    [ -L /etc/apk/cache ] || { rm -rf /etc/apk/cache; ln -s $P/cache /etc/apk/cache; }; guardar
     di "Listo: desde ahora todo queda guardado en el pendrive (programas, Wi-Fi, notas y configuración). Ya pasé lo que hiciste hoy."
 }
 
@@ -185,6 +188,9 @@ r_hora() {
 }
 r_sonido() {
     grep -q '\[' /proc/asound/cards 2>/dev/null || { di "✗ Sonido: no veo ninguna placa de sonido. Puede faltar su controlador."; return 1; }
+    octo-volumen elegir; e=$(octo-volumen suena) || {      # no alcanza con mirar el volumen: se abre la salida y se le manda silencio
+        case "$e" in *[Bb]usy*|*ocupad*) ;; *) dmesg | grep -qi "sof.*\(not found\|firmware.*missing\)\|sof-firmware" && [ ! -d /lib/firmware/intel/sof ] && di "✗ Sonido: a los parlantes de esta notebook les falta su firmware. Escribí: linux apk add sof-firmware, y reiniciá." || di "✗ Sonido: la placa está, pero no puedo abrir la salida (${e%%
+*})."; return 1 ;; esac; }
     v=$(octo-volumen numero); m=$(octo-volumen callado); [ -n "$v" ] && [ "$v" != 0 ] && [ "$m" != si ] && { octo-volumen parlantes; octo-volumen avisar; di "✓ Sonido: la placa responde y el volumen está en $v %."; return 0; }
     octo-volumen encender; octo-volumen avisar; v=$(octo-volumen numero); [ -n "$v" ] && [ "$v" != 0 ] && [ "$(octo-volumen callado)" != si ] && di "✓ Sonido: estaba callado y lo prendí. Quedó en $v %." || { di "✗ Sonido: la placa no me deja manejar el volumen."; return 1; }
 }
@@ -213,5 +219,5 @@ case "$1 $2" in
 "impresora buscar") buscar;; "impresora nombre") elegir "$3" >/dev/null && nombre "$M";; "impresora instalar") instalar "$3";; "impresora quitar") quitar "$3";;
 "impresora existe") lpstat -p "$3" >/dev/null 2>&1;; "impresora probar") probar "$3";; "impresora lista") lista;;
 "bluetooth "*) bt "$2" "$3";;
-"guardado crear") guardado;; "reparar "*) reparar "$2";;
+"guardado crear") guardado;; "guardado terminar") guardado terminar;; "reparar "*) reparar "$2";;
 *) sed -n '2,9p' "$0"; exit 2;; esac

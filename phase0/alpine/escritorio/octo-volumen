@@ -8,8 +8,17 @@ abrir() {                                        # Linux deja las placas mudas: 
         if [ $c = Master ]; then [ "$1" = todo ] && amixer -q -M -c $p sset $c 65% unmute 2>/dev/null; else amixer -q -M -c $p sset $c 100% unmute 2>/dev/null; fi
     done; done
 }
+# Qué placa suena: ALSA usa la 0, que en muchas notebooks es el HDMI de la placa de video. Se elige la primera que tenga parlantes (una salida que no sea HDMI ni DisplayPort).
+elegir() {
+    A=${OCTO_ASOUND:-/etc/asound.conf}; [ -f "$A" ] && ! grep -q '^# octo-volumen' "$A" && return 0      # si el dueño puso el suyo, no se toca
+    l=$(LC_ALL=C ${OCTO_APLAY:-aplay} -l 2>/dev/null | grep '^card ')
+    n=$(echo "$l" | grep -viE 'hdmi|displayport|, device [0-9]+: .*\bDP[ 0-9]' | sed -n '1s/^card \([0-9]*\):.*/\1/p')
+    if [ -z "$n" ] || [ "$n" = 0 ]; then [ -z "$l" ] || rm -f "$A"; return 0; fi
+    printf '# octo-volumen: la placa con parlantes\ndefaults.pcm.card %s\ndefaults.ctl.card %s\n' "$n" "$n" > "$A.n" && { cmp -s "$A.n" "$A" && rm -f "$A.n" || mv "$A.n" "$A"; }
+}
 case "$1" in
-encender) alsactl init >/dev/null 2>&1; abrir todo; exit 0 ;; parlantes) abrir; exit 0 ;; avisar) pkill -RTMIN+8 -x waybar; exit 0 ;;
+elegir) elegir; exit 0 ;; suena) elegir; head -c 9600 /dev/zero | timeout 6 aplay -q -D default -f S16_LE -r 48000 -c 2 -t raw - 2>&1; exit $? ;;      # abre de verdad la salida y manda silencio
+encender) elegir; alsactl init >/dev/null 2>&1; abrir todo; exit 0 ;; parlantes) abrir; exit 0 ;; avisar) pkill -RTMIN+8 -x waybar; exit 0 ;;
 esac
 for p in 0 1 2 3; do for c in Master PCM Speaker Headphone; do
     o=$(amixer -M -c $p sget $c 2>/dev/null) && case "$o" in *%*) break 2 ;; esac; o=

@@ -29,10 +29,13 @@ window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border: 1px so
 #network:hover, #custom-volumen:hover { background-color: alpha(#ffffff, 0.14); }
 #clock { padding: 0 14px; color: #e8f0f5; }
 #network.disconnected { color: #e8b45a; }
-#custom-guardar { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #1b1420; background: #e8b45a; }
-#custom-guardar.nada { padding: 0; margin: 0; background: transparent; }
+#custom-guardar, #custom-brazos { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #1b1420; background: #e8b45a; }
+#custom-pendrive { padding: 0 12px; margin: 5px 4px; border-radius: 16px; background: rgba(255,255,255,.14); }
+#custom-pendrive.nada, #custom-guardar.nada, #custom-brazos.nada { padding: 0; margin: 0; background: transparent; }
 #custom-cuida { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #0f1f1a; background: #6fd3a8; }
 #custom-cuida.no { background: #f06d78; }
 #custom-cuida.nada { padding: 0; margin: 0; background: transparent; }
 #battery.baja { color: #f06d78; }
 #clock { font-weight: bold; }
+#custom-abriendo { margin: 5px 4px; padding: 0 12px; border-radius: 14px; font-weight: bold; }
+#custom-abriendo.ok { background: alpha(#b79bff, 0.30); color: #ffffff; } #custom-abriendo.mal { background: #ff7d70; color: #2a0f0c; }

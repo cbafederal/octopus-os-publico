@@ -85,6 +85,7 @@ static const regla_t REGLAS[] = {
     {"aplay -l", LIBRE, 0, 5, "placas de sonido"}, {"aplay -L", LIBRE, 0, 5, ""}, {"amixer", LIBRE, 0, 5, "volumen"}, {"amixer scontrols", LIBRE, 0, 5, ""}, {"amixer sget {P}", LIBRE, 0, 5, ""},
     {"amixer -c {N}", LIBRE, 0, 5, "volumen de la placa N"}, {"amixer -c {N} scontrols", LIBRE, 0, 5, ""}, {"alsaucm listcards", LIBRE, 0, 10, "perfiles de audio (UCM) de cada placa"},
     {"ps", LIBRE, 0, 5, "procesos"}, {"free", LIBRE, 0, 5, "memoria"}, {"free -m", LIBRE, 0, 5, ""}, {"free -h", LIBRE, 0, 5, ""}, {"df", LIBRE, 0, 5, "espacio"}, {"df -h", LIBRE, 0, 5, ""},
+    {"video", LIBRE, 0, 5, "qué placa de video hay"}, {"volumen", LIBRE, 0, 5, "a cuánto está el volumen"}, {"brillo", LIBRE, 0, 5, "a cuánto está el brillo"},
     {"uptime", LIBRE, 0, 5, ""}, {"date", LIBRE, 0, 5, ""}, {"mount", LIBRE, 0, 5, "qué está montado (solo mira)"}, {"hostname", LIBRE, 0, 5, ""}, {"lsblk", LIBRE, 0, 5, "discos (solo mira)"},
     {"ping -c {N} {H}", LIBRE, 0, 15, "probar conexión (1 a 5 paquetes)"}, {"nslookup {H}", LIBRE, 0, 10, "probar DNS"},
     {"rc-status", LIBRE, 0, 10, "servicios"}, {"rc-status -a", LIBRE, 0, 10, ""}, {"rc-service {P} status", LIBRE, 0, 10, ""}, {"rc-update show", LIBRE, 0, 10, ""},
@@ -319,7 +320,7 @@ static void ocultar(char *s) {
 static const char *DIRS[] = {"/usr/sbin", "/usr/bin", "/sbin", "/bin", NULL};
 static int buscar_bin(const char *n, char *p, size_t np) {
     /* las piezas propias que usan las reglas; como comando suelto, todo "octo-*" sigue PROHIBIDO */
-    if (!strcmp(n, "octo-aspecto") || !strcmp(n, "octo-cloud") || !strcmp(n, "octo-equipo")) { snprintf(p, np, "/octopus/bin/%s", n); return access(p, X_OK); }
+    if (!strcmp(n, "octo-aspecto") || !strcmp(n, "octo-cloud") || !strcmp(n, "octo-equipo") || !strcmp(n, "octo-volumen")) { snprintf(p, np, "/octopus/bin/%s", n); return access(p, X_OK); }
     for (int i = 0; DIRS[i]; i++) { snprintf(p, np, "%s/%s", DIRS[i], n); if (!access(p, X_OK)) return 0; }
     return -1;
 }
@@ -437,6 +438,14 @@ static int correr(char tok[MAXTOK][256], int nt, const regla_t *r, buf_t *o) {
     if (!strcmp(b, "tail")) { char real[PATH_MAX]; const char *f = tok[nt - 1]; ruta_ok(f, PATRONES_LEER, real, sizeof real); return b_cat(real, o, nt == 4 ? atoi(tok[2]) : 10); }
     if (!strcmp(b, "ls")) { char real[PATH_MAX]; ruta_ok(tok[nt - 1], PATRONES_LISTAR, real, sizeof real); return b_ls(real, o, nt == 3 ? (strcmp(tok[1], "-la") ? 1 : 2) : 0); }
     if (!strcmp(b, "impresora") || !strcmp(b, "bluetooth") || !strcmp(b, "servicio") || !strcmp(b, "paquetes")) return equipo(tok, nt, r ? r->espera : 30, o);
+    if (!strcmp(b, "video")) {
+        char t[MAXTOK][256]; static char x[60000]; buf_t d = {x, sizeof x, 0, 0}; char *g; int n = 0; x[0] = 0; snprintf(t[0], 256, "lspci"); correr_argv(t, 1, 5, &d);
+        for (char *l = strtok_r(x, "\n", &g); l; l = strtok_r(NULL, "\n", &g)) { char *c = strstr(l, "VGA compatible controller: "); if (!c) c = strstr(l, "3D controller: "); if (!c) c = strstr(l, "Display controller: "); if (!c) continue; c = strstr(c, ": ") + 2; char *r = strstr(c, " (rev"); if (r) *r = 0; bput(o, "%s%s", n++ ? "\nTambién tiene: " : "Placa de video: ", c); }
+        bput(o, n ? ".\n" : "No encontré ninguna placa de video.\n"); return 0; }
+    if (!strcmp(b, "brillo") && nt == 1) { int p = brillo_pct(); if (p < 0) bput(o, "Esta pantalla no informa el brillo (pasa con los monitores de escritorio).\n"); else bput(o, "El brillo está en %d%%.\n", p); return 0; }
+    if (!strcmp(b, "volumen")) {                                       /* el mismo número que muestra la barra */
+        char t[MAXTOK][256], x[200] = "", y[200] = ""; buf_t d = {x, sizeof x, 0, 0}, e = {y, sizeof y, 0, 0}; snprintf(t[0], 256, "octo-volumen"); snprintf(t[1], 256, "numero"); correr_argv(t, 2, 5, &d); snprintf(t[1], 256, "callado"); correr_argv(t, 2, 5, &e);
+        if (!isdigit((unsigned char)x[0])) bput(o, "No encuentro ninguna placa de sonido con control de volumen. Escribí: diagnostico\n"); else bput(o, "El volumen está en %d%%%s.\n", atoi(x), strstr(y, "si") ? ", pero en silencio" : ""); return 0; }
     if (!strcmp(b, "brillo")) return b_brillo(atoi(tok[1]), o);
     if (!strcmp(b, "reparar")) return equipo(tok, nt, r ? r->espera : 90, o);
     if (!strcmp(b, "amixer") && nt == 4 && r && r->tipo == T_VOL) {     /* la misma escala (-M) y la misma placa que muestran la barra y el panel: si no, «30» quedaba en otro número */
@@ -796,14 +805,15 @@ static void diag_red(buf_t *o, int *prob) {
 }
 static void diag_klog(buf_t *o, int *prob) {
     int tam = klogctl(10, NULL, 0); if (tam <= 0) tam = 1 << 20;
-    char *b = malloc((size_t)tam + 1); int n = klogctl(3, b, tam); if (n < 0) { bput(o, "  no puedo leer el kernel\n"); free(b); return; }
+    int sof = 0; char *b = malloc((size_t)tam + 1); int n = klogctl(3, b, tam); if (n < 0) { bput(o, "  no puedo leer el kernel\n"); free(b); return; }
     b[n] = 0; char *fw[8]; int nfw = 0; char *er[400]; int ner = 0; char *sv;
     for (char *l = strtok_r(b, "\n", &sv); l; l = strtok_r(NULL, "\n", &sv)) {
         int nv = 6; if (l[0] == '<') { nv = atoi(l + 1) & 7; l = strchr(l, '>') ? strchr(l, '>') + 1 : l; }
-        if (strcasestr(l, "firmware") && (strcasestr(l, "fail") || strcasestr(l, "error") || strcasestr(l, "-2"))) { if (nfw < 8) fw[nfw++] = l; }
+        if (strcasestr(l, "firmware") && (strcasestr(l, "fail") || strcasestr(l, "error") || strcasestr(l, "not found") || strcasestr(l, "-2"))) { if (strcasestr(l, "sof")) sof = 1; if (nfw < 8) fw[nfw++] = l; }
         if (nv <= 3) er[ner++ % 400] = l;
     }
     if (nfw) { bput(o, "Firmware que no se pudo cargar:\n"); for (int i = 0; i < nfw; i++) bput(o, "  %.200s\n", fw[i]); *prob += nfw; }
+    if (sof) bput(o, "  → SONIDO: a los parlantes de esta notebook (Intel) les falta el firmware SOF. Si más arriba aparece una sola placa de sonido, es la del HDMI. Se arregla con: apk add sof-firmware, y reiniciar.\n");
     bput(o, "Errores del kernel: %d%s\n", ner, ner ? " (últimos):" : "");
     for (int i = ner > 8 ? ner - 8 : 0; i < ner; i++) bput(o, "  %.200s\n", er[i % 400]);
     free(b);
