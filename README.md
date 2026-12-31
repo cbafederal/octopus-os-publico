@@ -31,6 +31,18 @@ La luz va del ícono de OCTOPUS a lo que está arreglando. Son capturas del sist
 
 El segundo número es el que queremos subir. [Ahí podés ayudar](CONTRIBUTING.md).
 
+### Ahora también en una PC real
+
+<p align="center"><img src="docs/presentacion/pc-real/tentaculo.jpg" alt="Un tentáculo de luz sale del ícono de OCTOPUS y cruza el escritorio en una notebook real" width="85%"></p>
+
+El tentáculo cruzando el escritorio en una notebook, el 30 de diciembre de 2026. En ese momento avisaba por el pendrive, que después de un corte de luz seguía fallando aunque decía «Me reparé». Esa falla está en arreglo: una reparación que se repite no cuenta como reparación.
+
+<p align="center"><img src="docs/presentacion/pc-real/bluetooth-causa.jpg" alt="OCTOPUS explica que el Bluetooth no anda porque falta el archivo rtl8852btu_fw.bin" width="49%"> <img src="docs/presentacion/pc-real/bluetooth-arreglo.jpg" alt="OCTOPUS pide permiso, instala el paquete del Bluetooth y comprueba que quedó" width="49%"></p>
+
+El Bluetooth de esa notebook no andaba. OCTOPUS, conectado a Groq, encontró el archivo que faltaba. Con el nombre del paquete como pista, pidió permiso, lo instaló y comprobó que estuviera. El último paso, recargar el controlador, lo hicimos a mano: el objetivo es que lo haga solo.
+
+**Queremos más tentáculos:** [ideas para el escritorio vivo](docs/IDEAS-VISUALES.md).
+
 ## Qué hace hoy
 
 - **Charla sin internet** con una IA que ya viene adentro de la ISO. Es chica. Con otra PC más potente en tu red, o con Groq, piensa mejor.
@@ -43,7 +55,7 @@ El segundo número es el que queremos subir. [Ahí podés ayudar](CONTRIBUTING.m
 
 - No repara cualquier cosa: casi siempre falla con lo que no conoce.
 - La IA local chica entiende pedidos simples. Escribe programas cortos; para algo más largo, o para la solución con código, necesita un cerebro más grande.
-- La autorreparación y la solución con código **todavía no se probaron en equipos reales**, solo en máquina virtual.
+- La autorreparación y la solución con código **recién empiezan a probarse en PC reales**. Los números de arriba son de máquina virtual.
 - Está en desarrollo. No lo uses como único sistema ni con archivos que no tengas copiados.
 
 ## Instalar
