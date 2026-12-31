@@ -23,6 +23,21 @@ Son las que más ayudan y aprovechan lo que ya existe.
 | **Pendrive nuevo** | Un tentáculo va al costado de la pantalla, lo «toca» y aparece qué es y qué podés hacer | Enchufar un pendrive |
 | **No pudo** | Llega, tantea dos veces, se pone ámbar y vuelve despacio, dejando una marca donde quedó la falla | Una reparación sin resultado |
 
+## Una instalación que dé gusto
+Hoy el instalador es una lista simple y, mientras copia, OCTO se come los paquetes. Lo queremos entero así, sin perder claridad:
+
+| Paso | Qué se ve |
+|---|---|
+| **Elegir el disco** | Cada disco dibujado con lo que tiene adentro. Un tentáculo señala el que tocás |
+| **Elegir la partición** | Una barra de colores. Arrastrás el borde y ves cuánto queda para Windows y cuánto para OCTOPUS |
+| **Formatear** | El tentáculo barre esa parte y la deja limpia, al ritmo del avance real |
+| **Resumen** | El disco antes y después, con lo que se borra en rojo. Hasta acá no se tocó nada |
+| **Confirmar** | Mantenés apretado mientras el tentáculo rodea el botón. Enter nunca borra |
+| **Copiar** | OCTO se come los paquetes y la panza muestra el total |
+| **Listo** | Festeja solo si la comprobación dio bien |
+
+Instalar al lado de Windows y elegir la partición **todavía no existen**: hoy instalar borra el disco entero.
+
 ## Después
 | Idea | Qué se ve | Qué lo dispara |
 |---|---|---|
