@@ -12,7 +12,7 @@ Arranca desde un pendrive, sin tocar lo que tenés en el disco.
 
 ## Video
 
-<p align="center"><a href="docs/presentacion/octopus-os.mp4"><img src="docs/presentacion/video-play.jpg" alt="Ver el video: todo lo que hace OCTOPUS y cómo instalarlo" width="85%"></a></p>
+<p align="center"><a href="https://cbafederal.github.io/octopus-os-publico/presentacion/octopus-os.mp4"><img src="docs/presentacion/video-play.jpg" alt="Ver el video: todo lo que hace OCTOPUS y cómo instalarlo" width="85%"></a></p>
 
 Dura 2 minutos: qué hace y cómo se instala. Las pantallas son del sistema andando en una máquina virtual.
 
