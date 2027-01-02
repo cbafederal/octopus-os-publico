@@ -155,3 +155,5 @@ if (!token) noToken(); else { setConn(false, "Conectando…"); pollSystem(); pol
 setInterval(pollChat, 1000); setInterval(pollSystem, 5000); setInterval(() => pollActivity(), 10000);
 $("prompt").focus();
 })();
+/* cada pantalla tiene su ventana: si ya está abierta, viene al frente. Antes cambiaba esta y quedaban dos iguales */
+document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest("a[href]"),v=a&&{"ia.html":"ia","brazos.html":"brazos","index.html":"panel"}[a.getAttribute("href")];if(!v||e.defaultPrevented)return;e.preventDefault();const r=await fetch("/api/apps/launch",{method:"POST",headers:{"X-Octopus-Token":token||"","Content-Type":"application/json"},body:JSON.stringify({app:v})}).catch(()=>0);if(!r||!r.ok)location.href=a.href});

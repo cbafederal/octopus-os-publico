@@ -384,6 +384,7 @@ static void api_puerta(buf_t *b, const char *aviso, int ok) {
 static int abrir(const char *app) {
     static const struct { const char *nombre, *cmd; } APPS[] = {
         {"terminal", "foot"}, {"files", "pcmanfm"}, {"wifi", "/octopus/bin/octo-wifi-ventana"}, {"menu", "/octopus/bin/octo-menu"},
+        {"ia", "/octopus/bin/octo-abriendo /octopus/bin/octo-ventana ia"}, {"panel", "/octopus/bin/octo-abriendo /octopus/bin/octo-ventana panel"}, {"brazos", "/octopus/bin/octo-abriendo /octopus/bin/octo-ventana brazos"},
         {"clave-groq", "/octopus/bin/octo-abriendo /octopus/bin/octo-web https://console.groq.com/keys"}, {"clave-openrouter", "/octopus/bin/octo-abriendo /octopus/bin/octo-web https://openrouter.ai/settings/keys"}, {NULL, NULL}};
     if (!strcmp(app, "assistant")) {                 /* la ventana del asistente vuelve a aparecer */
         long pid = leer_num("/run/octopus/asistente.pid", -1); char p[64], c[64];

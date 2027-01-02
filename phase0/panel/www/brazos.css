@@ -26,8 +26,16 @@ a.boton{color:inherit;text-decoration:none}
 .lugar{padding:14px 16px;border-radius:18px;display:flex;flex-direction:column}.lugar h2{margin:0;font-size:16px;font-weight:650;overflow-wrap:anywhere}#ahora .lugar p{margin:4px 0 0;font-size:13.5px}.lugar .barra{margin-top:8px}.lugar .barra i{background:var(--ok)}.lugar .barra i.falta{background:var(--espera)}
 .lugar .fila{margin-top:auto;padding-top:12px;align-items:center}.lugar.este{outline:2px solid var(--ok)}.lugar.no{opacity:.8}#ahora .lugar .aviso{color:var(--espera)}.lugar .usa{color:var(--ok);font-size:13px}
 .br.bajando .punta{animation:late 1.6s ease-in-out infinite}body.quieto .br.bajando .punta{animation-duration:3s;animation-timing-function:steps(2)}
-/* al completar: el pulpo "despierta" — se ilumina y mece (el dibujo no cambia; cuando esté la lámina con ojos abiertos, va acá) */
+/* los ojos: los de la lámina de Nicolás que parpadean en el instalador (arte/armar-ojos.py). Cerrados no se ven: queda el dibujo de siempre. Se abren desde la raya del párpado */
+.ojo{position:absolute;background:center/100% 100% no-repeat;clip-path:ellipse(50% 0% at 50% 60%);transition:clip-path .16s ease-in}
+#ojo1{left:43.23%;top:21.11%;width:15.625%;height:16.42%;background-image:url("brazos-ojo1.webp")}#ojo2{left:60.68%;top:25.22%;width:7.03%;height:10.56%;background-image:url("brazos-ojo2.webp")}
+.ojo i{position:absolute;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff8dc 0 11%,transparent 14%),#0d0810;transform:translate(-50%,-50%) translate(calc(var(--mx,0)*100%),calc(var(--my,0)*100%));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+#ojo1 i{left:46.5%;top:56%;width:13%;height:20.5%}#ojo2 i{left:49.5%;top:49%;width:13%;height:17%}
+body.despierto .ojo{clip-path:ellipse(72% 72% at 50% 60%);transition:clip-path .45s cubic-bezier(.2,.7,.3,1)}body.despierto.pestanea .ojo{clip-path:ellipse(72% 0% at 50% 60%);transition:clip-path .09s ease-in}
+body.descansa #luz,body.descansa #agua,body.descansa .br.listo .punta{animation-play-state:paused!important}
+/* al completar: el pulpo despierta: abre los ojos, se ilumina y se mece */
 body.completo #luz{animation:despierto 2.4s ease-in-out infinite}@keyframes despierto{0%,100%{opacity:.55}50%{opacity:1}}
 body.completo #agua{animation:mecer 6s ease-in-out infinite;transform-origin:50% 30%}@keyframes mecer{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+#brazos .punta{transform-box:fill-box;transform-origin:center}
 body.completo #brazos .br.listo .punta{animation:vivo 2.6s ease-in-out infinite}@keyframes vivo{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 body.completo.quieto #luz,body.completo.quieto #agua,body.completo.quieto .br.listo .punta{animation:none}

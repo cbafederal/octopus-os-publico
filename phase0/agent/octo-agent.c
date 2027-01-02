@@ -38,6 +38,7 @@
 #include <sys/time.h>
 #include <signal.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -2100,6 +2101,59 @@ static int modo_privado(int si) {
     if (rmdir(PRIVADO)) { printf("No pude cerrar del todo el modo privado: seguís en privado. Se borra al apagar.\n"); return 1; }
     emitir("privado", cJSON_Parse("{\"si\":false}")); printf("Listo: borré lo que charlamos en privado. Desde ahora guardo como siempre.\n"); return 0;
 }
+/* «son las 20:55»: sin internet la hora la dice el dueño. Cambia la hora y los minutos, no el día, y la guarda en el reloj de la PC */
+static int poner_hora(int h, int m) {
+    time_t t = time(NULL); struct tm l; localtime_r(&t, &l); int antes = l.tm_hour * 60 + l.tm_min; l.tm_hour = h; l.tm_min = m; l.tm_sec = 0; l.tm_isdst = -1; time_t n = mktime(&l); struct timespec ts = {n, 0};
+    if (antes == h * 60 + m) { printf("Ya marca %02d:%02d.\n", h, m); return 0; }
+    if (clock_settime(CLOCK_REALTIME, &ts)) { printf("No pude cambiar la hora.\n"); return 1; }
+    char o[400]; char *a[] = {"/sbin/hwclock", access("/data/octopus/reloj-local", F_OK) ? "-u" : "-l", "-w", NULL}; int mal = capturar(a, o, sizeof o); auditar("hora", "puesta a mano");
+    printf("Listo: son las %02d:%02d del %02d/%02d/%d.%s Cuando haya internet la ajusto sola.\n", h, m, l.tm_mday, l.tm_mon + 1, l.tm_year + 1900, mal ? " No la pude guardar en el reloj de la PC: al reiniciar puede volver a estar mal." : ""); return 0;
+}
+/* cuánto lugar queda en el disco y en cada pendrive, al instante y sin cerebro */
+static int lugar_en(const char *ruta, const char *nom) {
+    struct statvfs v; if (statvfs(ruta, &v) || !v.f_blocks) return 0;
+    double t = (double)v.f_blocks * v.f_frsize / 1e9, l = (double)v.f_bavail * v.f_frsize / 1e9; char a[24], b[24]; snprintf(a, sizeof a, l < 10 ? "%.1f" : "%.0f", l); snprintf(b, sizeof b, t < 10 ? "%.1f" : "%.0f", t); char *p; if ((p = strchr(a, '.'))) *p = ','; if ((p = strchr(b, '.'))) *p = ',';
+    int q = t > 0 ? (int)(100 * l / t) : 0; printf("%s: %s GB libres de %s GB%s.\n", nom, a, b, q < 10 ? ". Queda poco" : ""); return 1;
+}
+static int espacio(void) {
+    const char *R = getenv("OCTO_RUN"); char p[300], t[1000]; int n = 0, pen = 0; if (!R || !R[0]) R = "/run/octopus"; snprintf(p, sizeof p, "%s/instalado", R);
+    if (!access(p, F_OK)) n += lugar_en("/", "Disco de la PC"); else if (!access("/data/octopus", F_OK)) n += lugar_en("/data", "Lo que guardás en el pendrive de OCTOPUS"); else printf("OCTOPUS arrancó del pendrive y no está guardando: lo que hagas se borra al apagar.\n");
+    snprintf(p, sizeof p, "%s/pendrives.txt", R); FILE *f = fopen(p, "r");
+    while (f && fgets(t, sizeof t, f)) {                     /* id, nombre, tamaño, estado, carpeta */
+        t[strcspn(t, "\n")] = 0; char *c[5] = {t, "", "", "", ""}; int i = 0; for (char *q = t; *q && i < 4; q++) if (*q == '\t') { *q = 0; c[++i] = q + 1; }
+        char m[200]; snprintf(m, sizeof m, "Pendrive «%.90s»", c[1]); pen++; if (!c[4][0] || !lugar_en(c[4], m)) printf("%s: es de %s. No puedo ver cuánto tiene libre.\n", m, c[2]);
+    }
+    if (f) fclose(f);
+    if (!pen) printf("No veo otro pendrive enchufado. Si acabás de ponerlo, esperá unos segundos y preguntame de nuevo.\n");
+    auditar("espacio", "mirado"); (void)n; printf("Para ver y mover archivos abrí «Archivos», la carpeta amarilla de la barra de abajo.\n"); return 0;
+}
+/* la batería, al instante y sin cerebro: cuánto tiene, cuánto guarda de lo que guardaba nueva y si toma carga. Un programa no repara una batería: se dice, y qué se puede probar sin riesgo */
+static long bat_num(const char *d, const char *b, const char *k) { char p[400], t[40]; snprintf(p, sizeof p, "%s/%s/%s", d, b, k); FILE *f = fopen(p, "r"); if (!f) return -1; if (!fgets(t, sizeof t, f)) t[0] = 0; fclose(f); return t[0] ? labs(atol(t)) : -1; }
+static int bateria(int larga) {
+    const char *d = getenv("OCTO_POWER"); if (!d || !d[0]) d = "/sys/class/power_supply"; DIR *o = opendir(d); struct dirent *e; int hay_bat = 0, mala = 0, no_carga = 0, sana = 0;
+    while (o && (e = readdir(o))) {
+        if (strncmp(e->d_name, "BAT", 3) && strncmp(e->d_name, "CMB", 3)) continue;
+        char p[400], st[40] = ""; long pct = bat_num(d, e->d_name, "capacity"), ll = bat_num(d, e->d_name, "energy_full"), nu = bat_num(d, e->d_name, "energy_full_design"), i = bat_num(d, e->d_name, "current_now"), c = bat_num(d, e->d_name, "cycle_count");
+        if (ll < 0) { ll = bat_num(d, e->d_name, "charge_full"); nu = bat_num(d, e->d_name, "charge_full_design"); }
+        if (i < 0) i = bat_num(d, e->d_name, "power_now");
+        if (!bat_num(d, e->d_name, "present")) continue;
+        snprintf(p, sizeof p, "%s/%s/status", d, e->d_name); FILE *f = fopen(p, "r"); if (f) { if (!fgets(st, sizeof st, f)) st[0] = 0; fclose(f); } st[strcspn(st, "\n")] = 0;
+        const char *que = !strcmp(st, "Charging") ? "cargando" : !strcmp(st, "Discharging") ? "gastándose" : !strcmp(st, "Full") ? "llena" : !strcmp(st, "Not charging") ? "enchufada, sin cargar" : "";
+        int vida = ll >= 0 && nu > 0 ? (int)(ll * 100 / nu) : -1; if (vida > 100) vida = 100;
+        hay_bat++; if (pct >= 0) printf("Batería: %ld %%%s%s.", pct, que[0] ? ", " : "", que); else printf("Veo la batería, pero no dice cuánta carga tiene.");
+        if (larga && vida >= 0) printf(" Hoy guarda el %d %% de lo que guardaba nueva.", vida);
+        if (larga && c > 0) printf(" Lleva %ld ciclos de carga.", c);
+        printf("\n"); if (vida >= 0 && vida < 40) mala = 1; if (vida >= 80) sana = 1;
+        if (pct >= 0 && pct <= 3 && strcmp(st, "Discharging")) no_carga = 1;
+    }
+    if (o) closedir(o);
+    auditar("bateria", hay_bat ? "mirada" : "no hay"); if (!hay_bat) { printf("No veo ninguna batería. Si es una notebook, puede estar suelta, desconectada o agotada del todo.\n"); return 0; }
+    if (!larga) return 0;
+    if (mala) printf("Está gastada: por eso dura poco o nada.\n"); else if (no_carga) printf("Está enchufada y sigue casi en cero. Si lleva más de media hora así, no está tomando carga%s.\n", sana ? "; dice estar sana, así que también puede ser el cargador o el contacto" : ": lo más probable es que esté agotada"); else printf("Por lo que informa, no le veo una falla.\n");
+    printf("No la puedo reparar, ni aislar una celda: eso lo maneja el circuito de adentro de la batería, y ningún programa llega ahí.\n");
+    if (mala || no_carga) printf("Podés probar esto, sin abrirla:\n1. Apagá la PC y desenchufala. Si la batería se saca, sacala.\n2. Mantené apretado el botón de encendido 30 segundos.\n3. Ponela de nuevo, enchufá el cargador y dejala cargar apagada 2 o 3 horas.\n4. Si sigue en 0 %%, hay que cambiarla. Mientras tanto la PC anda enchufada, pero se apaga de golpe si se corta la luz.\n");
+    printf("No la abras ni puentees celdas: puede prenderse fuego. Si está hinchada, caliente o con olor, desenchufá y no la uses más.\n"); return 0;
+}
 /* «Algo anda mal» (botón de la charla): un informe para entender la falla, sin claves ni datos. Queda en la PC; mandarlo o no lo decide el dueño */
 static int algo_anda_mal(void) {
     char o[600]; const char *e = getenv("OCTO_INFORME_BIN"); char *a[] = {(char *)(e && e[0] ? e : "/octopus/bin/octo-informe"), NULL}; fase("Junto lo que hace falta para entender la falla…");
@@ -2191,6 +2245,16 @@ static int decir(const char *t) {
       if (hay("(^|[ ,.:;?!])(tentaculos|brazos)([ ,.:;?!]|$)", g) && !hay("programa|calculadora|ejercicio|foto|video|dibuj|imagen|enciclopedia|duele|dolor|musculo", g)
           && (hay("(guard|carg|baj|descarg|pon[eg]?|pas|mud|mov|llev|us|cambi|eleg|elig|instal|activ|met[ea]|quiero|dej).*(disco|pendrive|pen drive|windows|( |^)usb)", g) || hay("(donde|que lugar|cuanto (lugar|espacio|ocupa|pesa)).*(brazos|tentaculos)|(brazos|tentaculos).*(donde|que lugar|cuanto (lugar|espacio|ocupa|pesa))|(cambi|eleg|elig)[a-z]* (de |el |otro )*lugar.*(brazos|tentaculos)", g))) return brazos_lugar(g); }
     if (!strncmp(t, "archivo=\"", 9)) return documento(t, 0);
+    { char g[2000]; int h, m; sin_acentos(tl, g, sizeof g); const char *d = g + strcspn(g, "0123456789");
+      if (strlen(g) < 70 && hay("(son las|la hora (es|correcta)|(pone|ajusta|cambia|corregi|arregla)[a-z]* (la hora|el reloj)).* [0-9]{1,2}[:.][0-9]{2}( ?hs?)?[ .!]*$", g) && !hay("alarma|avis|record|cuando|internet|segundos", g) && (sscanf(d, "%d:%d", &h, &m) == 2 || sscanf(d, "%d.%d", &h, &m) == 2) && h < 24 && m < 60) return poner_hora(h, m); }
+    { char g[2000]; sin_acentos(tl, g, sizeof g);
+      if (strlen(g) < 160 && !hay("programa|script|recom|viaj|instal|borr|formate|vacia|liber|limpi|ocupa[a-z]* (mas|tanto)|barra|windows|brazo|carpeta| y (despues|luego|anot|abri|pone)", g) && (hay("(^|[^a-z])(cuant[oa]|ver|decime|mostrame|queda|hay|tengo|saber) (.*[^a-z])?(espacio|lugar|almacenamiento)([^a-z]|$)", g)
+          || hay("(cuant|que|ver|saber)[a-z]* (.*[^a-z])?(memoria|capacidad|tamano|gigas|gb|libre)[a-z]* (.*[^a-z])?(pendrive|pen drive|usb|disco)", g) || hay("(pendrive|usb|disco)[a-z]* .*(cuant|capacidad|libre|espacio|lugar)", g))) return espacio();
+      if (hay("^[^a-z]*(abri(me|r)?|mostrame|ver|quiero)? ?(el |la |un |una |mis |los )?(administrador de archivos|explorador( de archivos)?|archivos|mis archivos)[ .!?]*$", g)) { printf("%s\n", en_escritorio("/usr/bin/pcmanfm", "/home/persona") ? "Te abro Archivos. Abajo a la derecha dice cuánto lugar libre queda." : "El escritorio no está abierto."); return 0; }
+      if (strlen(g) < 160 && hay("(programa|script|app|codigo).*(repar|arregl|recuper|reviv|calibr|carg)[a-z]* (.*[^a-z])?bateria", g) && !hay("celular|telefono|auto([^a-z]|$)|calcul|control", g)) return bateria(1);      /* un programa no la repara: se dice, en vez de pedir ejemplos */
+      if (strlen(g) < 160 && hay("(^|[^a-z])(bateria|pila de la (note|compu))", g) && !hay("barra|mostr|ocult|escond|programa|script|ahorr|avis|cuando|alarma|celular|telefono|control|auto([^a-z]|$)|mouse|anot|record|nota", g)) {
+          if (hay("repar|arregl|no (me )?(carga|dura|anda|funciona|prende)|celda|revis|diagnost|salud|estado|activ|calibr|recuper|reviv|rota|muerta|agotad|gastad|mal([^a-z]|$)|cambiar", g)) return bateria(1);
+          if (hay("^[^a-z]*(cuant[oa]s?|como|que nivel|nivel|ver|decime|cual)([^a-z]).*bateria|^[^a-z]*(la )?bateria[ ?.!]*$", g) && !hay(" y ", g)) return bateria(0); } }
     { char g[2000]; sin_acentos(tl, g, sizeof g);
       if (hay("^[^a-z]*(abri(r|me)? |quiero |poneme )?(el |un |una )?(navega[a-z]*|ventana|internet) (en )?(modo )?(privad|incognit)[a-z]*[ .!]*$", g)) { printf("%s\n", en_escritorio("/octopus/bin/octo-web", "--privado") ? "Te abro el navegador en privado: al cerrarlo no queda nada. Tu proveedor de internet y las páginas igual saben que entraste." : "El escritorio no está abierto."); return 0; }
       if (hay("^[^a-z]*(sali[a-z]*|termin[a-z]*|apag[a-z]*|sac[a-z]*|desactiv[a-z]*|cerra[a-z]*) (del |el |de )?(modo )?(privado|incognito)[ .!]*$", g)) return modo_privado(0);

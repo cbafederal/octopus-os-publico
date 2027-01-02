@@ -79,10 +79,11 @@ try:
     rc, o, _, _ = decir("creá un programa que sume el IVA", **S); ok("sin ejemplos no inventa un programa: los pide", rc == 1 and "necesito dos ejemplos" in o, o)
     rc, o, _, _ = decir("estado", **S); ok("estado dice qué cerebro usa", "IA local lista" in o and "chico.gguf" in o, o)
     print("Reflejos: sin pensar")
-    for t, c in (("cuánta memoria tengo", None), ("poné el volumen al 45", "amixer sset Master 45%"), ("bajá el brillo a 30", "brillo 30"), ("poneme el tema verde", "escritorio tema verde"), ("cuánto espacio queda en el disco", "ver df"), ("poné en hora el reloj", "hora sincronizar"), ("activá el wifi", "rfkill unblock wifi")):
+    for t, c in (("cuánta memoria tengo", None), ("poné el volumen al 45", "amixer sset Master 45%"), ("bajá el brillo a 30", "brillo 30"), ("poneme el tema verde", "escritorio tema verde"), ("poné en hora el reloj", "hora sincronizar"), ("activá el wifi", "rfkill unblock wifi")):
         rc, o, p, _ = decir(t, **S); ok(f"«{t}»", not p and "sin pensar" in o and (c is None or c in o or c in hecho()), (o, p, hecho())); rc == 2 and resp("no", **S)
     for t in ("creá un programa que muestre la memoria", "cuánta memoria tengo y poné el volumen al 20", "acordate de memoria de mi ram favorita", "conectá el parlante bluetooth volumen 30"):
         rc, o, p, _ = decir(t, M(r="mm"), **S); ok(f"esto no es un reflejo: «{t}»", "sin pensar" not in o, o)
+    rc, o, p, _ = decir("cuánto espacio queda en el disco", **S); ok("«cuánto espacio queda en el disco», al instante", not p and "Archivos" in o, o)
     print("Orden de los cerebros y cortes")
     rc, o, p, n = decir("qué te parece esta máquina", nube=[P("charlo"), dict(cumplido=True, respuesta="Linda.")]); ok("con internet y clave, Groq antes que el chico", "Linda." in o and n and not p, (o, p))
     rc, o, p, n = decir("ponele un poco más de luz, tipo 70", M(("brillo", "70")), OCTO_SIN_RED="1"); ok("sin red no pierde tiempo con Groq", rc == 2 and "brillo 70" in o and not n, (o, n)); resp("no")

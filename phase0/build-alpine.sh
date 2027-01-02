@@ -5,7 +5,7 @@
 # Requiere lo de build-x86_64.sh (sin llama-server), squashfs-tools y red a dl-cdn.alpinelinux.org la primera vez.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.25.4
+VERSION=0.25.5
 C64="-m64 -O2 -static -s -Wno-format-truncation"
 C32="-m32 -march=i686 -Os -static -s -Wno-format-truncation"
 python3 tools/gen_font.py shell/font.h
@@ -24,7 +24,7 @@ gcc $C64 -o $O/octo-py    py/octo-py.c common/acciones.c
 gcc $C64 -o $O/octo-ssh   ssh/octo-ssh.c common/acciones.c
 gcc $C64 -o $O/octo-panel panel/octo-panel.c agent/cJSON.c common/acciones.c
 gcc $C64 -o $O/octo-linux linux/octo-linux.c common/acciones.c
-gcc $C64 -o $O/octo-cuida cuida/octo-cuida.c agent/cJSON.c -lm; gcc $C64 -o $O/octo-solucion solucion/octo-solucion.c
+gcc $C64 -o $O/octo-cuida cuida/octo-cuida.c agent/cJSON.c -lm; gcc $C64 -o $O/octo-solucion solucion/octo-solucion.c; gcc $C64 -o $O/octo-logo logo/octo-logo.c
 gcc $C32 -Icloud/bearssl/inc -Icloud -o $O/octo-cloud cloud/octo-cloud.c cloud/bearssl/libbearssl32.a
 gcc $C32 -Icloud/bearssl/inc -Icloud -o $O/octo-web web/octo-web.c cloud/bearssl/libbearssl32.a
 tools/armar-dropbear.sh $O/dropbearmulti

@@ -4,6 +4,8 @@
 # Lee los .desktop instalados (también los que se agregan con apk add), los agrupa en criollo y abre el elegido.
 pkill -x fuzzel 2>/dev/null && exit 0
 # el panel lateral (octo-lado) es el menú de siempre; esta lista queda de respaldo si la pantalla no lo permite
+# uno ya preparado (octo-barra) solo tiene que mostrarse: en una PC lenta es la diferencia entre al toque y varios segundos
+L=${XDG_RUNTIME_DIR:-/run/persona}/lado.listo; if read -r p 2>/dev/null < $L && rm $L 2>/dev/null && kill -USR1 "$p" 2>/dev/null; then exit 0; fi
 if [ -x /octopus/bin/octo-lado ]; then /octopus/bin/octo-lado; [ $? = 3 ] || exit 0; fi
 L=$(mktemp); trap 'rm -f "$L"' EXIT
 for f in /usr/share/applications/*.desktop "$HOME"/.local/share/applications/*.desktop; do

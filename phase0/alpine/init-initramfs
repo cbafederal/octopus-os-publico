@@ -7,8 +7,10 @@ mkdir -p /proc /sys /dev /run /medio /base /capa /nuevo
 mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs devtmpfs /dev
 echo 0 > /proc/sys/kernel/printk 2>/dev/null
 grep -q octopus.diag /proc/cmdline && { echo 7 > /proc/sys/kernel/printk; set -x; }
-msg() { echo "OCTOPUS: $*" > /dev/console; }
-falla() { msg "$*"; msg "Te dejo una consola de rescate (exit reintenta)."; /bin/sh; }
+# pantalla de carga: el pulpo dormido, desde el primer momento. Los avisos salen abajo; si algo falla, vuelve la consola de texto
+LOGO=; [ -x /octo-logo ] && ! grep -q 'octopus\.\(diag\|instalar=\)' /proc/cmdline && { /octo-logo mostrar /logo.dat & LOGO=$!; }
+msg() { echo "$*" > /dev/.octo-aviso; echo "OCTOPUS: $*" > /dev/console; }
+falla() { [ -n "$LOGO" ] && { kill $LOGO; LOGO=; /octo-logo texto; }; msg "$*"; msg "Te dejo una consola de rescate (exit reintenta)."; /bin/sh; }
 # controladores para encontrar el medio de arranque
 for m in $(cat /sys/bus/pci/devices/*/modalias /sys/bus/*/devices/*/modalias 2>/dev/null | sort -u); do modprobe -qb "$m" 2>/dev/null; done
 for m in usb-storage uas sd_mod sr_mod isofs squashfs overlay loop ext4 nls_utf8 nls_cp437 nls_ascii vfat; do modprobe -q $m; done
@@ -48,6 +50,7 @@ i=0; while ! dev=$(buscar); do
     sleep 1
     for m in $(cat /sys/bus/*/devices/*/modalias 2>/dev/null | sort -u); do modprobe -qb "$m" 2>/dev/null; done
 done
+rm -f /dev/.octo-aviso
 mount -t squashfs -o ro,loop /medio/octopus.sfs /base || falla "no pude montar octopus.sfs"
 mount -t tmpfs -o mode=0755,size=75% tmpfs /capa
 # OCTOPUS instalado: los cambios quedan en la partición OCTOSISTEMA del mismo disco. "octopus.limpio" la saltea.
@@ -102,6 +105,7 @@ mount --move /base /nuevo/mnt/base
 mkdir -p /nuevo/mnt/capa; chmod 700 /capa; mount --move /capa /nuevo/mnt/capa      # octo-cuida mira acá qué cambió respecto de la copia sana
 mountpoint -q /datos && { mkdir -p /nuevo/mnt/sistema; mount --move /datos /nuevo/mnt/sistema; }
 echo "$dev" > /nuevo/mnt/medio.dev
+[ -n "$LOGO" ] && kill $LOGO      # la imagen queda puesta; octo-init sigue con la misma desde el sistema
 umount /proc /sys 2>/dev/null; mount --move /dev /nuevo/dev
 [ -f /prueba.sh ] && cp /prueba.sh /nuevo/etc/octopus/prueba.sh   # solo en las pruebas de QEMU (initrd extra)
 exec switch_root /nuevo /octopus/bin/octo-init

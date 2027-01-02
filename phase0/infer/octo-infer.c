@@ -144,6 +144,9 @@ static int en_tarea;
 static int vigilar(pid_t p) { for (int st;;) { struct stat t; if (en_tarea && (stat(TAREA, &t) || time(NULL) - t.st_mtime > 600)) { unlink(TAREA); return 1; } if (!access(CAMBIAR, F_OK)) { unlink(CAMBIAR); return 1; } if (p > 0 && waitpid(p, &st, WNOHANG) == p) { hijo = 0; return 0; } sleep(2); } }
 static void matar(void) { if (hijo > 0) { kill(hijo, SIGTERM); for (int i = 0; i < 50 && waitpid(hijo, NULL, WNOHANG) != hijo; i++) { if (i == 49) { kill(hijo, SIGKILL); waitpid(hijo, NULL, 0); } usleep(100000); } hijo = 0; } }
 
+/* ¿hay otro más liviano que se pueda usar SOLO? El de programar no cuenta (solo va si el dueño lo elige): si contaba, una máquina lenta se quedaba sin ningún cerebro en la 0.25.4 */
+static int hay_reemplazo(int i, const char *fallo) { for (int j = i + 1; j < nm; j++) if (strcmp(M[j].ruta, fallo) && !strstr(M[j].ruta, "coder-1.5b")) return 1; return 0; }
+
 static int iniciar(void) {
     mkdir("/run/octopus", 0755); int tr = open("/run/octopus/ia-local.lock", O_RDWR | O_CREAT | O_CLOEXEC, 0600); if (tr >= 0 && flock(tr, LOCK_EX | LOCK_NB)) return 0;      /* ya hay uno */
     signal(SIGTERM, chau); signal(SIGINT, chau);
@@ -153,8 +156,8 @@ static int iniciar(void) {
     long ram = atol(hwget("ram_mb"));
     if (strcmp(hwget("cpu_64bits"), "si") && strcmp(hwget("cpu_64bits"), "sí")) { estado("no_compatible", 1, "", 0, "procesador sin 64 bits: queda sin IA local"); return 0; }
     if (access(servidor(), X_OK)) { estado("sin_motor", 1, "", 0, "esta imagen no trae el motor de IA"); return 0; }
-    levantar_lo(); int poca = ram < 6000; if (poca && !getenv("OCTO_LLAMA")) sleep(12);       /* en máquinas chicas, primero que aparezca el escritorio */
-    if (nice(5) < 0) {}                                                       /* la IA nunca le saca el procesador a lo que el dueño está usando */
+    levantar_lo(); int poca = ram < 6000; if (poca && !getenv("OCTO_LLAMA")) { sleep(12); for (int i = 0; i < 90 && access("/run/octopus/precargado", F_OK); i++) sleep(1); }       /* en máquinas chicas, primero que aparezca el escritorio y que OCTOPUS IA quede lista para abrir: leer 1 GB de cerebro a la vez trababa el disco */
+    if (nice(15) < 0) {}                                                       /* la IA nunca le saca el procesador a lo que el dueño está usando */
     char disp[40] = "", fallo[600] = "", ps[8]; int caidas = 0; vram = placa(disp, sizeof disp); snprintf(ps, sizeof ps, "%d", PUERTO);
     for (;;) {
         listar_modelos(); char el[300]; int hay_el = elegido(el, sizeof el), k = -1; double a, b; v_lee = v_escribe = 0;
@@ -165,7 +168,7 @@ static int iniciar(void) {
             if (hay_el) { if (!strcmp(nombre(M[i].ruta), el)) { k = i; break; } continue; }
             if (M[i].mb > tope && M[i].mb > tope_v) continue;
             if (strstr(M[i].ruta, "coder-1.5b") && nm > 1) continue;                          /* el de programar chico conversa peor: solo si el dueño lo elige */
-            int hay_menor = 0; for (int j = i + 1; j < nm; j++) hay_menor |= strcmp(M[j].ruta, fallo) != 0;
+            int hay_menor = hay_reemplazo(i, fallo);
             if (hay_menor && medido(nombre(M[i].ruta), &a, &b) && b < LENTO) continue;         /* ya se midió acá: muy lento */
             k = i; break;
         }
@@ -208,7 +211,7 @@ static int iniciar(void) {
         if (ok) {
             if (v_lee < .1 && (!medido(nom, &a, &b) || (v_lee = a) < .1)) v_lee = v_escribe * 2;
             anotar(nom, v_lee, v_escribe); compacto = nivel == 2 || v_lee < 40;               /* con menos de 40 por segundo, leer las instrucciones completas lleva minutos: va el menú corto */
-            int menor = 0; for (int j = k + 1; j < nm; j++) menor |= strcmp(M[j].ruta, fallo) != 0;
+            int menor = hay_reemplazo(k, fallo);
             if (v_escribe < LENTO && menor && !hay_el) { matar(); continue; }                 /* el próximo giro ya lo saltea */
         }
         estado("lista", nivel, nom, mb, en_tarea ? "cerebro para programar, mientras dura la tarea" : nivel == 3 ? compacto ? "cerebro mediano en un procesador lento: usa el menú corto" : "planifica, comprueba y programa" : "cerebro chico: entiende y hace pedidos; no escribe programas");

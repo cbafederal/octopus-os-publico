@@ -84,7 +84,8 @@ int main(void) {
     mount("cgroup2", "/sys/fs/cgroup", "cgroup2", MS_NOSUID | MS_NODEV | MS_NOEXEC, 0);
     if (sethostname("octopus", 7)) {}
     setsid();
-    say("\nOCTOPUS OS Fase 0: octo-init en marcha\n");
+    { char c[1024] = ""; int f = open("/proc/cmdline", O_RDONLY); if (f >= 0) { ssize_t n = read(f, c, sizeof c - 1); c[n > 0 ? n : 0] = 0; close(f); }
+      if (!strstr(c, "octopus.diag") && !strstr(c, "octopus.instalar=")) spawn("/octopus/bin/octo-logo", "mostrar"); }      /* el pulpo de la carga, hasta que aparece el escritorio */
 
     /* base Alpine: udev, dbus y seatd (los drivers los carga udev; no hay octo-drv) */
     if (!access(BASE, X_OK)) run_arg(BASE, "antes");

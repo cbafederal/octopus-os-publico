@@ -9,7 +9,7 @@ ORI=/etc/octopus/escritorio/config/waybar; DES=/home/persona/.config/waybar; R=/
 ver() {
     v=$(sed -n "s/^$1=//p" $F 2>/dev/null | tail -1)
     [ -n "$v" ] && { echo "$v"; return; }
-    case $1 in barra) echo abajo ;; reloj) echo hora ;; barra_alto) echo 40 ;; letra) echo 100 ;; tema) echo azul ;; fondo) echo atardecer ;;
+    case $1 in barra) echo abajo ;; reloj) echo hora ;; barra_alto) echo 44 ;; letra) echo 100 ;; tema) echo azul ;; fondo) echo atardecer ;;
         bateria|red|terminal|ventanas) echo mostrar ;; efectos) echo auto ;; *) return 1 ;; esac
 }
 preparar() {
@@ -21,7 +21,7 @@ preparar() {
     [ "$(ver terminal)" = ocultar ] && q="$q;s/\"custom\\/terminal\", //"
     [ "$(ver ventanas)" = ocultar ] && q="$q;s/, \"wlr\\/taskbar\"\\]/]/"
     mkdir -p $DES
-    sed "s/\"position\": \"bottom\"/\"position\": \"$pos\"/;s/\"height\": 40/\"height\": $al/;s/\"margin-bottom\": 8/\"margin-$pos\": 8/;s|\"clock\": { \"format\": \"{:%H:%M}\"|\"clock\": { \"timezone\": \"$(readlink /etc/localtime | sed 's|/usr/share/zoneinfo/||')\", \"interval\": $seg, \"format\": \"$f\"|$q" $ORI/config > $DES/config
+    sed "s/\"position\": \"bottom\"/\"position\": \"$pos\"/;s/\"height\": 44/\"height\": $al/;s|\"clock\": { \"format\": \"{:%H:%M}\"|\"clock\": { \"timezone\": \"$(readlink /etc/localtime | sed 's|/usr/share/zoneinfo/||')\", \"interval\": $seg, \"format\": \"$f\"|$q" $ORI/config > $DES/config
     # fondo, texto, acento, activo, resalte, texto apagado
     case $(ver tema) in
         verde) c='#06150f #e6f5ee #42d6a0 #123d30 #10281f #a9c9bb' ;; violeta) c='#110b1e #efe9fb #b18cff #33235c #21173a #bfb2d6' ;;

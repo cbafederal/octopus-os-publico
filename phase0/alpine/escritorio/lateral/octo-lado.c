@@ -484,8 +484,16 @@ static gboolean pintar_vidrio(GtkWidget *w, cairo_t *c, gpointer u) {
     redondeado(c, .5, .5, an - 1, al - 1, 25.5); g = cairo_pattern_create_linear(0, 0, an, al); cairo_pattern_add_color_stop_rgba(g, 0, 1, 1, 1, .46); cairo_pattern_add_color_stop_rgba(g, .5, 1, 1, 1, .16); cairo_pattern_add_color_stop_rgba(g, 1, 1, 1, 1, .30);
     cairo_set_source(c, g); cairo_set_line_width(c, 1); cairo_stroke(c); cairo_pattern_destroy(g); return FALSE;
 }
+/* los toques de más mientras abre no lo cierran (en una PC lenta, el segundo toque lo mataba antes de verse). Recién se puede cerrar un momento después de que se vio */
+#define GRACIA 900000
+static gint64 visto_en; static int f_pid = -1; static char *marca;
+static void avisar_barra(void) { char *a[] = {"pkill", "-RTMIN+10", "-x", "waybar", NULL}; g_spawn_async(NULL, a, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL); }
+static void marcar(gboolean si) { if (!marca) { char *d = g_build_filename(run, "abriendo", NULL); g_mkdir_with_parents(d, 0755); marca = g_build_filename(d, "inicio", NULL); g_free(d); } if (si) g_file_set_contents(marca, "el menú\n", -1, NULL); else if (g_unlink(marca)) return; avisar_barra(); }
+static gboolean ya_se_vio(gpointer x) { (void)x; char t[48]; visto_en = g_get_monotonic_time(); int n = snprintf(t, sizeof t, "%d %lld", getpid(), (long long)visto_en); if (f_pid >= 0 && pwrite(f_pid, t, (size_t)n, 0) < 0) {} marcar(FALSE); return FALSE; }
+static gboolean primer_cuadro(GtkWidget *w, cairo_t *c, gpointer x) { (void)c; (void)x; if (!visto_en) { visto_en = g_get_monotonic_time(); g_idle_add_full(G_PRIORITY_LOW, ya_se_vio, NULL, NULL); } (void)w; return FALSE; }
 static gboolean clic_afuera(GtkWidget *w, GdkEventButton *e, gpointer x) {
-    (void)x; int px, py; GtkAllocation a; gtk_widget_get_allocation(vidrio, &a); gtk_widget_translate_coordinates(vidrio, w, 0, 0, &px, &py);
+    (void)x; int px, py; GtkAllocation a; if (!visto_en || g_get_monotonic_time() - visto_en < GRACIA) return FALSE;
+    gtk_widget_get_allocation(vidrio, &a); gtk_widget_translate_coordinates(vidrio, w, 0, 0, &px, &py);
     if (e->window == gtk_widget_get_window(w) && (e->x < px || e->y < py || e->x > px + a.width || e->y > py + a.height)) cerrar();
     return FALSE;
 }
@@ -613,25 +621,41 @@ static gboolean entrar_suave(GtkWidget *w, GdkFrameClock *r, gpointer x) {
 }
 static gboolean terminar(gpointer x) { (void)x; cerrar(); return FALSE; }
 
+/* «esperar»: todo cargado (bibliotecas, letra, íconos) y escondido hasta que octo-menu avisa. Se muestra una vez, se cierra, y octo-barra deja listo otro */
+static gboolean ya(gpointer x) { (void)x; gtk_main_quit(); return FALSE; }
+static gboolean irse(gpointer x) { (void)x; _exit(0); return FALSE; }
+static void esperar(void) {
+    char *l = g_build_filename(run, "lado.listo", NULL), *t = g_strdup_printf("%d\n", getpid()); GtkWidget *w = gtk_offscreen_window_new(), *c = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(c), gtk_entry_new()); gtk_container_add(GTK_CONTAINER(c), gtk_button_new_with_label("Inicio")); gtk_container_add(GTK_CONTAINER(c), gtk_image_new_from_file(ICO "l-ia.png")); gtk_container_add(GTK_CONTAINER(c), gtk_switch_new());
+    gtk_container_add(GTK_CONTAINER(w), c); gtk_widget_show_all(w); while (gtk_events_pending()) gtk_main_iteration(); gtk_widget_destroy(w);
+    guint a = g_unix_signal_add(SIGUSR1, ya, NULL), b = g_unix_signal_add(SIGTERM, irse, NULL); (void)a; g_file_set_contents(l, t, -1, NULL); gtk_main(); g_source_remove(b); signal(SIGUSR1, SIG_IGN); g_free(l); g_free(t);
+}
+static void soltar(void) { if (f_pid >= 0 && ftruncate(f_pid, 0)) {} }
+
 int main(int argc, char **argv) {
-    run = g_strdup(g_getenv("XDG_RUNTIME_DIR") ? g_getenv("XDG_RUNTIME_DIR") : "/run/persona"); char *p = g_build_filename(run, "lado.pid", NULL), t[16] = "";
+    run = g_strdup(g_getenv("XDG_RUNTIME_DIR") ? g_getenv("XDG_RUNTIME_DIR") : "/run/persona");
+    g_setenv("GDK_BACKEND", "wayland", TRUE); g_setenv("GTK_THEME", "Adwaita:dark", TRUE); g_setenv("NO_AT_BRIDGE", "1", FALSE);
+    if (argc > 1 && !strcmp(argv[1], "esperar")) { if (!gtk_init_check(&argc, &argv) || !gtk_layer_is_supported()) { pause(); return 3; } esperar(); argc = 1; }
+    char *p = g_build_filename(run, "lado.pid", NULL), t[48] = "";
     int f = open(p, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-    if (f >= 0 && flock(f, LOCK_EX | LOCK_NB)) { ssize_t n = read(f, t, sizeof t - 1); (void)n; if (atoi(t) > 1) kill(atoi(t), SIGTERM); if (argc < 3 || strcmp(argv[1], "buscar") || flock(f, LOCK_EX)) return 0; lseek(f, 0, SEEK_SET); }      /* ya estaba abierto: se cierra */
+    if (f >= 0 && flock(f, LOCK_EX | LOCK_NB)) { ssize_t n = read(f, t, sizeof t - 1); (void)n; char *s = strchr(t, ' '); if (!(argc > 2 && !strcmp(argv[1], "buscar")) && (!s || g_get_monotonic_time() - g_ascii_strtoll(s, NULL, 10) < GRACIA)) return 0; if (atoi(t) > 1) kill(atoi(t), SIGTERM); if (argc < 3 || strcmp(argv[1], "buscar") || flock(f, LOCK_EX)) return 0; lseek(f, 0, SEEK_SET); }      /* ya estaba abierto: se cierra */
     if (f >= 0 && !ftruncate(f, 0)) { int n = snprintf(t, sizeof t, "%d", getpid()); if (write(f, t, (size_t)n) < 0) {} }
-    g_setenv("GDK_BACKEND", "wayland", TRUE); g_setenv("GTK_THEME", "Adwaita:dark", TRUE); g_setenv("NO_AT_BRIDGE", "1", FALSE); sacar_foto();
+    f_pid = f; if (argc < 2) marcar(TRUE);
+    sacar_foto();
     if (!gtk_init_check(&argc, &argv) || !gtk_layer_is_supported()) return 3;
     char *m = marca_noche(), *q = g_strdup("/run/octopus/acento"); noche = g_file_test(m, G_FILE_TEST_EXISTS); acento = leer(q); GdkRGBA k; if (!acento || !gdk_rgba_parse(&k, acento)) acento = g_strdup("#b79bff"); g_free(m); g_free(q);
     g_unix_signal_add(SIGTERM, terminar, NULL); ventana = gtk_window_new(GTK_WINDOW_TOPLEVEL); gtk_layer_init_for_window(GTK_WINDOW(ventana)); gtk_layer_set_namespace(GTK_WINDOW(ventana), "octo-lado"); gtk_layer_set_layer(GTK_WINDOW(ventana), GTK_LAYER_SHELL_LAYER_TOP);
     for (int i = 0; i < 4; i++) gtk_layer_set_anchor(GTK_WINDOW(ventana), i, TRUE);
     gtk_layer_set_keyboard_mode(GTK_WINDOW(ventana), GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
     GdkVisual *v = gdk_screen_get_rgba_visual(gdk_screen_get_default()); if (v) gtk_widget_set_visual(ventana, v);
-    gtk_widget_set_app_paintable(ventana, TRUE); gtk_widget_add_events(ventana, GDK_BUTTON_PRESS_MASK); g_signal_connect(ventana, "button-press-event", G_CALLBACK(clic_afuera), NULL); g_signal_connect(ventana, "key-press-event", G_CALLBACK(tecla), NULL); g_signal_connect(ventana, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+    gtk_widget_set_app_paintable(ventana, TRUE); gtk_widget_add_events(ventana, GDK_BUTTON_PRESS_MASK); g_signal_connect(ventana, "button-press-event", G_CALLBACK(clic_afuera), NULL); g_signal_connect_after(ventana, "draw", G_CALLBACK(primer_cuadro), NULL); g_signal_connect(ventana, "key-press-event", G_CALLBACK(tecla), NULL); g_signal_connect(ventana, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     q = leer("/run/octopus/potencia"); potente = !g_strcmp0(q, "alta"); vieja = !g_strcmp0(q, "liviana"); g_free(q); if (vieja) g_object_set(gtk_settings_get_default(), "gtk-enable-animations", FALSE, NULL);
-    estilo(); if (argc > 1 && !strcmp(argv[1], "volumen")) { armar_volumen(); gtk_widget_show(ventana); gtk_main(); if (vol_t) vol_poner(NULL); return 0; }
+    estilo(); if (argc > 1 && !strcmp(argv[1], "volumen")) { armar_volumen(); gtk_widget_show(ventana); gtk_main(); if (vol_t) vol_poner(NULL); soltar(); return 0; }
     leer_apps(); armar(); if (potente) { gtk_widget_set_opacity(vidrio, 0); gtk_widget_add_tick_callback(vidrio, entrar_suave, NULL, NULL); } gtk_widget_show(ventana);
     if (argc > 1 && !strcmp(argv[1], "sonido") && g_object_get_data(G_OBJECT(ventana), "sonido")) gtk_widget_grab_focus(g_object_get_data(G_OBJECT(ventana), "sonido"));
     int mo = open("/proc/self/mountinfo", O_RDONLY | O_CLOEXEC); if (mo >= 0) g_unix_fd_add(mo, G_IO_PRI, montajes, NULL);
     if (argc > 2 && !strcmp(argv[1], "buscar")) { gtk_entry_set_text(GTK_ENTRY(buscador), argv[2]); gtk_editable_set_position(GTK_EDITABLE(buscador), -1); }
     g_idle_add(wifi_arrancar, argc > 1 && !strcmp(argv[1], "wifi") ? (gpointer)1 : NULL); gtk_main(); olvidar_clave(); if (vol_t) vol_poner(NULL);
+    soltar();
     return 0;
 }

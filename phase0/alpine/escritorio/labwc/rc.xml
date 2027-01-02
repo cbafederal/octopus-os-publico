@@ -20,6 +20,7 @@
     <keybind key="C-A-t"><action name="Execute" command="/octopus/bin/octo-abriendo foot" /></keybind>
   </keyboard>
   <mouse>
+    <doubleClickTime>800</doubleClickTime>
     <default />
     <!-- clic izquierdo en el fondo: solo cierra el menú Inicio si quedó abierto; el menú de siempre queda en el clic derecho -->
     <context name="Root">

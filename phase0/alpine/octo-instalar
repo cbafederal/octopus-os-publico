@@ -83,6 +83,7 @@ if [ $MODO = instalar ]; then
     mkfs.ext4 -F -q -L OCTOSISTEMA "$P" || fin "FALLÓ el formateo." reiniciar
     mount -t ext4 "$P" /mnt/nuevo || fin "FALLÓ: no pude abrir la partición nueva." reiniciar
     mkdir -p /mnt/nuevo/arriba /mnt/nuevo/trabajo
+    cat /etc/octopus/version > /mnt/nuevo/version               # con esto el arranque sabe que está instalado: sin él, la primera vez salía el menú con «Instalar»
     if [ "$LARGO" -gt 33554432 ]; then               # más de 16 GB: 2 GB de memoria de intercambio para PCs con poca RAM
         ( umask 077; dd if=/dev/zero of=/mnt/nuevo/swap bs=1M count=2048 2>/dev/null ); mkswap /mnt/nuevo/swap >/dev/null
     fi

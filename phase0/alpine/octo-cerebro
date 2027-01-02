@@ -21,6 +21,7 @@ conviene() {
 donde() { for d in $D/modelos /mnt/medio/modelos /octopus/modelos $RUN/modelos $RUN/brazos/*/OCTOPUS/cerebros; do [ -f "$d/$1" ] && { echo "$d"; return 0; }; done; return 1; }
 esta() { for a in $(filas "$1" | cut -f5); do donde "$a" >/dev/null || return 1; done; }
 lista() {
+    case "$(sed -n 's/^estado=//p' $RUN/ia-local.txt 2>/dev/null)" in lista) di "LISTO para usar.";; cargando|preparando) di "TODAVÍA CARGANDO: te aviso en la charla cuando esté listo.";; *) di "NO ESTÁ ANDANDO. Probá: cerebro usar $(conviene)";; esac
     di "Cerebro en uso: $(sed -n 's/^modelo=//p' $RUN/ia-local.txt 2>/dev/null | grep . || echo ninguno) — $(sed -n 's/^motivo=//p' $RUN/ia-local.txt 2>/dev/null)"
     v=$(sed -n 's/^escribe=//p' $RUN/ia-local.txt 2>/dev/null); [ -n "$v" ] && [ "$v" != 0.0 ] && di "Velocidad medida acá: lee $(sed -n 's/^lee=//p' $RUN/ia-local.txt) y escribe $v pedacitos de palabra por segundo."
     di "Esta máquina: $((RAM / 1024)),$((RAM % 1024 * 10 / 1024)) GB de RAM$([ "$VRAM" -gt 0 ] && echo ", placa NVIDIA con $((VRAM / 1024)) GB")."; c=$(conviene)
@@ -55,7 +56,7 @@ cual) i=${2:-$(conviene)}; [ -n "$i" ] || { di "Esta máquina tiene poca RAM par
 bajar) bajar "$2";;
 usar) if [ "$2" = auto ]; then rm -f $D/octopus/cerebro-elegido.txt $RUN/cerebro-elegido.txt; avisar; di "Vuelvo a elegir solo según la máquina."
       else a=$(filas "$2" | head -1 | cut -f5); a=${a:-$2}; case "$a" in */*|.*) exit 2;; esac; donde "$a" >/dev/null || { di "No tengo ese cerebro. Escribí: cerebros"; exit 1; }
-           [ -d $D/octopus ] && e=$D/octopus || e=$RUN; echo "$a" > $e/cerebro-elegido.txt; avisar; di "Listo: uso $a. Tarda un rato en cargar."; fi;;
+           [ -d $D/octopus ] && e=$D/octopus || e=$RUN; echo "$a" > $e/cerebro-elegido.txt; avisar; di "Listo: uso $a. Tarda unos minutos en cargar; te aviso en la charla cuando esté listo."; fi;;
 borrar) a=$(filas "$2" | cut -f5); a=${a:-$2}; r=1; for x in $a; do case "$x" in */*|.*) exit 2;; esac; [ -f "$D/modelos/$x" ] && rm -f "$D/modelos/$x" && r=0; done; [ $r = 0 ] && { rm -f $D/octopus/cerebro-elegido.txt; avisar; di "Borrado: $2"; } || { di "Ese no está entre los bajados (los que vienen en la ISO no se pueden sacar)."; exit 1; };;
 *) sed -n '2,8p' "$0"; exit 2;;
 esac

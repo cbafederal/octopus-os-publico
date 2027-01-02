@@ -407,7 +407,7 @@ int chequeo_previo(const char *accion, const char *dato, const char *codigo, cha
         if (accion[6] == 'v' && rc == 2) { snprintf(out, n, "ese comando cambia el sistema: pedilo con linux_cambiar (necesita permiso del dueño)"); return -1; }
         if (accion[6] == 'c' && rc == 0) { snprintf(out, n, "ese comando solo mira: usá linux_ver (no hace falta permiso)"); return -1; }
         if (rc != 0 && rc != 2) { snprintf(out, n, "no pude revisar el comando (%s)", r); return -1; }
-        if (rc == 2) { char *d = strstr(r, "deshacer\t"); snprintf(out, n, "Antes guardo un punto de retorno. Para volver atrás: %s", d ? d + 9 : "no hace falta"); }
+        if (rc == 2) { char *d = strstr(r, "deshacer\t"); d = d ? d + 9 : "no hace falta"; if (!strncmp(d, "no ", 3)) snprintf(out, n, "Después compruebo que haya quedado bien. Este cambio no se deshace solo."); else snprintf(out, n, "Antes guardo un punto de retorno. Para volver atrás: %s", d); }
         return 0;
     }
     if (accion && !strcmp(accion, "linux_deshacer")) {

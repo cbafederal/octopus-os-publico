@@ -6,6 +6,7 @@ export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/persona} WAYLAND_DISPLAY=${WAYLAN
 D=$XDG_RUNTIME_DIR/abriendo; mkdir -p $D
 limpio() { printf '%s' "$1" | tr -d '\000-\037"\\<>&'; }
 case "$1" in
+inicio) [ -e "$D/inicio" ] && c=abriendo || c=nada; echo "{\"text\":\"Inicio\",\"class\":\"$c\"}"; exit 0 ;;
 ver) if [ -e "$D/$2" ]; then echo '{"text":" ","class":"abriendo"}'; else echo '{"text":" ","class":"nada"}'; fi; exit 0 ;;
 barra)
     for f in $D/*; do [ -f "$f" ] && { read -r t < "$f"; case "$t" in "!"*) echo "{\"text\":\"No pude abrir ${t#!}\",\"class\":\"mal\"}" ;; *) echo "{\"text\":\"Abriendo $t…\",\"class\":\"ok\"}" ;; esac; exit 0; }; done
@@ -17,6 +18,7 @@ case "$1 $2" in
 *"octo-ventana ia") id=ia tit="OCTOPUS IA" ;; *"octo-ventana programas") id=programas tit="Mis programas" ;; *"octo-ventana brazos") id=brazos tit=Brazos ;; *"octo-ventana panel") id=panel tit="el panel" ;;
 *octo-web*) id=navegador tit="el navegador" ;; pcmanfm*) id=archivos tit=Archivos ;; foot*) id=terminal tit="la terminal" ;;
 *octo-sesion*|*octo-menu*|*octo-lado*|*octo-wifi*|*octo-volumen*|*octo-guardar*) exec env "$@" ;;
+yad*) id=calendario tit="el calendario" ;;
 *) id=$(basename -- "$1"); tit=$(grep -lE "^Exec=$(basename -- "$1")( |\$)" /usr/share/applications/*.desktop "$HOME"/.local/share/applications/*.desktop 2>/dev/null | head -1 | xargs -r sed -n 's/^Name=//p' | head -1) ;;
 esac
 # el tentáculo va al ícono del escritorio que tocaste; con una ventana en uso o en una PC liviana octo-luces no hace nada
@@ -24,6 +26,7 @@ case "$id" in ia) luz=icono0 ;; programas) luz=icono1 ;; navegador) luz=icono2 ;
 id=$(printf '%s' "$id" | tr -cd 'a-zA-Z0-9_.-'); tit=$(limpio "${tit:-$id}"); M=$D/${id:-app}
 avisar() { pkill -RTMIN+10 -x waybar; }
 if [ -e "$M" ] && [ $(( $(date +%s) - $(stat -c %Y "$M") )) -lt 100 ]; then exit 0; fi
+read -r lado _ < $XDG_RUNTIME_DIR/lado.pid 2>/dev/null; [ -n "$lado" ] && kill $lado 2>/dev/null      # el menú Inicio abierto se cierra al elegir otra cosa de la barra
 echo "$tit" > "$M"; avisar; antes=$(lswt 2>/dev/null); [ -n "$luz" ] && octo-luces "abrir:$luz" >/dev/null 2>&1 &
 env "$@" >/dev/null 2>&1 & p=$!; i=0; mal=""
 while [ $i -lt 270 ]; do

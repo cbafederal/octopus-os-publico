@@ -32,7 +32,8 @@ libre) d="Lo podés usar para tus archivos o para guardar mis brazos." ;;
 *) d="Para usarlo con OCTOPUS puede hacer falta vaciarlo. En Brazos te digo por qué y qué tiene." ;;
 esac
 set -- --button="Sacar:3" --button="Usarlo o vaciarlo:2"; [ -n "$ruta" ] && set -- "$@" --button="Abrir:0"
-ventana --timeout=40 "$@" --text="<b>$nom</b> · $tam\n\n$d"
+[ -n "$ruta" ] && lib=$(df -k "$ruta" 2>/dev/null | awk 'END{if($2>0) printf " · %.1f GB libres", $4*1024/1e9}' | tr . ,)
+ventana --timeout=40 "$@" --text="<b>$nom</b> · $tam$(printf %s "$lib" | sed "s/ GB,/ GB/")\n\n$d"
 case $? in
 0) [ -n "$ruta" ] && exec pcmanfm "$ruta" ;;
 2) exec octo-ventana brazos ;;

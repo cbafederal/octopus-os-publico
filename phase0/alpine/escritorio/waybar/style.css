@@ -1,6 +1,7 @@
-/* barra de tareas de vidrio: flota sobre el fondo, con el mismo aspecto que el panel lateral (octo-lado) */
+/* barra de tareas de vidrio, pegada al borde: si flota, los píxeles del borde y de la esquina quedan muertos y Inicio no responde justo donde uno lleva el mouse */
 * { font-family: "Inter Variable", "DejaVu Sans", sans-serif; font-size: 13px; border: none; border-radius: 0; min-height: 0; }
-window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border: 1px solid alpha(#ffffff, 0.24); border-radius: 20px; }
+window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border-top: 1px solid alpha(#ffffff, 0.24); }
+window#waybar.top { border-top: none; border-bottom: 1px solid alpha(#ffffff, 0.24); }
 #custom-inicio { padding: 0 14px 0 36px; margin: 3px 6px 3px 5px; border-radius: 16px; font-weight: bold;
   background-image: url("/usr/share/octopus/iconos/inicio.png"); background-repeat: no-repeat; background-position: 7px center; background-size: 22px 22px; }
 #custom-ia, #custom-web, #custom-archivos, #custom-terminal { min-width: 38px; margin: 3px 1px; border-radius: 16px;
@@ -15,7 +16,8 @@ window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border: 1px so
 #custom-archivos { background-image: url("/usr/share/octopus/iconos/carpeta.png"); }
 #custom-terminal { background-image: url("/usr/share/octopus/iconos/consola.png"); }
 #custom-inicio:hover, #custom-ia:hover, #custom-web:hover, #custom-archivos:hover, #custom-terminal:hover { background-color: alpha(#ffffff, 0.14); }
-#custom-escritorio { min-width: 14px; margin: 0; border-left: 1px solid alpha(#ffffff, 0.24); border-radius: 0 19px 19px 0; }
+#custom-inicio.abriendo { background-color: alpha(#b79bff, 0.45); }
+#custom-escritorio { min-width: 14px; margin: 0; border-left: 1px solid alpha(#ffffff, 0.24); }
 #custom-escritorio:hover { background-color: alpha(#ffffff, 0.14); }
 #taskbar button { color: #b8c8d2; padding: 0 10px; margin: 4px 2px; border-radius: 16px; background: transparent; }
 #taskbar button.active { background: alpha(#ffffff, 0.20); color: #e8f0f5; box-shadow: inset 0 0 0 1px alpha(#ffffff, 0.42); }
@@ -26,7 +28,8 @@ window#waybar { background: alpha(#07111b, 0.62); color: #e8f0f5; border: 1px so
 #custom-volumen { background-image: url("/usr/share/octopus/iconos/l-volumen.png"); }
 #custom-volumen.mudo { opacity: 0.5; }
 #battery { background-image: url("/usr/share/octopus/iconos/l-bateria.png"); }
-#network:hover, #custom-volumen:hover { background-color: alpha(#ffffff, 0.14); }
+#clock { border-radius: 16px; margin: 3px 1px; }
+#network:hover, #custom-volumen:hover, #battery:hover, #clock:hover { background-color: alpha(#ffffff, 0.14); }
 #clock { padding: 0 14px; color: #e8f0f5; }
 #network.disconnected { color: #e8b45a; }
 #custom-guardar, #custom-brazos { padding: 0 12px; margin: 5px 4px; border-radius: 16px; font-weight: bold; color: #1b1420; background: #e8b45a; }

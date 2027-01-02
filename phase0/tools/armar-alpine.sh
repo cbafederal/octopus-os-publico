@@ -23,7 +23,7 @@ rm -f "$R"/boot/initramfs-* "$R"/boot/vmlinuz-* "$R"/boot/System.map-*
 
 # ---- capa OCTOPUS ----
 mkdir -p "$R/octopus/bin" "$R/octopus/tentaculos" "$R/octopus/modelos" "$R/etc/octopus" "$R/etc/iwd" "$R/mnt/medio" "$R/mnt/base" "$R/data"
-for b in octo-init octo-hal octo-shell octo-net octo-persist octo-scan octo-archivos octo-infer octo-agent octo-mcp octo-py octo-ssh octo-panel octo-linux octo-cuida octo-solucion dropbearmulti octo-cloud octo-web; do
+for b in octo-init octo-hal octo-shell octo-net octo-persist octo-scan octo-archivos octo-infer octo-agent octo-mcp octo-py octo-ssh octo-panel octo-linux octo-cuida octo-solucion octo-logo dropbearmulti octo-cloud octo-web; do
     cp "$B/$b" "$R/octopus/bin/"
 done
 cp common/octo_copia.py common/octo_biblio.py common/octo_saber.py common/octo_aprende.py common/octo_brazos.py common/octo_pendrives.py common/octo_documento.py aprende/ejercicios.py "$R/octopus/bin/"
@@ -31,7 +31,9 @@ cp common/octo_copia.py common/octo_biblio.py common/octo_saber.py common/octo_a
 mkdir -p "$R/octopus/enciclopedia"; cp "${OCTO_ZIM_LINUX:?falta octo-zim: biblioteca/armar.sh}" "$R/octopus/bin/octo-zim"; chmod 755 "$R/octopus/bin/octo-zim"; cp "${OCTO_BASES:?falta octo-base: bases/armar.sh}/qjs" "$OCTO_BASES/octo-base.js" "$R/octopus/bin/"; chmod 755 "$R/octopus/bin/qjs"; cp biblioteca/python-es.zim "$R/octopus/enciclopedia/"
 python3 tools/podar-firmware.py "$R"
 cp alpine/octo-wifi alpine/octo-navegador alpine/octo-instalar alpine/octo-instalar-gui alpine/octo-actualizar alpine/octo-equipo alpine/octo-cerebro alpine/octo-brazos alpine/octo-informe "$R/octopus/bin/"
-mkdir -p "$R/usr/share/octopus"; cp infer/cerebros.txt "$R/usr/share/octopus/"
+mkdir -p "$R/etc/gtk-3.0"; printf '[Settings]\ngtk-double-click-time=800\ngtk-double-click-distance=12\n' > "$R/etc/gtk-3.0/settings.ini"      # doble clic sin apuro
+mkdir -p "$R/usr/share/locale/es/LC_MESSAGES" "$R/usr/share/i18n/locales/musl"; cp alpine/escritorio/idioma/*.mo "$R/usr/share/locale/es/LC_MESSAGES/"; cp alpine/escritorio/idioma/es_ES.UTF-8 "$R/usr/share/i18n/locales/musl/es_AR.UTF-8"      # Archivos y el calendario en castellano
+mkdir -p "$R/usr/share/octopus"; cp infer/cerebros.txt alpine/logo/logo.dat "$R/usr/share/octopus/"
 # firmware de NVIDIA: el paquete entero suma 104 MB. Quedan las placas de la familia de la RTX 3050 (ga10x, con el GSP que usa este kernel) y las viejas, que casi no ocupan
 N="$R/lib/firmware/nvidia"; find "$N" -name '*535.113.01*' -delete; find "$N" -name 'gsp-*.bin*' ! -path '*/ga102/*' -type f -delete
 while find "$N" -xtype l | grep -q .; do find "$N" -xtype l -delete; done; find "$N" -type d -empty -delete; [ -e "$N/ga107/gsp/gsp-570.144.bin.zst" ] || { echo "falta el firmware de la RTX 3050"; exit 1; }
@@ -161,7 +163,7 @@ mksquashfs "$R" "$O/octopus.sfs" -comp zstd -Xcompression-level 19 -b 1M -noappe
 # ---- initramfs: busybox + controladores para encontrar el pendrive/CD ----
 I=$O/initramfs; rm -rf "$I"; mkdir -p "$I/bin" "$I/lib/modules/$KV"
 cp "$R/bin/busybox.static" "$I/bin/busybox"
-cp alpine/init-initramfs "$I/init"
+cp alpine/init-initramfs "$I/init"; cp "$B/octo-logo" "$I/octo-logo"; cp alpine/logo/logo.dat "$I/"; chmod 755 "$I/octo-logo"
 python3 - "$R/lib/modules/$KV" "$I/lib/modules/$KV" <<'PY'
 import os, shutil, sys
 src, dst = sys.argv[1], sys.argv[2]

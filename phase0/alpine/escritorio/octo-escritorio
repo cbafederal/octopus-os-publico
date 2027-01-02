@@ -22,7 +22,7 @@ iconos() { OCTO_ICONOS_FILAS=$(( (ALTO - 56) / 92 )) /octopus/bin/octo-agent ico
 FB=$(firma_biblio); iconos
 tec=$(sed -n 's/^teclado=//p' /data/octopus/config.txt /run/octopus/config.txt 2>/dev/null | tail -1)
 case "$tec" in latam) L=latam ;; es) L=es ;; *) L=us ;; esac
-printf 'XKB_DEFAULT_LAYOUT=%s\nLANG=es_AR.UTF-8\nMOZ_ENABLE_WAYLAND=1\n' $L > $H/.config/labwc/environment; chown $U:$U $H/.config/labwc/environment
+printf 'XKB_DEFAULT_LAYOUT=%s\nLANG=es_AR.UTF-8\nMUSL_LOCPATH=/usr/share/i18n/locales/musl\nMOZ_ENABLE_WAYLAND=1\n' $L > $H/.config/labwc/environment; chown $U:$U $H/.config/labwc/environment
 # con placa de video real (Intel, AMD, NVIDIA) se dibuja acelerado; si no (VM, simpledrm), con pixman, que es más liviano
 REND=pixman
 for d in /sys/class/drm/card*/device/driver; do case "$(readlink "$d")" in *i915*|*amdgpu*|*radeon*|*nouveau*|*xe) REND=auto ;; esac; done
@@ -44,14 +44,18 @@ if [ "${MEM:-0}" -ge 1900 ] && [ -x /octopus/bin/octo-panel ] && [ -x /usr/bin/f
     OCTO_PANEL_TOKEN=$T /octopus/bin/octo-panel >>$LOG 2>&1 & PANEL=$!
     T=""
 fi
+pkill -USR1 -x octo-logo      # ya está: abre los ojos
 su -s /bin/sh $U -c "cd; ${WLR_BACKENDS:+WLR_BACKENDS=$WLR_BACKENDS WLR_LIBINPUT_NO_DEVICES=1 }XDG_RUNTIME_DIR=$R LIBSEAT_BACKEND=seatd WLR_RENDERER=$REND WLR_RENDERER_ALLOW_SOFTWARE=1 exec dbus-run-session labwc" >$LOG 2>&1 &
 LW=$!
 for i in $(seq 600); do [ -S $R/wayland-0 ] && break; kill -0 $LW 2>/dev/null || break; sleep 0.2; done
 if [ ! -S $R/wayland-0 ]; then
     echo "escritorio: labwc no arrancó, sigo con la pantalla directa" >> $LOG
-    kill $LW $PANEL 2>/dev/null; exec /octopus/bin/octo-shell
+    kill $LW $PANEL 2>/dev/null; pkill -x octo-logo; /octopus/bin/octo-logo texto; exec /octopus/bin/octo-shell
 fi
 OCULTO=""; [ -n "$PANEL" ] && OCULTO=1
+# deja leído el programa de la ventana de OCTOPUS IA, así el primer toque abre más rápido; octo-infer espera a que termine para cargar el cerebro
+( sleep 4; if [ "${MEM:-0}" -ge 1900 ]; then F=/usr/lib/firefox; cat $F/libxul.so $F/omni.ja $F/browser/omni.ja $F/*.so /usr/share/fonts/inter/InterVariable.ttf; fi >/dev/null 2>&1; : > /run/octopus/precargado ) &
+( sleep 2; pkill -x octo-logo; rm -f /dev/.octo-aviso ) &
 asistente() { WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=$R SDL_VIDEODRIVER=wayland SDL_VIDEO_WAYLAND_WMCLASS=octopus OCTO_OCULTO=$OCULTO \
     /octopus/bin/octo-shell-gui >>$LOG 2>&1 & SH=$!; echo $SH > /run/octopus/asistente.pid; }
 asistente

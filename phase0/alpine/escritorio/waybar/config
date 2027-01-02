@@ -1,12 +1,11 @@
 {
   "layer": "top",
   "position": "bottom",
-  "height": 40,
+  "height": 44,
   "spacing": 2,
   "modules-left": ["custom/inicio", "custom/ia", "custom/web", "custom/archivos", "custom/terminal", "custom/abriendo", "wlr/taskbar"],
-  "margin-left": 12, "margin-right": 12, "margin-bottom": 8,
   "modules-right": ["custom/cuida", "custom/pendrive", "custom/brazos", "custom/guardar", "network", "custom/volumen", "battery", "clock", "custom/escritorio"],
-  "custom/inicio": { "format": "Inicio", "on-click": "/octopus/bin/octo-menu", "tooltip-format": "Programas, aplicaciones y apagar (tecla Super)" },
+  "custom/inicio": { "exec": "/octopus/bin/octo-abriendo inicio", "return-type": "json", "tooltip": false, "interval": 3600, "signal": 10, "on-click": "/octopus/bin/octo-menu &" },
   "custom/ia": { "exec": "/octopus/bin/octo-luz", "return-type": "json", "interval": 4, "on-click": "/octopus/bin/octo-abriendo /octopus/bin/octo-ventana ia &" },
   "custom/web": { "format": " ", "on-click": "/octopus/bin/octo-abriendo /octopus/bin/octo-web &", "tooltip-format": "OCTOPUS for Firefox" },
   "custom/archivos": { "format": " ", "on-click": "/octopus/bin/octo-abriendo pcmanfm &", "tooltip-format": "Archivos" },
@@ -30,6 +29,6 @@
   "custom/guardar": { "exec": "/octopus/bin/octo-guardar ver", "return-type": "json", "interval": 10, "signal": 9, "on-click": "/octopus/bin/octo-guardar &" },
   "custom/volumen": { "exec": "/octopus/bin/octo-volumen", "return-type": "json", "interval": 15, "signal": 8, "on-click": "/octopus/bin/octo-lado volumen &",
                       "on-scroll-up": "/octopus/bin/octo-volumen subir", "on-scroll-down": "/octopus/bin/octo-volumen bajar", "on-click-right": "/octopus/bin/octo-volumen mudo" },
-  "battery": { "interval": 30, "format": "{capacity}%", "format-charging": "{capacity}% ⚡", "states": { "baja": 20 } },
-  "clock": { "format": "{:%H:%M}", "tooltip-format": "{:%d/%m/%Y}" }
+  "battery": { "interval": 30, "on-click": "/octopus/bin/octo-menu", "format": "Batería {capacity}%", "format-charging": "Batería {capacity}% ⚡", "format-plugged": "Batería {capacity}% ⚡", "tooltip-format": "{timeTo}", "states": { "baja": 20 } },
+  "clock": { "format": "{:%H:%M}", "tooltip-format": "{:%d/%m/%Y}", "on-click": "/octopus/bin/octo-abriendo yad --calendar --title=Calendario --width=340 --center --no-buttons" }
 }

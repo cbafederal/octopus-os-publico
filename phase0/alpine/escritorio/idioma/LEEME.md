@@ -1,0 +1,1 @@
+Traducciones oficiales de Alpine 3.25 (pcmanfm-lang, libfm-lang, gtk+3.0-lang, glib-lang, musl-locales), solo el español. Sin esto Archivos y el calendario salían en inglés. Licencias: las de cada proyecto (GPL/LGPL, MIT).

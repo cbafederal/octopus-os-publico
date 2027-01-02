@@ -10,7 +10,9 @@ antes)
     udevadm trigger --type=subsystems --action=add
     udevadm trigger --type=devices --action=add
     udevadm settle --timeout=20
-    modprobe -q evdev
+    modprobe -q evdev; modprobe -q battery; modprobe -q ac
+    # el procesador baja la velocidad cuando no hace falta: menos calor y más corriente para cargar la batería
+    for g in /sys/devices/system/cpu/cpu*/cpufreq; do [ "$(cat $g/scaling_governor 2>/dev/null)" = performance ] && grep -qw ondemand $g/scaling_available_governors && echo ondemand > $g/scaling_governor; done 2>/dev/null
     # poca RAM (Celeron con 4 GB, una PC vieja con 3): mitad de la memoria comprimida como intercambio. No gasta el disco y evita que Firefox deje todo trabado.
     R=$(awk '/^MemTotal/ {print $2}' /proc/meminfo)
     if [ "$R" -lt 8000000 ] && modprobe -q zram num_devices=1 && [ -b /dev/zram0 ]; then
@@ -25,10 +27,11 @@ antes)
     if grep -q 'octopus.instalar' /proc/cmdline; then
         t=$(sed -n 's/.*octopus.instalar=\([a-zA-Z0-9]*\).*/\1/p' /proc/cmdline)
         if [ -z "$t" ] && command -v cage >/dev/null && command -v yad >/dev/null; then
-            sleep 1; mkdir -p -m 700 /run/octopus/xdg-instalar
+            sleep 1; pkill -USR1 -x octo-logo; sleep 1; pkill -x octo-logo; mkdir -p -m 700 /run/octopus/xdg-instalar
             XDG_RUNTIME_DIR=/run/octopus/xdg-instalar LIBSEAT_BACKEND=seatd GDK_BACKEND=wayland \
                 setsid -c cage -s -- /octopus/bin/octo-instalar-gui </dev/tty1 >/run/octopus/instalar-gui.log 2>&1
         fi
+        [ -f /run/octopus/instalar-gui.ok ] || { pkill -x octo-logo; /octopus/bin/octo-logo texto; }
         [ -f /run/octopus/instalar-gui.ok ] || setsid -c /octopus/bin/octo-instalar </dev/${t:-tty1} >/dev/${t:-tty1} 2>&1
     fi
     ;;
